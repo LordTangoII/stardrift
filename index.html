@@ -500,6 +500,10 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .plotPicker{gap:4px}.plotPicker button{flex:1;padding:7px 2px!important}
 @media(max-width:900px){.onPlanet #planetary{display:block}#baseDock{margin-top:10px;height:550px}}
 @media(max-width:550px){#baseWallet{gap:2px;padding:8px 2px}#baseWallet div{display:block;text-align:center;font-size:11px}#baseWallet b{display:block;margin:2px}#baseWallet small{font-size:10px}#planetary button{font-size:12px;padding:8px 6px}#baseTitle span{display:block;font-size:12px}#baseStage{font-size:10px}.baseTop{padding:7px}#baseMeter{font-size:11px;gap:3px}#baseTip{font-size:12px}#baseTabs{padding:7px}.baseRow{padding:10px 7px}#planetary .icon{margin-right:1px;width:15px;height:15px}}
+.kitGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kitGrid button{padding:4px 4px 9px;display:grid;gap:4px;justify-items:center;border:1px solid var(--kit);border-radius:9px;background:linear-gradient(#10142f,#202849)}
+.kitGrid canvas{width:100%;image-rendering:pixelated}.kitGrid b{color:var(--kit);font-size:14px}.kitGrid small{font-size:12px;color:white}
+.kitGrid button:hover{box-shadow:inset 0 0 14px #ffffff33}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -2034,6 +2038,220 @@ function findPet(c){
 
 const orbitPoints=[[74,88],[164,60],[275,49],[415,68],[342,200],[129,211]];
 let lastWorld=0;
+// Each colony kit has its own material ramp and repeating architectural motif.
+// shadow, wall, sunlit face, lamps, trim
+const kits=[
+ ['#27314d','#5e7592','#c5d4dc','#63faff','#ffac35'],
+ ['#311f48','#5d3a73','#987799','#ff83cf','#efc184'],
+ ['#384264','#a8b4cc','#fff5e4','#6cffff','#ff622e'],
+ ['#30186b','#6332b8','#c186ff','#75ffe6','#ffd276'],
+ ['#253d42','#417347','#aece51','#ffef89','#66ffc2'],
+ ['#0d285b','#215095','#3ba5c3','#43fff0','#ff88dc'],
+ ['#391d2a','#8f402e','#db7e39','#82f7ee','#ffd077'],
+ ['#494385','#b8a8eb','#fffbea','#fff8a8','#ffbd49'],
+ ['#221345','#432773','#8053ab','#ff3897','#20faff'],
+ ['#31203e','#754468','#ed99a2','#ffe28a','#fff4d6']
+];
+function kitArt(ctx,x,y,k){
+ ctx.save();ctx.translate(round(x),round(y));
+ const [b,o,p,l]=brush(ctx),[dark,mid,lit,light,trim]=kits[k],rim='#090f26',white='#fff9e8';
+ function panel(x,y,w,h,face=mid){
+   b(x-1,y-1,w+2,h+2,rim);b(x,y,w,h,dark);b(x,y,w-3,h-2,face);
+   b(x,y,w-2,1,lit);b(x,y+1,1,h-3,lit)
+ }
+ function lamp(x,y,w=3,col=light){b(x-1,y-1,w+2,4,rim);b(x,y,w,2,col);glow(ctx,x+w/2,y,5,col+'66')}
+ function jewel(x,y,r){
+   p(rim,x,y-r-2,x+r*.68+1,y,x,y+r+2,x-r*.68-1,y);
+   p(lit,x,y-r,x+r*.63,y,x,y+r,x-r*.63,y);
+   p(light,x,y-r,x,y+r,x-r*.63,y);p(mid,x,y+r,x,y,x+r*.63,y);b(x-1,y-2,2,3,white)
+ }
+ return {b,o,p,l,dark,mid,lit,light,trim,rim,white,panel,lamp,jewel}
+}
+function facilityArt(ctx,x,y,k,type,tier,t){
+ const {b,o,p,l,dark,mid,lit,light,trim,rim,white,panel,lamp,jewel}=kitArt(ctx,x,y,k);
+ const h=22+tier*2;
+ // Foundation, footings and stepped expansion wings
+ o(0,-2,48,8,'#070b21a6');panel(-37,-8,74,5);b(-33,-6,66,1,trim);
+ for(const side of [-1,1]){
+   ctx.save();ctx.scale(side,1);
+   const m=15+tier*4;
+   panel(18,-m,15, m-7);
+   if(tier>0){panel(32,-m+5,7,m-11);lamp(33,-m+7,4)}
+   if(tier>1){b(35,-m-8,2,13,rim);lamp(35,-m-9,2)}
+   for(let j=0;j<tier;j++)lamp(23,-12-j*4,5);
+   if(k===0){
+     // Box trusses with hazard tape, exhaust slots and signal beacons.
+     panel(22,-m-7,9,9,trim);b(23,-m-5,6,3,rim);
+     for(let j=0;j<3;j++)l(21+j*4,-9,24+j*4,-13,trim,2);
+     b(28,-m-17,2,10,rim);lamp(27,-m-17,3,'#ff6441')
+   }else if(k===1){
+     const top=-m-11;
+     panel(21,top,12,-top-7);p(rim,17,top+1,27,top-21,36,top+1);
+     p('#8f275e',20,top,27,top-17,33,top);p('#d3548d',20,top,27,top-17,26,top);
+     b(20,top,14,2,trim);b(26,top-21,2,6,trim);
+     p(rim,23,-9,23,top+9,27,top+4,30,top+9,30,-9);l(26,top+9,26,-11,light,2);b(24,top+12,6,1,trim);
+     o(27,top-20,4,4,trim);o(29,top-21,3,3,'#382051')
+   }else if(k===2){
+     o(27,-m-2,9,10,rim);o(27,-m-2,8,8,lit);panel(19,-m-3,16,m-4,lit);
+     b(20,-m,14,4,trim);lamp(22,-m+1,7);b(30,-m-7,2,m-4,'#8794b3')
+   }else if(k===3){
+     l(14,-9,36,-m-8,trim,2);p(dark,21,-m,36,-m-3,30,-8,19,-6);
+     jewel(30,-m-12+round(Math.sin(t*2)*2),10);shine(ctx,34,-m-17,3);
+     b(21,-m,16,2,trim);jewel(28,-11,4)
+   }else if(k===4){
+     p('#43273a',17,-6,25,-m-19,29,-m-5,40,-9);l(24,-m-5,30,-8,'#b67745',3);
+     for(const [dx,dy,r] of [[32,2,8],[24,-5,9],[32,-11,6]]){
+       o(dx,-m+dy,r+1,r+1,rim);o(dx,-m+dy,r,r,'#137262');o(dx-1,-m+dy-2,r-2,r-2,'#57c45d');
+       b(dx-4,-m+dy-5,5,2,'#d4ed64');b(dx+1,-m+dy,3,3,'#ff8094')
+     }
+     l(37,-m,37,-7,trim)
+   }else if(k===5){
+     p(rim,21,-8,21,-m-6,39,-m-21,34,-9);p(lit,24,-9,24,-m-4,37,-m-16,31,-10);
+     l(26,-11,36,-m-13,light,2);o(29,-13,6,6,rim);o(29,-13,4,4,trim);
+     for(let j=0;j<3;j++){const u=(t*.4+j*.33)%1;o(32+5*Math.sin(u*6),-m-23*u,2,2,'#abffff99')}
+   }else if(k===6){
+     panel(24,-m-16,7,m+6);b(22,-m-17,11,3,trim);b(26,-m-12,2,10,lit);
+     gear(ctx,27,-m,8,t);gear(ctx,35,-10,5,-t*2)
+   }else if(k===7){
+     for(let j=0;j<3;j++){
+       const yy=-m-23+j*7;p(rim,17,-8,19,yy+7,43,yy,36,yy+12,26,-7);
+       p(lit,20,-9,21,yy+8,41,yy+2,33,yy+11,24,-9);l(21,yy+9,39,yy+3,trim)
+     }
+     jewel(26,-14,6)
+   }else if(k===8){
+     panel(22,-m-12,10,m+5);b(23,-m-11,3,m+3,light);b(30,-m-8,1,m,trim);
+     b(27,-m-23,1,11,trim);lamp(26,-m-23,3);
+     for(let j=0;j<4;j++)l(24,-10-j*4,36,-14-j*4,j%2?light:trim,2)
+   }else{
+     p(rim,16,-m,20,-m-16,35,-m-7,38,-m+3);p(lit,20,-m,22,-m-12,33,-m-5,35,-m);
+     o(28,-m,10,9,rim);o(28,-m,9,8,mid);lamp(26,-m-2,4);o(28,-m+4,2,2,trim);
+     for(let j=0;j<3;j++)b(32,-m+j*3,7,1,trim)
+   }
+   ctx.restore()
+ }
+ // Separate machinery silhouettes on top of the themed foundations.
+ panel(-20,-h,40,h-5);b(-18,-h+3,35,3,trim);
+ for(let j=0;j<tier+1;j++)lamp(-16+7*j,-h+3,4);
+ if(tier>=3){
+   for(let side of [-1,1]){
+     panel(side*40-3,-23,7,16);b(side*40-1,-20,2,9,light);
+     if(tier===4){jewel(side*40,-29,5);shine(ctx,side*40,-35,2+Math.sin(t*3))}
+   }
+ }
+ if(type===1){
+   for(let side of [-1,1]){
+     l(side*17,-10,side*8,-h-23,rim,6);l(side*17,-11,side*8,-h-22,trim,3);
+     panel(side*15-3,-16,7,11);b(side*15,-13,2,6,light)
+   }
+   panel(-10,-h-23,20,8);b(-7,-h-21,13,3,light);
+   const u=round(Math.sin(t*4)*3);b(-5,-h-15,10,h+6,rim);
+   for(let j=0;j<5;j++)l(-4,-h-11+j*4+u,4,-h-14+j*4+u,lit,2);
+   gear(ctx,0,-12,9,t*2);shine(ctx,8,-6,2+2*Math.sin(t*9),trim)
+ }else if(type===2){
+   for(let j of [-1,1]){
+     b(j*15-2,-h-13,5,15,rim);ctx.save();ctx.translate(j*16,-h-12);ctx.rotate(j*.22);
+     panel(-16,-10,32,20,lit);
+     for(let q=0;q<5;q++)for(let v=0;v<3;v++){const xx=-14+q*6,yy=-8+v*5;b(xx,yy,5,4,'#222e87');b(xx,yy,4,2,q===Math.floor(t*2)%5?white:'#628bff')}
+     ctx.restore()
+   }
+   for(let j=0;j<5;j++)lamp(-15+j*6,-13,4)
+ }else if(type===3||type===8){
+   const r=type===8?22:17;
+   o(0,-h,r+2,r+2,rim);o(0,-h,r,r,'#087688');o(0,-h-2,r-3,r-4,'#32c9ba');
+   if(type===3){
+    for(let j=-1;j<=1;j++){l(j*7,-h+7,j*7,-h-4,'#175751',2);o(j*7-2,-h,4,3,'#526f18');o(j*7+2,-h-4,4,3,'#a6ee46');b(j*7,-h-7,3,3,'#fff684')}
+   }else{
+     o(0,-h,14,14,'#244bc4');o(-4,-h-5,6,5,'#77ed93');o(5,-h+4,5,7,'#73f9ad');
+     for(let j=0;j<40;j++)b(21*Math.cos(j*.157+t),-h+6*Math.sin(j*.157+t)-7*Math.cos(j*.157+t),2,1,white)
+   }
+   shine(ctx,-9,-h-9,4);panel(-20,-h+8,40,h-13);b(-17,-h+9,34,2,trim)
+ }else if(type===4){
+   l(0,-12,0,-h-15,rim,7);l(0,-12,0,-h-15,lit,3);
+   const yaw=round(Math.sin(t)*4);
+   p(rim,-20,-h-26,19,-h-9,-6,-h-3,-15,-h-11);p(lit,-16,-h-22,14,-h-9,-5,-h-6);
+   l(-19,-h-26,17,-h-10,light,2);l(-3,-h-14,7+yaw,-h-27,trim,2);shine(ctx,7+yaw,-h-27,4,light);
+   for(let j=0;j<6;j++)b(-15+j*5,-13,3,3,j===Math.floor(t*5)%6?white:light)
+ }else if(type===5){
+   for(let j=0;j<3;j++){
+     const x=j*12-12,y=-h-15-(j%2)*8;panel(x-4,y,9,-y-h+3);b(x-5,y,11,3,trim);b(x-4,y+6,9,3,'#eb5349');
+     const u=(t*.7+j*.33)%1;o(x+6*u,y-u*17,3+4*u,3+4*u,'#b4add477')
+   }
+   b(-13,-19,26,14,rim);for(let j=-10;j<=10;j+=4){const v=6+round(4*Math.sin(j+t*6));b(j,-7-v,3,v,'#ff762c');b(j,-10,3,3,'#fff176')}glow(ctx,0,-12,16,'#ff761ca0')
+ }else if(type===6){
+   panel(-16,-h-13,33,19,lit);b(-13,-h-10,26,10,rim);lamp(-8,-h-7,5);lamp(4,-h-7,5);
+   b(0,-h-23,2,10,rim);lamp(-1,-h-23);b(-12,-15,24,10,rim);for(let j=0;j<6;j++)b(-11+j*4,-14,2,8,mid)
+ }else if(type===7){
+   panel(-16,-h-23,6,h+12);l(-14,-h-18,2,-h-18,trim,3);
+   p(rim,-11,-9,-7,-h-13,2,-h-29,10,-h-12,15,-9);
+   p(white,-6,-12,-5,-h-12,2,-h-25,8,-h-12,11,-12);b(-5,-h,14,4,trim);
+   o(2,-h-9,5,5,rim);o(2,-h-9,3,3,'#6adfff');glow(ctx,2,-8,10,light+'ac')
+ }
+ for(let j of [-1,1])lamp(j*32-2,-6,4);
+ ctx.restore()
+}
+function crewArt(ctx,x,y,k,t){
+ const {b,o,p,l,dark,mid,lit,light,trim,rim,white,panel,lamp,jewel}=kitArt(ctx,x,y,k);
+ o(0,0,13,3,'#080f2999');
+ const stride=round(Math.sin(t*7)*2);
+ if(k===1||k===2){
+   ctx.translate(0,-1+Math.abs(stride));ctx.scale(.29,.29);
+   ctx.drawImage(k===1?pilots[2]:pilot,-51,-110)
+ }else if(k===9){
+   ctx.scale(.54,.54);companion(ctx,4,0,-24,t*1000,true)
+ }else{
+   const hover=[3,5,7,8].includes(k);
+   ctx.translate(0,hover?-3+round(Math.sin(t*4)*2):Math.abs(stride)-2);
+   if(hover){glow(ctx,0,-2,9,light+'99');p(light,-4,-5,0,2,4,-5)}
+   else for(let j of [-1,1]){panel(j*4-3,-5+j*stride,6,5);b(j*4-2,-2+j*stride,5,2,trim)}
+   panel(-6,-13,12,9);b(-3,-11,6,4,trim);
+   for(const j of [-1,1]){o(j*8,-9+j*stride,3,4,rim);o(j*8,-10+j*stride,2,3,lit)}
+   if(k===3){p(rim,-11,-3,-7,-15,6,-15,11,-3);p(mid,-8,-4,0,-18,8,-4);jewel(0,-9,4)}
+   if(k===5){for(let j=-2;j<=2;j++)l(j*3,-11,j*4+2*Math.sin(t*5+j),-2,trim,2)}
+   if(k===7){for(let j of [-1,1])p(white,6*j,-7,18*j,-19,15*j,-10,8*j,-6)}
+   o(0,-19,11,8,rim);o(0,-19,10,7,lit);
+   b(-10,-21,20,8,mid);b(-8,-21,16,7,rim);
+   for(const j of [-1,1]){b(j*4-1,-20,3,4,light);b(j*4,-20,1,2,white)}
+   if(k===0){panel(-7,-28,14,6,trim);b(-11,-24,22,2,trim);b(0,-28,2,5,white);b(-11,-19,3,5,trim)}
+   if(k===3){p(rim,-14,-22,1,-35,7,-29,12,-22);p(mid,-10,-24,1,-33,9,-24);b(-11,-24,22,2,trim);shine(ctx,2,-28,2)}
+   if(k===4){o(-4,-27,6,3,mid);o(4,-29,5,4,lit);o(0,-26,3,3,'#ff8091')}
+   if(k===5){o(0,-23,10,6,mid);b(-10,-23,20,2,trim);b(-5,-27,3,2,white)}
+   if(k===6){panel(-6,-32,12,9,dark);b(-10,-25,20,2,trim);gear(ctx,-7,-13,4,t*3)}
+   if(k===7){o(0,-30,10,3,trim);o(0,-30,8,2,dark);shine(ctx,7,-30,2)}
+   if(k===8){p(trim,-8,-22,-13,-31,-3,-24,8,-30,6,-21);b(-9,-20,18,3,light);b(-6,-20,6,1,white)}
+ }
+ ctx.restore()
+}
+function shuttleArt(ctx,x,y,k,t){
+ const {b,o,p,l,dark,mid,lit,light,trim,rim,white,panel,lamp,jewel}=kitArt(ctx,x,y,k);
+ glow(ctx,-24,0,14,light+'aa');p(light,-15,-4,-31+Math.sin(t*15)*4,0,-15,4);
+ if(k===3||k===7){
+   o(0,0,16,11,trim);o(0,0,14,9,dark);jewel(0,0,15);
+   for(let j of [-1,1])p(lit,0,0,-22,j*15,-16,j*3)
+ }else if(k===5||k===9){
+   o(0,-3,13,11,rim);o(0,-3,11,9,mid);o(0,2,23,6,rim);o(0,1,21,4,lit);
+   if(k===9)for(const j of [-1,1])p(trim,j*11,-5,j*11,-18,j*2,-10);
+   for(let j=-2;j<=2;j++)b(j*7,-1,3,2,light)
+ }else{
+   p(rim,-25,-14,-7,-7,8,-7,27,2,9,8,-20,7);
+   p(mid,-21,-11,-7,-5,7,-5,23,2,7,6,-17,5);l(-17,4,16,4,trim,2);
+   p(lit,-12,-4,8,-5,18,0,-6,0);b(5,-4,6,4,rim);b(6,-4,4,2,light);
+   if(k===0)panel(-17,-4,12,9,trim);
+   if(k===1)p(lit,-18,4,-30,-9,-19,-6,-14,-16,-6,-6,3,2);
+   if(k===2)p(white,-15,-4,-11,-15,6,-5);
+   if(k===4){o(-9,-8,9,6,mid);o(-2,-11,8,5,lit)}
+   if(k===6){o(-3,-9,21,7,rim);o(-3,-9,19,6,lit);b(-5,-15,3,12,mid);gear(ctx,-14,2,5,t*3)}
+   if(k===8){l(-27,-9,23,2,light,2);l(-22,7,14,4,trim,2)}
+ }
+ ctx.restore()
+}
+function browseKits(){
+ const c=base();
+ dialog('Colony themes','<p>Equip a set or mix unlocked designs in Crew. Each new theme adds 2% permanent output.</p><div class="kitGrid">'+baseThemes.map(([label,tone],j)=>'<button data-col="theme'+j+'" style="--kit:'+tone+'"><canvas width="160" height="90" aria-hidden="true"></canvas><b>'+label+'</b><small>'+(c.styles.every(v=>v===j)?'Equipped':c.unlocked[j]?'Equip set':'Unlock · 1 cr')+'</small></button>').join('')+'</div>');
+ $('modal').querySelectorAll('.kitGrid canvas').forEach((cv,k)=>{
+   const ctx=cv.getContext('2d');glow(ctx,68,52,70,baseThemes[k][1]+'66');
+   facilityArt(ctx,53,80,k,1,2,1);crewArt(ctx,129,81,k,1);shuttleArt(ctx,122,26,k,1)
+ })
+}
 function drawSettlement(time){
  const delta=Math.min(60,time-lastWorld);if(delta<30)return;lastWorld=time;
  const c=base(),site=c.site,colors=sites[site],t=time/1000;
@@ -2090,62 +2308,32 @@ function drawSettlement(time){
  for(let y of [163,226,268]){b(0,y-5,512,10,'#172342');b(0,y-3,512,6,'#40547b');for(let x=5;x<512;x+=18)b(x,y,9,1,'#80a4bb')}
  function structure(x,y,i){
    const r=c.rank[i],type=c.type[i],sel=i===plot,job=c.jobs[i];
-   const tier=Math.min(4,Math.floor(Math.sqrt(r/3))),h=23+tier*7;
+   const tier=Math.min(4,Math.floor(Math.sqrt(r/3)));
    o(x,y+3,49,9,'#090e2b77');b(x-41,y-6,82,11,edge);b(x-39,y-5,78,7,sel?'#91ffde':'#6d86ad');b(x-36,y-4,72,5,'#303761');
    for(const dx of [-39,34])b(x+dx,y-5,5,4,sel?'#fff983':'#b1f4ff');
    if(!r&&!job){
     b(x-1,y-26,2,23,'#abf4ff');b(x-10,y-32,21,17,edge);b(x-9,y-31,19,15,sel?'#2c907f':'#364465');
     b(x-5,y-24,11,2,sel?'#fff7ac':'#a8d6eb');b(x,y-29,2,11,sel?'#fff7ac':'#a8d6eb')
    }else{
-    function tower(xx,w,height){
-      b(xx-w/2-2,y-height-2,w+4,height,edge);b(xx-w/2,y-height,w,height-3,'#465575');b(xx-w/2,y-height,w,4,accent);
-      b(xx-w/2,y-height+4,4,height-7,'#8191b7');b(xx+w/2-6,y-height+4,6,height-7,'#243153');
-      for(let j=9;j<height-5;j+=7)for(let k=5;k<w-5;k+=6)b(xx-w/2+k,y-height+j,4,3,(j+k+i)%5?accent:'#22203f')
-    }
-    tower(x,40,h);
-    if(c.styles[1]===1||c.styles[1]===3){
-     for(let side of [-1,1]){const xx=x+side*18;b(xx-4,y-h-7,8,14,edge);p(accent,xx-6,y-h-7,xx,y-h-22,xx+6,y-h-7)}
-    }
-    if(c.styles[1]===4){pine(x-21,y-2,17);pine(x+23,y-2,13)}
-    if(c.styles[1]===6)gear(ctx,x+18,y-10,8,t);
-    if(tier||type===5||type===6){tower(x-25,14,h*.72);tower(x+25,14,h*.82)}
-    if(type===1){
-     b(x-9,y-h-20,18,21,edge);for(let j=0;j<3;j++)b(x-6,y-h-18+j*5,12,3,accent);
-     o(x,y-11,11,11,edge);gear(ctx,x,y-11,8,t*2)
-    }else if(type===2){
-     for(let j of [-1,1]){const xx=x+j*18;b(xx-2,y-h-11,4,14,edge);b(xx-16,y-h-18,32,17,edge);for(let k=0;k<4;k++)for(let u=0;u<2;u++)b(xx-14+k*7,y-h-16+u*7,6,6,k%2?'#6383ef':'#5bdcff')}
-    }else if(type===3||type===8){
-     o(x,y-h,20,18,edge);o(x,y-h,18,16,'#58d4dc');o(x,y-h,15,14,'#26667c');pine(x,y-h+9,15);b(x-20,y-h+8,40,3,accent);shine(ctx,x-9,y-h-9,3)
-    }else if(type===4){
-     b(x-2,y-h-18,4,18,edge);p(edge,x-22,y-h-21,x+12,y-h-7,x-7,y-h-3);l(x-21,y-h-21,x+12,y-h-7,accent,3);l(x-4,y-h-10,x+1,y-h-22,'#fff');shine(ctx,x+1,y-h-22,3+Math.sin(t*4))
-    }else if(type===5){
-     for(let dx of [-11,10]){b(x+dx,y-h-18,9,20,edge);b(x+dx,y-h-18,9,4,'#ff8755');for(let j=0;j<4;j++){let u=(t*.55+j*.25)%1;o(x+dx+4+u*8,y-h-19-u*22,2+4*u,2+4*u,'#bbbadd77')}}
-    }else if(type===6){o(x,y-h-7,15,12,edge);b(x-10,y-h-11,20,8,accent);b(x-5,y-h-10,3,5,edge);b(x+4,y-h-10,3,5,edge)}
-    else if(type===7){p('#eef4ff',x-9,y-h,x-6,y-h-22,x,y-h-32,x+7,y-h-22,x+10,y-h);o(x,y-h-16,4,4,'#367ee9')}
+    facilityArt(ctx,x,y,c.styles[1],type,tier,t);
+    if(sel){b(x-39,y-1,78,2,'#74ffce');for(const j of [-1,1])shine(ctx,x+j*39,y-1,3,'#78ffec')}
     if(job){let yy=y-(t*23%55);glow(ctx,x,yy,29,'#55fcff80');b(x-32,yy,64,2,'#afffff')}
    }
    ctx.textAlign='center';ctx.font='bold 9px monospace';b(x-17,y+2,34,12,sel?'#128476':edge);ctx.fillStyle='white';ctx.fillText(job?Math.ceil(job)+'s':r?'Lv '+r:'#'+(i%6+1),x,y+11)
  }
  sitePlots.forEach(([x,y],j)=>structure(x,y,c.site*6+j));
  // A cargo shuttle makes its approach above the settlement.
- const ship=baseThemes[c.styles[2]][1],sx=round((t*24)%620)-50,sy=round(51+12*Math.sin(t*.57));
- glow(ctx,sx-25,sy,13,'#55efffc0');
- p('#96ffff',sx-14,sy-3,sx-32,sy,sx-14,sy+3);
- p(edge,sx-21,sy-10,sx-9,sy-5,sx+6,sy-6,sx+22,sy+3,sx+11,sy+7,sx-19,sy+6);
- p(ship,sx-18,sy-7,sx-7,sy-2,sx+5,sy-4,sx+18,sy+3,sx-15,sy+3);
- b(sx+2,sy-2,6,3,edge);b(sx-12,sy+1,8,2,'white');
+ shuttleArt(ctx,(t*24)%620-50,42+10*Math.sin(t*.57),c.styles[2],t);
  if(site>=4||site===1)for(let j=0;j<55;j++){
     const snow=site>=4;
     b((j*97+8*Math.sin(t+j))%512,(t*(snow?18:100)+j*53)%300,1,snow?1:4,snow?'#ffffffaa':'#88ddff88')
  }
  const night=(1-Math.cos(time*.000046))*.17;b(0,0,512,300,'rgba(12,5,55,'+night+')');
  for(let j=0;j<Math.min(12,c.bots);j++){
-   const x=(t*18+j*89)%500+6,y=192+j%2*51+Math.sin(4*t+j)*2,k=c.styles[0];
-   o(x,y+4,9,2,'#11142c88');ctx.save();ctx.translate(round(x),round(y));ctx.scale(.21,.21);
-   if(k===1||k===2)ctx.drawImage(k===1?pilots[2]:pilot,-51,-104);
-   else if(k===9)companion(ctx,4,0,-25,time,true);
-   else{b(-19,-52,38,36,edge);b(-16,-49,32,27,baseThemes[k][1]);b(-12,-44,24,12,edge);b(-8,-41,5,5,'white');b(4,-41,5,5,'white');o(0,-13,11,10,edge);b(-5,-7,10,9,'#90ffff')}
-   ctx.restore()
+   const x=(t*18+j*89)%536-12,y=j%2?274:211;
+   ctx.save();ctx.translate(round(x),y);
+   if([3,5,7,8].includes(c.styles[0]))ctx.scale(.82,.82);
+   crewArt(ctx,0,0,c.styles[0],t+j*1.3);ctx.restore()
  }
  walker+=bound(walkTo-walker,-delta*.13,delta*.13);
  const moving=Math.abs(walkTo-walker)>1,jump=time-lastGather<300?Math.sin((time-lastGather)*.01047)*8:0;
@@ -2163,7 +2351,7 @@ function drawSettlement(time){
  for(let j=0;j<21;j++)pine(j*27,310+j%5,11+j*13%12)
 }
 const colonyTabs=['Build','Crew','Research','Wildlife','Atlas','Ascend'];
-const sitePlots=[[75,163],[241,163],[402,163],[132,226],[291,226],[449,226]];
+const sitePlots=[[75,158],[241,158],[402,158],[132,223],[291,223],[449,223]];
 const actionBtn=(act,title,disabled=false,cls='')=>'<button class="'+cls+'" data-col="'+act+'" '+(disabled?'disabled':'')+'>'+title+'</button>';
 function baseRow(art,name,desc,button=''){
  return '<div class="baseRow">'+icon(art)+'<div><b>'+name+'</b><small>'+desc+'</small></div>'+button+'</div>'
@@ -2257,7 +2445,7 @@ function colonyAction(op){
  case 'minus':if(c.staff[plot])c.staff[plot]--;break;
  case 'bot':if(c.bots>=botLimit(c))return;if(!spend([10*c.bots,5*c.bots]))return error('Need more stone and biomass');c.bots++;break;
  case 'themes':
-   dialog('Colony themes','<p>Equip a matching set here or mix unlocked looks in Crew.</p>'+baseThemes.map(([label,tone],j)=>baseRow('cosmetics','<span style="color:'+tone+'">'+label+'</span>',j?'+2% output':'Original',actionBtn('theme'+j,c.unlocked[j]?'Equip':'Unlock · 1 cr'))).join(''));paint();return;
+   browseKits();return;
  case 'theme':
    if(!c.unlocked[i]){
      if(s.credits<1)return error('Sell ore to earn a mining credit');
