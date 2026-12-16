@@ -20,6 +20,20 @@ All tools deal damage immediately, including the Bubbling Potion. Its flight and
 - **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
+## Cards
+
+Choose Mineral, Pet, Star, or Misc in **Cards**. Tap any card to find its source. Each card has ten ranks and survives prestige.
+
+| Card | How to earn a rank | Base bonus per rank |
+| --- | --- | --- |
+| Mineral | Mine the matching zone. First copy guaranteed by 25 breaks. | +1% XP, +0.01% damage, +0.1% credits |
+| Pet | 10% on that pet's level roll, including unlocks and successful rolls at cap | +1% to that pet's bonuses |
+| Shooting Star | 1% per star collected | +1% star yield, +0.05% spawn speed |
+| Pet Petter | 10% per pet tap | +0.1% to all pet bonuses |
+| Pet Dropper | 15% per gentle drop | +0.1% to all pet bonuses |
+| Pet Abuser | 5% per throw | +0.1 percentage points to pet level chances |
+| Zoning It | 1% per unlocked destination selected in Zones | +0.1% pickaxe damage |
+
 ## Saves
 
 Existing Stardrift saves still work at the same address.
