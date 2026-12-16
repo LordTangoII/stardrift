@@ -87,3 +87,15 @@ Specialties groups Stars, Pets and Cards. Time warp cuts the current wait betwee
 - Gleaming Ore adds 0.1 percentage points per rank up to 20%. Gleaming nodes yield 2.5× ore and make the Ore Golem sparkle. With titanium the combined yield is 3.75×. Fractional ore carries forward.
 - **Dying Star Upgrades** offers Ember Bloom and Gleaming Star. Up to 10% of dying stars can gleam for 50× yield, including during Starfall. A quintuple card roll makes that 250×.
 - **Dying Star Shop** has Core Impact, Gravity Collapse and Rapid Formation. Rapid Formation reduces the remaining node respawn interval by up to 20% after other reductions.
+## Planets · First landing
+
+Open Planets from the mining rail. The Mining button returns you to your previous mining menu. Mining automation continues while you manage settlements. Production and construction continue while mining and for up to eight hours offline.
+
+1. Gather stone four times. Build an Extractor on the highlighted plot. Wait seven seconds or spend one mining credit to finish the timer. Assign your starter worker with **+**.
+2. Choose an empty plot, grow biomass in a Greenhouse, then build a Laboratory for research points (RP). Solar arrays keep machines running at full speed. A power shortage slows output but never drains resources.
+3. Research Orbital survey. Use Orbit or Atlas to open new sites using RP. Regions operate together, with a shared stockpile and different production specialties. Build a Foundry for alloy or import bars via Crew. Spaceports generate mining credits.
+4. Use Fabricators to increase worker capacity and print drones in Crew. Unlock colony themes for one credit each. Each non-default theme adds 2% production even when unequipped. Select a preset or mix workers, architecture and spacecraft.
+5. Scan for wildlife using stone. Wildlife lists encounter odds. Repeated discoveries strengthen permanent traits. Choose which companion follows you. Watch for transmissions.
+6. Biospheres restore each habitat. Reach 100 total building ranks and fully restore one habitat to ascend. Colony ascension resets all regional structures and timers, workers, habitats and colony stockpiles. Keep research, regions, wildlife and cosmetics. Mining prestige leaves all colony data intact.
+
+Each of the 36 plots can reach rank 100. Construction jobs run concurrently. Recycling refunds all construction materials. Worker capacity must be available elsewhere before removing a Fabricator that houses active bots.
