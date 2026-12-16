@@ -353,11 +353,14 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .workTabs button.selected{color:#82ffec;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
 .workshop .title b{color:#9eece5;font:700 13px Consolas,monospace}
 .workshop .title button{font-size:12px;padding:5px 8px}
-.supplyCost{width:100%;color:#ffcc84;font:12px Consolas,monospace}.supplyToggle{align-self:flex-start}
+.supplyCost{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;color:#ffcc84;font:12px Consolas,monospace}.supplyToggle{align-self:flex-start}
+.costs .supplyCost button{padding:3px 5px;color:#ffdb9e;border-color:#725338;background:#281f26}
+.costs .supplyCost button:hover{background:#473122;border-color:#ffcc84}
+.supplyCost strong{margin-right:3px}
 .marketModes button[aria-pressed=true]{color:#84ffe4;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
 .marketModes button[data-do=marketBuy][aria-pressed=true]{color:#ffe6a2;background:#573f27;box-shadow:inset 0 -2px #ffc362}
 #dock:has(.workshop) #list{padding:11px;gap:9px}
-.row.miningRow{display:grid;grid-template-columns:auto 1fr auto;gap:6px 9px;min-height:0;flex:none;padding:10px}
+.row.miningRow{display:grid;grid-template-columns:auto 1fr auto;gap:6px 9px;min-height:0;max-height:none;flex:none;padding:10px}
 .miningRow .picture{width:36px;height:37px}.miningRow .picture canvas{width:32px;height:32px}
 .miningRow .price{min-width:68px;font-size:13px;padding:10px 6px}
 .costs,.stockLine{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;grid-column:1/-1;font:700 12px Consolas,monospace}
@@ -2255,10 +2258,10 @@ function miningPayment(required){
  if(s.skills[8]&&s.supply){
    for(const [key,qty] of Object.entries(required)){
      if(key==='credits')continue;
-     const {stock,index,label}=resource(key),missing=qty-stock[index];
+     const {stock,index}=resource(key),missing=qty-stock[index];
      if(missing<=0)continue;
      surcharge+=missing*(key.startsWith('bars')?orePerBar:1)*oreBuyPrice(index)*5;
-     covered.push(missing+' '+label);
+     covered.push({key,missing});
      if(stock[index])cost[key]=stock[index];else delete cost[key]
    }
    if(surcharge)cost.credits=precise((cost.credits||0)+surcharge)
@@ -2294,14 +2297,21 @@ function miningRow(i){
  const [name,pic,,,max,desc]=basic[i],lv=s.up[i];
  if(lv>=max)return s.hideMax?'':row(pic,name+' <span>'+lv+'/'+max+'</span>',desc(),'<b class="max">✦ MAX</b>',0,'master');
  const {cost,n,ready,covered,surcharge}=miningQuote(i);
+ const compact=covered.length+Object.keys(cost).filter(k=>k!=='credits').length>2;
  const chips=Object.entries(cost).map(([key,num])=>{
    const {stock,index,label,art}=resource(key);
    const status=enough(key,num)?'met':'short';
    if(key==='credits')return '<span class="'+status+'">'+art+label+' '+valueText(num)+'</span>';
    const here=index===s.z;
-   return '<button type="button" class="'+status+'" data-do="material'+index+'" title="'+(here?'Mining here':'Travel to '+zones[index][0])+'" '+(here?'aria-current="location"':'')+'>'+art+label+' '+valueText(stock[index])+'/'+num+'<b>'+(here?'●':'↗')+'</b></button>'
+   const hint=label+' · '+valueText(stock[index])+'/'+num+' · '+(here?'Mining here':'Travel to '+zones[index][0]);
+   return '<button type="button" class="'+status+'" data-do="material'+index+'" title="'+hint+'" aria-label="'+hint+'" '+(here?'aria-current="location"':'')+'>'+art+(compact?'':label+' ')+valueText(stock[index])+'/'+num+'<b>'+(here?'●':'↗')+'</b></button>'
  }).join('');
- const extra=covered.length?'<small class="supplyCost">Includes '+valueText(surcharge)+' cr for '+covered.join(' + ')+'</small>':'';
+ const missingChips=covered.map(({key,missing})=>{
+   const {index,label,art}=resource(key);
+   const hint=missing+' '+label+' covered · '+(index===s.z?'Mining here':'Travel to '+zones[index][0]);
+   return '<button type="button" data-do="material'+index+'" title="'+hint+'" aria-label="'+hint+'">'+art+missing+'</button>'
+ }).join('');
+ const extra=covered.length?'<div class="supplyCost"><strong>Includes '+valueText(surcharge)+' cr for</strong>'+missingChips+'</div>':'';
  return '<div class="row miningRow"><div class="picture">'+icon(pic)+'</div><div class="grow"><h3>'+name+' <span>'+lv+'/'+max+'</span></h3><p>'+desc()+'</p></div>'+button('buy'+i,'Buy ×'+n,!ready)+'<div class="costs">'+chips+extra+'</div></div>'
 }
 function quote(i){let [items,arr,k]=shop(),[,,base,mul,max]=items[i],n=0,total=0,money=s[k];
