@@ -8,7 +8,7 @@ Mine crystals across fourteen destinations in Solar System 1, catch shooting sta
 
 Hold the landscape or the spacebar to mine. Toggle the drone with **Auto**. Each broken deposit takes 1.5 seconds to respawn. **Node regeneration** cuts this wait by 0.5% per level, down to 0.75 seconds at level 100. Mine 20 nodes at Luna Ridge to unlock Cinder Belt, then use **Zones** in the upper-right corner to travel. The progress bar below the scene shows each destination's goal.
 
-Prestiging resets credits, mining gear, level and zone progress. Keep automation, star progress, prestige upgrades, cards, pets and cosmetics.
+Prestiging resets credits, ore, bars, mining gear, level and zone progress. Keep automation, star progress, prestige upgrades, cards, pets and cosmetics.
 
 In **Pets**, turn on **Free roam** to let pets wander across the ground. Tap a pet for hearts, drag it into place, or flick it to throw it. Pets can gently bump and walk past one another.
 
@@ -16,13 +16,16 @@ All tools deal damage immediately, including the Bubbling Potion. Its flight and
 
 ## Mining and pets
 
-- **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** pay 50% more credits. This upgrade resets on prestige.
+- **Mining** drops the local ore, including during offline play. Normal nodes yield 2 ore in zones 1–4, 4 in zones 5–8, 6 in zones 9–12 and 8 in zones 13–14.
+- **Auction House** sells raw ore for credits. All credit bonuses apply at sale time. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
+- **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets is reserved for a future feature.
+- **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** give 50% more ore. This upgrade resets on prestige.
 - **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
 ## Cards
 
-Choose Mineral, Pet, Star, or Misc in **Cards**. Tap any card to find its source. Each card has ten ranks and survives prestige.
+Choose Mineral, Pet, Star, or Misc in **Cards**. Tap any card for artwork, drop odds, source, per-rank bonuses and current effects. Each card has ten ranks and survives prestige.
 
 | Card | How to earn a rank | Base bonus per rank |
 | --- | --- | --- |
