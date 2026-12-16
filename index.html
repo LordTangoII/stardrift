@@ -27,7 +27,7 @@ h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;margin:5px 0}h2{font-
 .between,.title,footer{justify-content:space-between}
 .track{height:12px;background:#080c1c;border-radius:5px;overflow:hidden;margin-top:9px;box-shadow:0 0 0 2px #090b1c}
 .fill{height:100%;background:linear-gradient(#8fffe3 20%,#3ae2bb 21% 75%,#26b29a 76%)}
-#controls{padding:18px 22px 20px}#mine{background:#54f2cc;border-color:#abffec;border-bottom:4px solid #229b8e;color:#09252d;flex:1;justify-content:center;font-size:19px;height:56px;user-select:none;touch-action:none}
+#controls{padding:18px 22px 20px}
 kbd{font:700 11px Consolas,monospace;border:1px solid #13766277;padding:3px 6px;border-radius:4px}
 #auto{height:54px}#auto.on{background:#173b42;border-color:#2f786e;color:var(--mint)}
 .level{margin-top:20px;gap:16px}.level .track{height:7px}.level .fill{background:#a882ff}.grow{flex:1}.stat{border-left:1px solid var(--line);padding-left:16px;text-align:center}.stat b{display:block;font:700 17px Consolas,monospace;margin-top:4px}
@@ -67,8 +67,8 @@ nav button.sealed{color:#8997ae;background:#101a2c;border-bottom-color:#27344a}n
 #field:after{content:"";position:absolute;inset:10px;pointer-events:none;background:linear-gradient(#9cfbfddd 0 0) top left,linear-gradient(#9cfbfddd 0 0) top left,linear-gradient(#9cfbfddd 0 0) bottom right,linear-gradient(#9cfbfddd 0 0) bottom right;background-size:17px 2px,2px 17px,17px 2px,2px 17px;background-repeat:no-repeat}
 .location{left:28px;top:24px}.location .tag{letter-spacing:2px}h1{font-size:32px}
 #controls{background:linear-gradient(125deg,#13243b,#0b1529);padding:19px 22px}
-#mine{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(110deg,#42d6f8,#58f4d1 70%);text-transform:uppercase;letter-spacing:2px;font-family:Consolas,monospace;border-radius:0}
-#mine:before,#mine:after{content:"";height:16px;width:22px;background:repeating-linear-gradient(110deg,#06374655 0 3px,transparent 3px 7px)}
+
+
 .track,.fill{border-radius:2px}.track{position:relative}.track:after,.meter:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#0b15286e calc(5% - 2px) 5%)}
 #dock{background:linear-gradient(145deg,#102039,#091223 60%)}#head{background:linear-gradient(110deg,#172e48,#101b31);padding:14px 17px;border-color:#2c4964}
 h2{font-size:20px;letter-spacing:.1px}h2:before{content:"";display:inline-block;vertical-align:middle;background:#65ebef;width:4px;height:19px;margin-right:11px;box-shadow:0 0 10px #59d5ff}
@@ -117,8 +117,8 @@ main>section:first-child{display:flex;flex-direction:column;overflow:hidden}
 .hp{width:64%;left:18%;bottom:3%;font:700 16px Consolas,monospace}.track{height:14px;border-radius:3px;box-shadow:0 0 0 2px #06091d,0 0 0 3px #696c96}
 #controls{background:linear-gradient(#273055,#121931);padding:16px 19px;border-top:3px solid #546691;box-shadow:inset 0 3px #0e122e;display:flex;align-items:center;gap:18px}
 #controls>.flex:first-child{flex:1;gap:12px}
-#mine,#auto,.price{clip-path:none;border-radius:7px;border:2px solid #0d122a;box-shadow:0 3px 0 #04081b,inset 0 2px #bcfff4,inset 0 -5px #21988d,inset 0 0 0 2px #68ffdc;background:linear-gradient(#6fffe2 0 48%,#45e5c5 49%);color:#0a3041}
-#mine{font-size:22px;letter-spacing:2px;gap:10px}#mine:before,#mine:after{display:none}#mine canvas{width:34px;height:34px}
+#auto,.price{clip-path:none;border-radius:7px;border:2px solid #0d122a;box-shadow:0 3px 0 #04081b,inset 0 2px #bcfff4,inset 0 -5px #21988d,inset 0 0 0 2px #68ffdc;background:linear-gradient(#6fffe2 0 48%,#45e5c5 49%);color:#0a3041}
+
 #auto{background:#151e3a;color:#a8b7d7;box-shadow:inset 0 0 0 2px #4f5981,0 3px #06091c}
 #auto.on{background:linear-gradient(#225366,#193347);color:var(--mint);border-color:#08102a;box-shadow:inset 0 0 0 2px #45c2bc,inset 0 -6px #0a293a,0 3px #06091c}
 .stat{padding-left:15px;border-color:#46527a}.stat b{font-size:20px}.stat .small{font-size:11px;letter-spacing:.5px}
@@ -146,14 +146,14 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .comet{width:54px;height:54px;padding:0;background:none;position:absolute;translate:-50% -50%;filter:none}
 .comet:before{display:none}.comet canvas,.burst{position:absolute;pointer-events:none;width:clamp(155px,16vw,260px);height:auto;max-width:none;left:50%;top:50%;translate:-80% -62%;z-index:4}.burst{translate:-50% -50%;z-index:5}
 @media(max-width:1220px){
-#controls{gap:10px;padding:12px}#mine kbd{display:none}#auto{padding:8px}#head,#list{padding:12px}.picture{width:39px;height:42px}.picture canvas{width:31px;height:31px}.price{min-width:70px}.row{padding:9px;gap:8px}.row h3{font-size:14px}.row p{font-size:12px}
+#controls{gap:10px;padding:12px}#auto{padding:8px}#head,#list{padding:12px}.picture{width:39px;height:42px}.picture canvas{width:31px;height:31px}.price{min-width:70px}.row{padding:9px;gap:8px}.row h3{font-size:14px}.row p{font-size:12px}
 .stat{padding-left:9px}.stat b{font-size:16px}.stat .small{font-size:10px}.wallet{min-width:0;padding:6px 9px}.brand{margin:0}.wallet small{font-size:10px}.level{padding:0}.level .small{font-size:10px}
 }
-@media(max-width:1050px){header .wrap{gap:8px}.wallet small{display:none}.wallet{display:flex;gap:6px}.level{width:20%}.stat{display:flex;justify-content:space-between;gap:6px;align-items:center;border:0}.stat b{margin:0}#controls{display:grid;grid-template-columns:1fr auto}#controls>.flex{grid-row:1/3}#mine{font-size:16px}#auto{font-size:13px}.hp{width:80%;left:10%}main{gap:8px;grid-template-columns:minmax(0,1fr) 359px 68px}#nav{padding:2px}#nav button{font-size:11px}h2{font-size:17px}.row{min-height:fit-content}.divider{font-size:11px}}
+@media(max-width:1050px){header .wrap{gap:8px}.wallet small{display:none}.wallet{display:flex;gap:6px}.level{width:20%}.stat{display:flex;justify-content:space-between;gap:6px;align-items:center;border:0}.stat b{margin:0}#controls{display:grid;grid-template-columns:1fr auto}#controls>.flex{grid-row:1/3}#auto{font-size:13px}.hp{width:80%;left:10%}main{gap:8px;grid-template-columns:minmax(0,1fr) 359px 68px}#nav{padding:2px}#nav button{font-size:11px}h2{font-size:17px}.row{min-height:fit-content}.divider{font-size:11px}}
 @media(max-width:910px){
 .wrap,header .wrap{width:min(98%,720px)}header .wrap{height:60px}.brand canvas:last-child{display:none}.level{width:29%}.wallet .icon{width:19px;height:19px}.wallet span{font-size:13px}.square{padding:5px}main{display:flex;flex-direction:column;height:auto}main>section:first-child{flex:none}#field{flex:none;height:clamp(294px,70vw,500px)}#controls{padding:10px 12px}#nav{flex-direction:row;gap:4px;padding:0}#nav button{height:66px;gap:4px}#nav .icon{width:28px}#nav .sealed:after{display:none}#dock{height:570px}.location{left:16px;top:16px}#map{padding:5px 7px;top:12px;right:12px}.hp{bottom:4%;font-size:14px}.hp .track{height:9px;margin-top:6px}.comet canvas,.burst{width:148px}
 }
-@media(max-width:620px){.wallet{padding:4px;gap:3px}.wallet span{font-size:11px}header .wrap{gap:5px}.brand{display:none}.level{width:auto;flex:1;max-width:190px}.level .flex{gap:3px}#lv{font-size:12px}.level .small{font-size:9px;letter-spacing:0}.level .track{height:6px}#controls>.flex:first-child{gap:5px}#mine,#auto{height:46px;gap:5px;padding:5px}#mine{font-size:15px}#mine canvas{width:25px;height:25px}#auto{font-size:11px}.stat .small{font-size:9px}.stat b{font-size:14px}#controls{padding:9px 7px}#list{gap:9px;padding:10px}.price{padding:10px 6px}.divider span{font-size:10px}#head{padding:11px 10px}.location .tag{font-size:11px}h1{font-size:22px}.picture{width:34px;height:36px}.row{padding:8px}.row h3{font-size:13px}.row h3 span{font-size:11px}.row p{font-size:12px}.row .meter{height:4px}#nav button{font-size:10px}.art b{font-size:9px}.tag{font-size:10px}}
+@media(max-width:620px){.wallet{padding:4px;gap:3px}.wallet span{font-size:11px}header .wrap{gap:5px}.brand{display:none}.level{width:auto;flex:1;max-width:190px}.level .flex{gap:3px}#lv{font-size:12px}.level .small{font-size:9px;letter-spacing:0}.level .track{height:6px}#controls>.flex:first-child{gap:5px}#auto{height:46px;gap:5px;padding:5px}#auto{font-size:11px}.stat .small{font-size:9px}.stat b{font-size:14px}#controls{padding:9px 7px}#list{gap:9px;padding:10px}.price{padding:10px 6px}.divider span{font-size:10px}#head{padding:11px 10px}.location .tag{font-size:11px}h1{font-size:22px}.picture{width:34px;height:36px}.row{padding:8px}.row h3{font-size:13px}.row h3 span{font-size:11px}.row p{font-size:12px}.row .meter{height:4px}#nav button{font-size:10px}.art b{font-size:9px}.tag{font-size:10px}}
 @media(max-width:390px){.wallet .icon{width:14px;height:14px}.wallet{padding:3px}.wallet span{font-size:10px}.price{min-width:60px;padding:9px 4px}.row{padding:7px 4px;gap:6px}#auto canvas{display:none}#xp{font-size:8px}#nav button{font-size:9px}}
 @media(max-width:910px){#dock{order:3}#nav{order:2;position:sticky;top:0;z-index:7}#toast{z-index:10}.hp{bottom:3%}}
 @media(max-width:600px){.comet canvas,.burst{width:126px}.comet{height:40px;width:40px}}
@@ -223,17 +223,58 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 @media(max-width:400px){#list.petList{padding:8px}.petStat{font-size:11px;margin:4px;gap:2px}.petStat b,.petOdds{font-size:10px}.petStat .icon{width:14px;height:14px}.habitat span{font-size:9px}.roamSwitch{font-size:11px}.buddy h3{font-size:13px}}
 @media(max-width:1100px){#petBox{top:calc(5% + 64px);left:2%}#petBox canvas{width:29px;height:29px}#petBox button{padding:5px;font-size:11px}.petRow .picture{width:45px;height:48px}.petRow canvas{width:42px;height:42px}.petRow p{font-size:12px}}
 @media(max-width:620px){#petBox{top:72px;left:10px}#petBox #nextPet{gap:3px}#petBox canvas{width:24px;height:24px}#petBox button,#petBox #clearPets{font-size:10px;padding:4px}#nextPet small{font-size:10px}#clearPets b{font-size:12px}.row.petRow{padding:8px;gap:8px}}
+
+#controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 6px;gap:0;background:linear-gradient(#202d50,#10182f);border-top:1px solid #3b4d76}
+#controls .stat{display:flex;justify-content:center;text-align:left;align-items:center;gap:10px;padding:0;border-left:1px solid #43537a;min-width:0}
+#controls .stat:first-child{border:0}
+#controls .stat b{font:700 clamp(14px,1.24vw,20px) Consolas,monospace;display:block;margin-top:2px}
+#controls .icon{width:31px;height:31px;filter:drop-shadow(0 3px 0 #08122a)}
+#controls .small{font-size:11px;color:#c2cbe8;white-space:nowrap}
+#route{padding:8px 12px;display:flex;align-items:center;justify-content:center;gap:12px;border-top:2px solid #4b608e;box-shadow:inset 0 2px #08152b;background:#121c37;color:#bce9ff;font:bold 13px Consolas,monospace;text-align:center}
+#route progress{width:22%;height:8px;accent-color:#61f6d4;border:0;background:#070d23;border-radius:3px;overflow:hidden}
+#route progress::-webkit-progress-bar{background:#080f23}
+#route progress::-webkit-progress-value{background:linear-gradient(90deg,#43c9fa,#64ffda)}
+#field #auto{display:flex;align-items:center;gap:5px;position:absolute;top:71px;right:20px;border:1px solid #526489;border-radius:6px;background:#10142ae6;color:#d0d9f1;padding:4px 9px;height:28px;box-shadow:0 2px 3px #08081b88;font:700 12px Consolas,monospace}
+#field #auto.on{background:#0c2538ee;border-color:#38c6ac;color:#69f4d7}
+#field #auto:before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%;box-shadow:0 0 7px currentColor}
+#field .recover #health{color:#ffe499}#field .recover .fill{background:linear-gradient(#fff5b5,#e4a75d)}
+#map.selected{border-color:var(--mint);color:var(--mint)}
+#list.zoneList{padding:11px;gap:8px}
+.atlas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.destination{padding:0;overflow:hidden;position:relative;border:1px solid #465677;border-radius:8px;background:#121c36;box-shadow:0 2px 0 #080b1d;line-height:1.15}
+.destination.closed:disabled{filter:none;background:#11182e;border-color:#354361}
+.spaceArt{height:clamp(49px,6.3vh,78px);position:relative;overflow:hidden}
+.spaceArt canvas{width:100%;height:100%;position:absolute;inset:0}
+.spaceArt:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 22%,#070d23e8)}
+.spaceArt span,.spaceArt b{position:absolute;left:9px;z-index:1;text-shadow:0 2px 2px #03041e}
+.spaceArt span{font:700 12px Consolas,monospace;top:5px;letter-spacing:2px;color:#dce6ff}
+.spaceArt b{color:var(--tone);bottom:4px;font-size:clamp(14px,1.2vw,18px);text-shadow:0 0 10px color-mix(in srgb,var(--tone) 42%,transparent),0 2px #090e21}
+.worldInfo,.travelText{padding:4px 3px;font:12px Consolas,monospace;color:#c0cce7}
+.travelText{font-weight:bold;background:#0b3138;color:#6af6da;padding:5px 2px}
+.current{border-color:#5effd7;box-shadow:0 0 10px #42ffc528}
+.current .travelText{color:#082630;background:#68f5d0}
+.closed .spaceArt canvas{opacity:.68;filter:saturate(.82)}
+.closed .travelText{color:#aebad5;background:#222c47}
+.skillPreview{position:relative;flex:1;min-height:365px;border-radius:8px;background:radial-gradient(ellipse,#502c8455,transparent 75%),radial-gradient(#8f90f44d 1px,transparent 1px) 0 0/37px 43px,#0a1226}
+.skillPreview svg{position:absolute;inset:0;width:100%;height:100%}
+.skillPreview div{position:absolute;display:grid;place-items:center;translate:-50% -50%;border-radius:50%;width:52px;aspect-ratio:1;border:2px solid #716aa4;background:radial-gradient(#3f3b76,#12172d);box-shadow:0 0 0 4px #101630,0 0 16px #b380ff60}
+.skillPreview div:first-of-type{border-color:var(--mint)}
+.skillPreview span{position:absolute;bottom:3%;left:0;width:100%;text-align:center;color:#c0bce6;font:13px Consolas,monospace}
+@media(max-width:1160px){#controls .icon{width:22px;height:22px}#controls .stat{gap:5px}#controls .small{font-size:10px}.worldInfo,.travelText{font-size:11px}}
+@media(max-width:910px){#field #auto{top:54px;right:12px;font-size:11px;height:25px}#route{font-size:12px;padding:8px 3px}.spaceArt{height:48px}}
+@media(max-width:620px){#controls{padding:9px 0}#controls .stat{display:grid;grid-template-columns:auto auto;gap:0 3px;text-align:center}#controls .stat div{display:contents}#controls .stat b{grid-column:span 2;font-size:13px}#controls .small{font-size:9px;letter-spacing:0}#controls .icon{width:16px;height:16px}#route{font-size:11px;gap:5px}#route progress{width:14%}.hp #health{font-size:12px}.hp #ore{gap:4px}.travelText,.worldInfo{font-size:10px}.atlas{gap:7px}#list.zoneList{padding:7px}}
+@media(max-width:390px){#route progress{display:none}.spaceArt b{font-size:13px}.hp #health{font-size:11px}.hp #ore{font-size:12px}}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="110" height="9" aria-label="Stardrift"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
 <button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings and guide"></button></div></header>
-<div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div id="zone" class="tag"></div><h1 id="place"></h1></div><button class="flex" id="map">Zones ›</button>
+<div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div id="zone" class="tag"></div><h1 id="place"></h1></div><button class="flex" id="map">Zones ›</button><button id="auto" aria-label="Toggle auto mining"></button>
 <div class="hp"><div class="flex between"><div id="ore" class="flex"></div><span id="health"></span></div><div class="track"><div class="fill" id="hp"></div></div></div></div>
-<div id="controls"><div class="flex"><button id="mine" class="flex"></button><button class="flex" id="auto"></button></div>
-<div class="stat"><span class="small">Damage</span><b id="dmg"></b></div><div class="stat"><span class="small">Credits/s</span><b class="gold" id="income"></b></div></div></section>
+<div id="route"><span id="target"></span><progress id="goal" aria-label="Next zone progress"></progress></div>
+<div id="controls"><div class="stat"><span id="damageIcon"></span><div><span class="small">Damage</span><b class="" id="dmg"></b></div></div><div class="stat"><span id="creditIcon"></span><div><span class="small">Credits/s</span><b class="gold" id="income"></b></div></div><div class="stat"><span id="starIcon"></span><div><span class="small">Stars/min</span><b class="gold" id="frequency"></b></div></div><div class="stat"><span id="droneIcon"></span><div><span class="small">Hits/s</span><b class="mint" id="hits"></b></div></div></div></section>
 <section class="panel" id="dock"><div class="title" id="head"></div><div class="grow" style="position:relative"><div id="list"></div></div></section><nav id="nav"></nav></main>
-<footer><span id="hint">Hold Mine or Space to keep swinging</span><span id="save">● Autosave on</span></footer></div>
+<footer><span id="hint">Hold the landscape or Space to keep swinging</span><span id="save">● Autosave on</span></footer></div>
 <dialog id="modal"></dialog><div hidden id="toast"></div>
 <script>
 'use strict';
@@ -241,7 +282,7 @@ const $=id=>document.getElementById(id), put=(id,v)=>{if($(id).cache!==v){$(id).
 const zones=[
 ['Luna Ridge','Moon','Cryolite',0,0],['Cinder Belt','Asteroid','Emberite',2,185],['Europa Rift','Ice moon','Glacium',4,315],['Red Horizon','Planet','Sunstone',6,216],['Vesper Halo','Rings','Amethyst',9,78],['Titan Hollow','Moon','Viridium',12,325],['Echo Prime','Planet','Rose quartz',16,137],['Kepler Drift','Comet','Astralite',21,34],['Umbra Core','Dwarf planet','Voidglass',27,100],['Eden Reach','Exoplanet','Celestium',35,251]];
 const hues=['#69efff','#ff8350','#86aaff','#ffca50','#c187ff','#51ffa6','#ff80c0','#86eaff','#ac76ff','#fff595'];
-const names=['Mining','Zones','Stars','Pets','Cards','Prestige','Cosmetics'],icons=['pick','planet','star','pet1','cards','core','cosmetics'];
+const names=['Mining','Skills','Stars','Pets','Cards','Prestige','Cosmetics'],icons=['pick','skills','star','pet1','cards','core','cosmetics'];
 function gameIcon(canvas,type,color){
  let c=canvas.getContext('2d');canvas.width=canvas.height=32;
  let ink='#0e1131',shade='#48508d',metal='#b8cef5',ice='#5af7ef',white='#fffbeb',gold='#ffcb54',violet='#aa78ff';
@@ -252,6 +293,10 @@ function gameIcon(canvas,type,color){
  p('#9c51c6',2,9,10,4,15,8,21,4,30,9,27,15,22,13,23,27,9,27,10,13,5,15);
  p('#e68cf2',3,9,10,4,15,9,21,4,29,9,22,11,20,23,11,23,10,11);
  l(11,5,15,9,cream,2);l(15,9,20,5,cream,2);b(10,24,13,2,brass);starArt(c,16,16,5);shine(c,27,5,3);break;
+ case 'skills':
+ for(let [x,y] of [[6,8],[25,8],[16,4],[16,25]]){
+ l(16,16,x,y,'#967aea',2);o(x,y,4,4,'#7343b1');o(x,y,3,3,'#dda5ff');b(x-1,y-2,2,2,'white')}
+ o(16,16,5,5,'#40d9ce');o(16,16,3,3,'#e8ffff');break;
  case 'planet':
  o(16,16,12,12,ink);o(16,16,11,11,'#6841ca');o(15,14,10,9,'#9567fa');o(14,12,8,6,'#c194ff');
  l(8,14,20,9,'#e6bcff',2);l(11,18,20,15,'#8256e9',2);l(9,10,15,7,'#ffdcfc');
@@ -303,7 +348,7 @@ case 'gear':for(let i=0;i<8;i++)r(Math.round(7+6*Math.cos(i*.785)),Math.round(7+
 default:r(2,7,4,5,'#dae1ff');poly('#dae1ff',5,7,10,3,10,16,5,12);if(type==='mute'){r(12,9,6,2,'#ed94af')}else{r(12,7,2,5,m);r(15,5,2,9,m)}
 }}
 const icon=(t,i=0)=>'<canvas width="18" height="18" class="icon" data-art="'+t+'" data-i="'+i+'"></canvas>';
-function paint(){document.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
+function paint(){document.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
 
 let font={S:[31,16,16,31,1,1,31],T:[31,4,4,4,4,4,4],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],D:[30,17,17,17,17,17,30],I:[31,4,4,4,4,4,31],F:[31,16,16,30,16,16,16]};
 let pen=$('word').getContext('2d'),xx=0;[...'STARDRIFT'].forEach((k,i)=>{pen.fillStyle=i<4?'#fafaff':'#60efda';font[k].forEach((line,j)=>{for(let l=0;l<5;l++)if(line&(16>>l))pen.fillRect(xx+l*2+Math.floor((7-j)/3),j+1,2,1)});xx+=12});
@@ -764,16 +809,52 @@ function implement(c,id,x,y,t,k){
  }
  c.restore()
 }
+const sleeves=[
+ ['#8386bf','#d2deff','#f5f6ff'],['#39254f','#9768ab','#deb6e1'],['#253455','#637aa4','#a8c4e2'],
+ ['#673631','#ba6534','#ffbf56'],['#392c75','#8261c2','#d7bdff'],['#1b1029','#4c2a52','#c64c77'],['#075271','#139eac','#68f4df']
+];
 function miner(x,y,time,k){
- let bob=round(Math.sin(time*.003)*1.2);
- g.drawImage(pilots[s.look[0]],x-52,y-111+bob);
- const throwing=s.look[2]===4;
- const reach=throwing?12+round(10*brew(time)):s.look[2]===3?5:(s.look[0]===1||s.look[0]===2)?7:0;
- if(throwing)bob-=round(6*brew(time));
- if(reach){rect(g,x+12,y-33+bob,reach+3,9,ink);rect(g,x+12,y-32+bob,reach+2,5,'#8f8ebd')}
- x+=reach;
- if(!throwing||time-lastThrow>280)implement(g,s.look[2],x+15,y-29+bob,time,throwing?0:k);
- oval(g,x+14,y-29+bob,7,6,ink);oval(g,x+15,y-30+bob,5,4,['#a5afe1','#cf9bde','#6f7c96',copper,lilac,'#ac5ede','#23bfac'][s.look[0]]);rect(g,x+13,y-33+bob,6,2,cream)
+ const id=s.look[0],throwing=s.look[2]===4;
+ const [shade,cloth,trim]=sleeves[id];
+ const bob=round(Math.sin(time*.003)*1.2);
+ g.drawImage(pilots[id],x-52,y-111+bob);
+ const arc=throwing?brew(time):0;
+ const handX=x+15+(throwing?12+round(10*arc):s.look[2]===3?5:(id===1||id===2)?7:0);
+ const handY=y-29+bob-round(6*arc);
+ const [b,o,p,l]=brush(g);
+ const elbow=x+8,base=y-29+bob;
+ p(ink,elbow,base-5,handX,handY-5,handX,handY+5,elbow,base+5);
+ p(shade,elbow,base-4,handX,handY-4,handX,handY+4,elbow,base+4);
+ l(elbow,base-3,handX,handY-3,cloth,2);
+ b(handX-8,handY-5,4,10,trim);b(handX-7,handY-3,2,6,shade);
+ if(!throwing||time-lastThrow>280)implement(g,s.look[2],handX,handY,time,throwing?0:k);
+ o(handX,handY,6,5,ink);o(handX,handY,5,4,shade);
+ b(handX-3,handY-3,7,4,cloth);b(handX-3,handY-3,5,1,trim);
+ if(id===5){b(handX-7,handY-4,2,8,'#efbfcc');b(handX+1,handY-2,2,2,'#ff5381')}
+}
+function rubble(time){
+ const t=Math.min(1,(respawnTime-s.rest)*2.3);
+ oval(g,272,D,80,8,'#08082399');
+ for(let j=0;j<15;j++){
+ let x=194+j*11+round(Math.sin(j*31)*5),y=D+((j*17)%11)-3-round(Math.sin(j*.223)*12);
+ let hop=(1-t)*(25+j%6*9);
+ stone(g,x,y-hop,9+j%4*2,6+j%5*2,rockPal);
+ if(j%2===0){
+ let tone=hues[s.z];
+ let tip=x+round(14*Math.sin(j+1)),top=y-hop-16-j%9;
+ poly(g,'#131634',x-11,y-hop-4,tip-5,top,tip+7,top+3,x+7,y-hop-5);
+ poly(g,tone,x-9,y-hop-5,tip-4,top+1,tip+5,top+4,x+6,y-hop-5);
+ poly(g,'#16135080',tip+5,top+4,x+6,y-hop-5,x-6,y-hop-7);
+ poly(g,tone,x-8,y-hop-6,x-5,y-hop-15,x+9,y-hop-11,x+5,y-hop-5);
+ line(g,x-5,y-hop-15,x+6,y-hop-12,'#ffffff');
+ poly(g,'#2d165e88',x-5,y-hop-6,x+9,y-hop-11,x+5,y-hop-5)
+ }
+ }
+ if(t<1){
+ g.globalAlpha=(1-t)*.5;
+ for(let i=0;i<7;i++)oval(g,209+i*22,D-12-t*22,12+round(t*13),9+round(6*t),'#b5a6cb');
+ g.globalAlpha=1
+ }
 }
 function drone(time,h){
  let x=round(396+Math.sin(time*.0011)*9),y=D-97+round(Math.sin(time*.003)*5);
@@ -980,11 +1061,15 @@ function draw(time){
  if(tab===6&&time-lastPreview>65){lastPreview=time;showSkins(time)}
  g.drawImage(themed,0,0);
  for(let [x,y,n] of lights)shine(g,x,y,1.25+Math.sin(time*.002+n)*1.5);
- let k=Math.max(0,1-(time-bump)/180),hit=Math.sin(k*1.57);
+ let k=s.rest?0:Math.max(0,1-(time-bump)/180),hit=Math.sin(k*1.57);
+ if(s.rest)rubble(time);
+ else{
  g.drawImage(oreArt,164+round(3*k),D-151+round(2*k));
  for(let [i,[x,y]] of [[268,137],[313,110],[205,92],[300,68],[234,52],[330,51],[257,103]].entries()){
  let n=2+Math.sin(time*.003+i*2.4)*3;glow(g,x,D-y,9+n,'#8bffff66');shine(g,x,D-y,n)}
- miner(151,D+2,time,hit);drone(time,k);drawAlchemy(time);groundPets(time);
+ }
+ const pose=s.rest?pausedAt:time;
+ miner(151,D+2,pose,hit);drone(pose,k);drawAlchemy(time);groundPets(time);
  if(k&&s.look[2]!==4)glow(g,197,D-46,29,'#dfffffb0');
  for(let j=0;j<34;j++){
  let u=(time*.00017+j*.371)%1,x=(j*113+Math.sin(time*.001+j)*8+W)%W;
@@ -1109,9 +1194,16 @@ function skinHead(){
  let total=collected(0)+collected(1)+collected(2);
  return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">'+total+' / 16 unlocked</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe'].map((n,k)=>'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+collected(k)+'/'+(outfits[k].length-1)+'</small></button>').join('')+'</div>'
 }
-const key='stardrift.v1',start=()=>({wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0,0],petMail:[],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
+// runNodes is cleared at prestige. counts remains the lifetime card history.
+const goals=[20,30,45,60,80,105,135,170,210];
+const respawnTime=1.5;
+let restStarted=0,pausedAt=0;
+const key='stardrift.v1',start=()=>({wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0,0],petMail:[],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
 function migrate(a){
  if(!a)return start();
+ a.rest??=0;
+ // Older saves have level-based access but no per-run counters.
+ if(a.runNodes===undefined)a.runNodes=zones.map((z,i)=>goals[i]&&(a.z>i||a.lv>=zones[i+1][3])?goals[i]:0);
  a.roam??=false;a.petX??=petStart.slice();
  if(a.pets?.length===3){
    a.pets.push(0);a.petMail=[];
@@ -1218,7 +1310,9 @@ const starTime=()=>33*.88**s.su[1]*.95**s.pu[4]/(1+petLevel(2)*.0001),starYield=
 function float(a,c){particles.push({a,c,t:performance.now(),x:248+Math.random()*48})}
 function destroy(offline=false){
  const z=s.z,reward=payout();
- s.credits=precise(s.credits+reward);s.counts[z]++;s.xp=precise(s.xp+experience());
+ s.credits=precise(s.credits+reward);s.counts[z]++;s.runNodes[z]++;
+ if(!offline&&s.runNodes[z]===goals[z])toast(zones[z+1][0]+' unlocked!');
+ s.xp=precise(s.xp+experience());
  if(!offline)float('+'+valueText(reward),'#ffe070');
  petEvent(0);
  // Continue rolling at rank 10. Only the rank increment is capped.
@@ -1228,7 +1322,7 @@ function destroy(offline=false){
  }
  while(s.xp>=need()){
    s.xp=precise(s.xp-need());s.lv++;s.highest=Math.max(s.highest,s.lv);petEvent(1);
-   if(!offline&&s.lv===2&&s.highest===2)toast('Cinder Belt unlocked! Travel in Zones.');
+
    if(!offline&&s.lv===3&&!s.caught)toast('Shooting stars unlocked! Tap them in the sky.')
  }
  dirty=true
@@ -1265,6 +1359,7 @@ function drawAlchemy(time){
 }
 let lastThrow=-1000;
 function strike(){
+ if(s.rest||s.hp<=0)return;
  let lucky=Math.random()<crit(),hit=power()*(lucky?3:1);
  if(s.look[2]===4){
  lastThrow=performance.now();bottles.push({hit,lucky,t:lastThrow});return
@@ -1278,11 +1373,12 @@ function landPotions(){
  }
 }
 function impact(hit,lucky,potion){
+ if(s.rest||s.hp<=0)return;
  bump=performance.now();
  if(potion)splashes.push(bump);
  else for(let j=0;j<10;j++)dust.push({start:bump,dx:Math.random()*70-50,dy:Math.random()*110,col:['#8bffff','#fffbb1','#649aff'][j%3]});
  s.hp=precise(s.hp-hit);beep(lucky?620:potion?410:170);
- if(s.hp<=0){destroy();s.hp=health()}else float((lucky?'✦ ':'')+'−'+fmt(hit),lucky?'#ffbf66':'#fff');hud()
+ if(s.hp<=0){s.hp=0;s.rest=respawnTime;restStarted=Date.now();pausedAt=performance.now();clearAttacks();destroy()}else float((lucky?'✦ ':'')+'−'+fmt(hit),lucky?'#ffbf66':'#fff');hud()
 }
 // Each star has its own hit target. Waves can overlap at high spawn rates.
 const flights=[];
@@ -1383,14 +1479,95 @@ function buy(i){
 }
 function hud(){
 for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=fmt(s[id]);el.title=el.querySelector('small').textContent+' · '+valueText(s[id])}
-$('health').textContent=valueText(s.hp)+' / '+fmt(health())+' HP';$('hp').style.width=100*s.hp/health()+'%';
+$('health').textContent=s.rest?'Respawn '+(Math.ceil(s.rest*10)/10).toFixed(1)+'s':valueText(s.hp)+' / '+fmt(health())+' HP';
+$('hp').style.width=(s.rest?100*(1-s.rest/respawnTime):100*s.hp/health())+'%';
+$('health').closest('.hp').classList.toggle('recover',!!s.rest);
+put('target',routeText());$('goal').max=goals[s.z]||1;$('goal').value=goals[s.z]?s.runNodes[s.z]:1;
 $('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+fmt(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
-$('dmg').textContent=valueText(power());$('income').textContent=s.auto?fmt(payout()*rate()/Math.ceil(health()/power())):0;
+const cycle=Math.ceil(health()/power())/rate()+respawnTime+(s.look[2]===4 ? .34 : 0);
+const statText=v=>v>=1000?fmt(v):String(+v.toFixed(3));
+put('dmg',statText(power()));put('income',s.auto?statText(payout()/cycle):'0');
+put('frequency',s.highest>=3?statText(60/starTime()*(1+2*triple()/100)):'Locked');
+put('hits',s.auto?statText(rate()):'0');
 if(s.highest>=3)put('hint','Next wave in '+Math.max(0,starTime()-s.clock).toFixed(1)+'s  •  '+triple()+'% triple chance')
 }
-function scene(){bottles.length=0;splashes.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
-function go(i){if(zones[i][3]>s.lv)return toast('Reach level '+zones[i][3]+' to travel here');if(i!==s.z){s.z=i;s.hp=health();scene()}if(s.travel&&i<furthest()){s.travel=false;toast('Auto travel paused for card hunting')}tab=0;render();save()}
-function furthest(){return zones.findLastIndex(z=>z[3]<=s.lv)}
+function scene(){clearAttacks();splashes.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
+function furthest(){
+ let i=0;
+ while(i<goals.length&&s.runNodes[i]>=goals[i])i++;
+ return i
+}
+const numZone=i=>String(i+1).padStart(2,'0');
+const requirement=i=>Math.min(s.runNodes[i-1],goals[i-1])+'/'+goals[i-1]+' nodes';
+function routeText(){
+ const i=furthest();
+ if(s.z<i)return zones[s.z+1][0]+' unlocked · Travel via Zones';
+ if(i===zones.length)return 'All 10 zones open';
+ return zones[i][0]+'  →  '+zones[i+1][0]+' · '+requirement(i+1)
+}
+function clearAttacks(){
+ bottles.length=0;lastThrow=-1000;manual=0;elapsed=0;bump=-500
+}
+function go(i){
+ if(i>furthest())return toast('Mine '+goals[i-1]+' nodes in '+zones[i-1][0]);
+ if(i!==s.z){s.z=i;s.hp=s.rest?0:health();scene()}
+ if(s.travel&&i<furthest()){s.travel=false;toast('Auto travel paused for card hunting')}
+ tab=0;render();save()
+}
+function autoMove(away=false){
+ if(!s.up[4]||!s.travel||s.rest||s.z>=furthest())return;
+ s.z=furthest();s.hp=health();dirty=true;
+ if(!away){scene();toast('Arrived at '+zones[s.z][0])}
+}
+function atlas(){
+ let last=furthest();
+ let rows=zones.map(([place,kind,ore],i)=>{
+ const here=i===s.z,locked=i>last;
+ const state=here?'Current zone':locked?'Zone '+numZone(i-1)+' · '+requirement(i):'Travel ›';
+ return '<button class="destination '+(here?'current':locked?'closed':'')+'" style="--tone:'+hues[i]+'" data-do="go'+i+'" '+(here?'aria-current="location"':'')+(locked?' disabled':'')+' title="'+(locked?'Mine '+goals[i-1]+' nodes in '+zones[i-1][0]:'Travel to '+place)+'">'+
+ '<div class="spaceArt"><canvas data-art="world" data-i="'+i+'" width="122" height="44"></canvas><span>'+numZone(i)+'</span><b>'+place+'</b></div>'+
+ '<div class="worldInfo">'+ore+' · '+fmt(10*4**i)+' HP</div><div class="travelText">'+state+'</div></button>'
+ }).join('');
+ return '<div class="atlas">'+rows+'</div>'
+}
+function planetArt(el,i){
+ const c=el.getContext('2d'),[b,o,p,l]=brush(c),color=hues[i];
+ b(0,0,122,44,'#080e25');glow(c,91,21,70,color+'79');
+ for(let j=0;j<55;j++){let x=(j*83+i*31)%122,y=(j*j*19+i*23+j)%44;b(x,y,1,1,j%2?color:'#ddedff')}
+ if(i===1){
+ for(let j=0;j<11;j++){let x=37+j*8;stone(c,x,34-j*2+(j%3)*5,3+j%6,6+j%8,['#ffe99b','#fd8a51','#b4473c','#542043','#190f31'])}
+ stone(c,86,33,16,24,['#ffce79','#fa8552','#ab4350','#562042','#1a1338'])
+ }else if(i===7){
+ for(let j=0;j<60;j++)b(50+j,round(2+j*.36),2,round(j*.14),j%2?'#50aff766':'#caffff88');
+ glow(c,103,25,18,'#9affffed');o(103,25,7,6,color);o(105,24,4,4,'white')
+ }else{
+ const x=[94,0,96,96,89,97,93,0,91,95][i],y=21,r=[16,0,19,18,13,21,18,0,13,19][i];
+ let rings=i===4||i===8;
+ if(rings)for(let j=-29;j<30;j++)b(x+j,y-j*.28-Math.sqrt(900-j*j)*.15,2,2,color);
+ glow(c,x,y,r+12,color+'bc');
+ for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){
+ const q=(u*u+v*v)/r/r;if(q>1)continue;
+ let t=v+u*.33+Math.sin(u*.23+i)*2;
+ let band=Math.sin(t*.73)+Math.sin(u*.51+v*.67);
+ let tone=i===8?'#07031c':i===9&&band>.45?'#49ca96':i===3&&band>.66?'#ef5947':color;
+ b(x+u,y+v,1,1,tone);
+ if(i===8)continue;
+ if(band>.8)b(x+u,y+v,1,1,'#14165044');
+ if(u+v*.5>Math.sqrt(1-q)*r*.3)b(x+u,y+v,1,1,'#130e508c');
+ if(u+v< -r*.8)b(x+u,y+v,1,1,'#fffffe72')
+ }
+ if(i===0||i===5)for(let [dx,dy,a] of [[-7,-4,4],[1,6,3],[0,-9,2],[-9,5,2]])o(x+dx,y+dy,a,a,'#26276355');
+ if(i===8)for(let j=0;j<120;j++)b(x+r*Math.cos(j*.053),y+r*Math.sin(j*.053),2,1,'#e2a9ff');
+ if(rings)for(let j=-30;j<31;j++){let z=y-j*.28+Math.sqrt(900-j*j)*.16;b(x+j,z,1,3,color);b(x+j,z,1,1,cream)}
+ if(i===6||i===2)o(65,13,5,5,cream)
+ }
+ shine(c,50,11,2);shine(c,115,6,1)
+}
+function skillPreview(){
+ const dots=[[50,84,'pick'],[50,65,'core'],[23,48,'coin'],[77,48,'star'],[12,26,'gem'],[36,26,'bot'],[64,26,'bolt'],[88,26,'cards'],[50,9,'core']];
+ return '<div class="skillPreview"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 84V65L23 48 12 26M23 48L36 26 50 9 64 26 77 48 50 65M77 48L88 26" fill="none" stroke="#7962ba" stroke-width=".7" stroke-dasharray="1.8 1.1"/></svg>'+
+ dots.map(([x,y,name])=>'<div style="left:'+x+'%;top:'+y+'%">'+icon(name)+'</div>').join('')+'<span>Concept only · No skills available yet</span></div>'
+}
 const gain=(level=s.lv)=>level<8?0:precise((4+level-8+Math.floor((level-8)**2/32))*(1+petLevel(1)*.0005));
 const button=(a,t,poor=false,locked=false)=>'<button data-do="'+a+'" class="price '+(poor?'poor':'')+'" '+(locked?'disabled':'')+'>'+t+'</button>';
 const note=t=>'<div class="note">'+t+'</div>';
@@ -1423,22 +1600,23 @@ function drawSpecimen(el,i){
 }
 function card(i){
  let [place,,ore,lv]=zones[i],rank=s.cards[i],max=rank===10;
- return '<article style="--ore:'+hues[i]+'" class="card '+(max?'master':rank?'':'missing')+'"><div class="art">'+specimen(i)+'<b>'+(max?'✦ MAX ':rank?'RANK ':'MISSING ')+rank+'/10</b></div><h3>'+ore+'</h3><p>'+(rank?'+'+valueText(rank*cardPercent())+'% ':'+'+valueText(cardPercent())+'% per rank • ')+['Damage','Credits','XP'][i%3]+'</p><small>'+place+' · '+(rank?fmt(s.counts[i])+' mined':s.counts[i]+'/25')+'</small>'+(i===s.z?'<div class="here">Mining here</div>':button('go'+i,lv>s.lv?'Locked · Lv. '+lv:'Travel here ›',false,lv>s.lv))+'</article>'
+ return '<article style="--ore:'+hues[i]+'" class="card '+(max?'master':rank?'':'missing')+'"><div class="art">'+specimen(i)+'<b>'+(max?'✦ MAX ':rank?'RANK ':'MISSING ')+rank+'/10</b></div><h3>'+ore+'</h3><p>'+(rank?'+'+valueText(rank*cardPercent())+'% ':'+'+valueText(cardPercent())+'% per rank • ')+['Damage','Credits','XP'][i%3]+'</p><small>'+place+' · '+(rank?fmt(s.counts[i])+' mined':s.counts[i]+'/25')+'</small>'+(i===s.z?'<div class="here">Mining here</div>':button('go'+i,i>furthest()?'Zone '+numZone(i-1)+' · '+requirement(i):'Travel here ›',false,i>furthest()))+'</article>'
 }
 function render(){
  dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
- put('sound',icon(s.sound?'sound':'mute'));put('mine',controlArt(2)+'Mine <kbd>SPACE</kbd>');put('auto',controlArt(1)+'Auto '+(s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
+ put('sound',icon(s.sound?'sound':'mute'));put('damageIcon',controlArt(2));put('droneIcon',controlArt(1));put('creditIcon',icon('coin'));put('starIcon',icon('star'));put('auto','Auto '+(s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
  let locks=[false,false,s.highest<3,!s.pets.some(Boolean),!s.cards.some(Boolean),!gain()&&!s.runs&&!s.pp];
  $('stars').classList.toggle('locked',locks[2]);$('pp').classList.toggle('locked',locks[5]);
  put('nav',names.map((n,i)=>'<button data-tab="'+i+'" class="'+(tab===i?'active ':'')+(locks[i]?'sealed':'')+'">'+icon(icons[i])+n+'</button>').join(''));
- let title=['Mining upgrades','Zone map','Shooting stars','Pet crew','Mineral cards','Prestige'][tab],right='',html='';
+ $('map').classList.toggle('selected',tab===7);$('list').classList.toggle('zoneList',tab===7);
+ let title=['Mining upgrades','Skill tree','Shooting stars','Pet crew','Mineral cards','Prestige','Cosmetics','Zone map'][tab],right='',html='';
  if([0,2,5].includes(tab))right='<div class="tabs">'+[1,10,999].map(n=>'<button class="'+(n===bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
  if(tab===0){
  html=section('Mining gear','Resets on prestige')+[0,2,3].map(upgrade).join('')+section('Automation','Permanent')+[1,4].map(upgrade).join('')
  }else if(tab===1){
- right='<span class="tag">'+(furthest()+1)+' / 10 open</span>';
- html+=note('Travel replaces your current deposit. Tougher deposits grant more credits and XP.');
- zones.forEach(([place,kind,ore,lv],i)=>html+=row('gem',place+' <span>'+kind+'</span>',ore+' • '+fmt(10*4**i)+' HP',s.z===i?'<b class="mint">Mining</b>':button('go'+i,lv>s.lv?'Lv. '+lv:'Travel',false,lv>s.lv),i,lv>s.lv?'locked':''))
+ right='<span class="tag">Preview</span>';html=skillPreview()
+ }else if(tab===7){
+ right='<span class="tag">'+(furthest()+1)+' / 10 open</span>';html=atlas()
  }else if(tab===2){
  html+=note(locks[2]?'Reach <b>level 3</b> to unlock shooting stars permanently.':'<b class="gold">'+fmt(s.caught)+' caught</b> • '+starTime().toFixed(2)+'s per wave • '+triple()+'% triple<br>'+(s.su[4]?'Magnet active • Stars fly for about 1.25s before collection.':'Tap each star within 9 seconds to collect it.'));
  html+=stellar.map((_,i)=>upgrade(i)).join('')
@@ -1449,7 +1627,7 @@ function render(){
  html=note('Card chance · '+(100*cardChance()).toFixed(2)+'% per deposit. First copy guaranteed by 25 breaks. Each rank adds '+valueText(cardPercent())+'%. Maxed cards still roll for the Deck pet.')+'<div class="deck">'+zones.map((_,i)=>card(i)).join('')+'</div>'
  }else if(tab===6){html=dressingRoom()}else{
  html+= '<div class="prest"><div><b class="purple">'+valueText(s.pp)+' points available</b><p>'+(gain()?'Level '+s.lv+' earns '+valueText(gain())+' points<br>Level '+(s.lv+1)+' earns '+valueText(gain(s.lv+1)):'Prestige at level 8 for '+valueText(gain(8))+' points')+'</p></div>'+button('nova',gain()?'Prestige +'+valueText(gain()):'Lv. 8',false,!gain())+'</div>';
- html+=note('Higher levels always earn more points. Only mining gear, player level and zone progress reset.'+(s.converted?'<br>Old cores converted to '+fmt(s.converted)+' points.':''));
+ html+=note('Higher levels always earn more points. Credits, mining gear, player level and zone progress reset.'+(s.converted?'<br>Old cores converted to '+fmt(s.converted)+' points.':''));
  html+=section('Prestige shop','Permanent')+prestigeShop.map((_,i)=>upgrade(i)).join('')
  }
  $('head').classList.toggle('customizing',tab===6);put('head',tab===6?skinHead():'<h2>'+title+'</h2>'+right);
@@ -1458,11 +1636,11 @@ function render(){
 function dialog(title,body){$('modal').innerHTML='<div class="title"><h2>'+title+'</h2><button data-do="close">×</button></div>'+body;$('modal').showModal()}
 function prestige(){
  if(!gain())return;
- let n=gain();s.pp=precise(s.pp+n);s.runs++;s.z=0;s.lv=1;s.xp=0;s.hp=10;s.up[0]=s.up[2]=s.up[3]=0;
+ let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=10;s.up[0]=s.up[2]=s.up[3]=0;
  $('modal').close();tab=5;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+valueText(n)+' prestige points • Choose your upgrades')
 }
-function guide(){dialog('Flight manual',roamSwitch()+'<p>Tap a pet to show hearts. Drag and drop to move it. Free roam lets pets walk around the ground.</p><p>Hold <b>Mine</b>, the landscape or Space to swing five times a second. Your drone keeps mining independently. Credits/s estimates drone output without critical hits.</p><p>Upgrade damage, then visit <b>Zones</b> for more XP. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress at your last zone, using regular hits. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=4&&Math.floor(code/4)<=a.pets[code%4]):valid(a[k],d))||a.petX.some(x=>x<22||x>W-22)||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||a.cards.some(n=>n>10)||a.hp>10*4**a.z||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
+function guide(){dialog('Flight manual',roamSwitch()+'<p>Tap a pet to show hearts. Drag and drop to move it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Each node takes 1.5s to respawn. Credits/s estimates drone output including that wait, without critical hits. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Prestige resets credits and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
+if(!Object.entries(start()).every(([k,d])=>k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=4&&Math.floor(code/4)<=a.pets[code%4]):valid(a[k],d))||a.rest>respawnTime||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petX.some(x=>x<22||x>W-22)||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||a.cards.some(n=>n>10)||a.hp>10*4**a.z||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Stardrift save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
@@ -1474,45 +1652,72 @@ if(a==='roam'){
 else if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true);else if(a.startsWith('group')){category=i;render();$('list').scrollTop=0}
 else if(a.startsWith('wear'))wear(i);
 else if(a.startsWith('bulk')){bulk=i;render()}else if(a.startsWith('buy'))buy(i);else if(a.startsWith('go'))go(i);
-else if(a==='map')switchTab(1);
+else if(a==='map')switchTab(tab===7?0:7);
 else if(a==='auto'){s.auto=!s.auto;render();save()}
 
 else if(a==='settings')guide();
 else if(a==='sound'){s.sound=!s.sound;beep(520);render();save();if($('modal').open)guide()}
 else if(a==='close')$('modal').close();
-else if(a==='nova'){if(!gain())return toast('Reach level 8 to prestige');dialog('Confirm prestige?','<p>Gain <b class="purple">'+gain()+' prestige points</b> to spend on permanent upgrades. Return to level 1 on Luna Ridge with basic upgrades reset. Keep credits, automation and all permanent collections.</p><button data-do="close">Cancel</button><button class="selected" data-do="confirm">Prestige</button>')}
+else if(a==='nova'){if(!gain())return toast('Reach level 8 to prestige');dialog('Confirm prestige?','<p>Gain <b class="purple">'+gain()+' prestige points</b> to spend on permanent upgrades. Return to level 1 on Luna Ridge with basic upgrades reset. <b>Credits and zone progress reset.</b> Keep automation and permanent collections.</p><button data-do="close">Cancel</button><button class="selected" data-do="confirm">Prestige</button>')}
 else if(a==='confirm')prestige();
 else if(a==='export'){save();let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='stardrift-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
 else if(a==='import')$('file').click();
-else if(a==='mine'&&e.detail===0)strike()
+
 });
 function begin(){if(!held&&!$('modal').open){held=true;manual=0;strike()}}
-for(let el of [$('field'),$('mine')])el.onpointerdown=e=>{if(e.button===0&&!e.target.closest('.comet,#map,#petBox,.petTouch')){el.setPointerCapture(e.pointerId);begin()}};
+$('field').onpointerdown=e=>{if(e.button===0&&!e.target.closest('button,#petBox')){$('field').setPointerCapture(e.pointerId);begin()}};
 window.onpointerup=window.onpointercancel=window.onblur=()=>held=false;
 window.onkeydown=e=>{if(e.code==='Space'&&!$('modal').open){e.preventDefault();if(!e.repeat)begin()}};
 window.onkeyup=e=>{if(e.code==='Space')held=false};
-function offline(seconds){
-if(!s.auto||seconds<2)return;
-let hits=Math.floor(Math.min(seconds,28800)*rate()),n=0,before=s.credits;
-while(hits>0){
- const damage=power(),toBreak=Math.max(1,Math.ceil(s.hp/damage-1e-10));
- if(hits<toBreak){s.hp=precise(s.hp-hits*damage);break}
- hits-=toBreak;destroy(true);s.hp=health();n++
+function wakeNode(){
+ s.hp=health();s.rest=0;clearAttacks();dirty=true
 }
-if(!n)return;
-if(seconds>25)toast('Welcome back • '+fmt(n)+' deposits • +'+fmt(s.credits-before)+' credits')
+function offline(seconds){
+ if(seconds<=0)return;
+ let budget=Math.min(seconds,28800),n=0,before=s.credits,initial=s.z;
+ while(budget>0){
+ if(s.rest){
+ const wait=Math.min(budget,s.rest);budget-=wait;s.rest-=wait;
+ if(s.rest>0)break;
+ wakeNode()
+ }
+ autoMove(true);
+ if(!s.auto)break;
+ const damage=power(),hits=Math.max(1,Math.ceil(s.hp/damage-1e-10)),speed=rate();
+ const flight=s.look[2]===4 ? .34 : 0,work=hits/speed+flight;
+ if(budget<work){
+ const partial=Math.max(0,Math.floor((budget-flight)*speed));
+ s.hp=precise(s.hp-Math.min(hits-1,partial)*damage);break
+ }
+ budget-=work;destroy(true);n++;s.hp=0;s.rest=respawnTime
+ }
+ if(seconds>28800&&s.rest)wakeNode();
+ if(initial!==s.z)scene();
+ if(n&&seconds>25)toast('Welcome back • '+fmt(n)+' deposits • +'+fmt(s.credits-before)+' credits')
 }
 let prev=Date.now();
 function tick(){
-if(document.hidden)return;
-landPotions();let now=Date.now(),dt=(now-prev)/1000;prev=now;
-if(dt>2)offline(dt);else{
-if(held&&!$('modal').open){manual+=dt;if(manual>=.2){manual-=.2;strike()}}
-if(s.auto){elapsed+=dt*rate();while(elapsed>=1){elapsed--;strike()}}
-if(s.highest>=3){advanceStars(dt)}
+ if(document.hidden)return;
+ let now=Date.now(),dt=Math.max(0,(now-prev)/1000);prev=now;
+ if(dt>2){clearAttacks();offline(dt);dirty=true}
+ else{
+ let active=dt;
+ if(s.rest){
+ const spent=Math.min(s.rest,active,Math.max(0,(now-restStarted)/1000));
+ s.rest-=spent;active=s.rest?0:active-spent;
+ if(!s.rest)wakeNode();
+ hud()
+ }
+ autoMove();
+ if(!s.rest){
+ landPotions();
+ if(held&&!s.rest&&!$('modal').open){manual+=active;if(manual>=.2){manual-=.2;strike()}}
+ if(s.auto&&!s.rest){elapsed+=active*rate();while(elapsed>=1&&!s.rest){elapsed--;strike()}}
+ }
+ if(s.highest>=3)advanceStars(dt)
+ }
+ if(dirty)render();if(now-lastSave>=5000)save()
 }
-if(s.up[4]&&s.travel&&furthest()>s.z){s.z=furthest();s.hp=health();scene();dirty=true;toast('Arrived at '+zones[s.z][0])}
-if(dirty)render();if(now-lastSave>=5000)save()}
 document.addEventListener('visibilitychange',()=>{held=false;if(document.hidden)save();else tick()});window.addEventListener('pagehide',save);
-sprite($('logo'),'planet');put('map',icon('planet')+'Zones');put('settings',icon('gear'));put('mine',icon('pick')+'Mine <kbd>SPACE</kbd>');offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
+sprite($('logo'),'planet');put('map',icon('planet')+'Zones');put('settings',icon('gear'));offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
 </script></body></html>

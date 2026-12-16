@@ -6,7 +6,9 @@ Mine crystals across ten destinations, catch shooting stars, and collect pets, m
 
 ## Getting started
 
-Hold **Mine** or the spacebar to swing your pickaxe. Your drone mines automatically. Spend credits on equipment and visit **Zones** as you level up.
+Hold the landscape or the spacebar to mine. Toggle the drone with **Auto**. Each broken deposit takes 1.5 seconds to respawn. Mine 20 nodes at Luna Ridge to unlock Cinder Belt, then use **Zones** in the upper-right corner to travel. The progress bar below the scene shows each destination's goal.
+
+Prestiging resets credits, mining gear, level and zone progress. Keep automation, star progress, prestige upgrades, cards, pets and cosmetics.
 
 ## Saves
 
