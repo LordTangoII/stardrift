@@ -14,6 +14,12 @@ In **Pets**, turn on **Free roam** to let pets wander across the ground. Tap a p
 
 All tools deal damage immediately, including the Bubbling Potion. Its flight and splash are visual effects.
 
+## Mining and pets
+
+- **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** pay 50% more credits. This upgrade resets on prestige.
+- **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
+- In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
+
 ## Saves
 
 Existing Stardrift saves still work at the same address.
