@@ -73,3 +73,11 @@ Open `index.html` in a browser. The game, art, and audio are self-contained. No 
 ## Stats
 
 Open Stats next to Cards. Completion counts each permanent rank and cosmetic unlock once. Shared styles and temporary gear do not count. Basic shows current modifiers and Records shows lifetime totals including nodes by zone.
+
+## Prestige and critical hits
+
+The Nova Core grows with permanent prestige ranks and gains orbiting stars as you prestige. At level 8 or higher you can confirm a new run. Mining includes Deadeye (+1 percentage point of crit chance), Fracture (+0.05× damage per crit) and Rich seams (+5% ore) alongside the original mining upgrades.
+
+Each full 100% chance guarantees a critical hit. The remaining percentage rolls for one more. At 101% and the base 2× multiplier, every hit deals 2× damage and 1% of hits deal 4× instead. Manual, drone and offline mining use the same scaling.
+
+Specialties groups Stars, Pets and Cards. Time warp cuts the current wait between waves by 5% per rank. Ember harvest increases dying star income, Bonding multiplies pet leveling odds, and Prospector raises the mineral card drop chance. New upgrades cost one additional prestige point per rank purchased after every five ranks.
