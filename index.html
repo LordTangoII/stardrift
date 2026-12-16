@@ -353,6 +353,8 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .workTabs button.selected{color:#82ffec;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
 .workshop .title b{color:#9eece5;font:700 13px Consolas,monospace}
 .workshop .title button{font-size:12px;padding:5px 8px}
+.marketModes button[aria-pressed=true]{color:#84ffe4;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
+.marketModes button[data-do=marketBuy][aria-pressed=true]{color:#ffe6a2;background:#573f27;box-shadow:inset 0 -2px #ffc362}
 #dock:has(.workshop) #list{padding:11px;gap:9px}
 .row.miningRow{display:grid;grid-template-columns:auto 1fr auto;gap:6px 9px;min-height:0;flex:none;padding:10px}
 .miningRow .picture{width:36px;height:37px}.miningRow .picture canvas{width:32px;height:32px}
@@ -366,7 +368,7 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .stockArt{border-radius:7px;border:1px solid #535b86;background:#0d1635;padding:4px}
 .stockArt canvas{width:36px;height:36px}.stock h3{color:var(--tone);font-size:16px;margin:2px 0 5px}.stock small{color:#bdcce8;font-size:11px}
 .stock .price{display:grid;gap:5px;font-size:13px;padding:8px;min-width:86px}
-.stock .price small{color:inherit}.stock .price:disabled{background:#1e2542;box-shadow:none;border-color:#41496f;color:#8c97b8}
+.stock .price small{color:inherit;white-space:nowrap}.stock .price:disabled{background:#1e2542;box-shadow:none;border-color:#41496f;color:#8c97b8}
 .unknown{opacity:.6;filter:grayscale(1)}
 .detailHero{display:flex;align-items:center;gap:18px;margin:18px 0}
 .detailHero .collectible{width:40%;flex:none;text-align:center}
@@ -1576,7 +1578,7 @@ const palette=['#89d9ff','#d6b0fd','#ffbe6a','#b292ff','#ff8ab3','#4df9d5'];
 const perks=[
  [{},{damage:20,xp:30},{damage:50},{ore:50},{stars:30,ore:20},{ore:30,xp:10,sale:10},{xp:20,sale:30}],
  [{},{damage:10},{ore:5,sale:5},{stars:5,xp:5},{titanium:10},{speed:10}],
- [{},{respawn:-5},{ore:5},{stars:5},{respawn:-5},{damage:5}]
+ [{},{xp:5},{ore:5},{stars:5},{respawn:-5},{damage:5}]
 ];
 const perkNames={damage:'pickaxe damage',xp:'XP',ore:'ore income',stars:'all star income',sale:'ore sell price',titanium:'titanium chance',speed:'star spawn speed',respawn:'node respawn time'};
 function perk(stat,state=s){
@@ -2172,37 +2174,50 @@ const prestigeShop=[
 ['Node regeneration','bolt',1,1,100,()=> '−0.5% respawn time per level • '+s.pu[5]*.5+'% reduction ('+valueText(respawnTime())+'s)']
 ];
 function shop(){return tab===2&&skyTab===1?[dyingShop,s.du,'dying','dying']:tab===2?[stellar,s.su,'stars','star']:tab===5?[prestigeShop,s.pu,'pp','core']:[basic,s.up,'credits','coin']}
-let workshop=0,batch=1;
+let workshop=0,batch=1,buyMode=false;
 const orePerBar=5;
 function workshopHead(right){
  const buttons=['Mining Upgrades','Refinery','Auction House'].map((name,i)=>'<button data-do="workshop'+i+'" class="'+(workshop===i?'selected':'')+'">'+name+'</button>').join('');
  const qty='<div class="tabs">'+[1,10,999].map(n=>'<button data-do="batch'+n+'" class="'+(n===batch?'selected':'')+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
- const caption=workshop===1?'5 ore → 1 bar':workshop===2?'Sell raw ore':fmt(inventoryTotal(s.ores))+' ore · '+fmt(inventoryTotal(s.bars))+' bars';
- return '<div class="tabs workTabs">'+buttons+'</div><div class="title"><b>'+caption+'</b>'+(workshop?qty:right)+'</div>'
+ const caption=workshop===1?'5 ore → 1 bar':fmt(inventoryTotal(s.ores))+' ore · '+fmt(inventoryTotal(s.bars))+' bars';
+ const modes='<div class="tabs marketModes"><button data-do="marketSell" aria-pressed="'+!buyMode+'">Sell</button><button data-do="marketBuy" aria-pressed="'+buyMode+'">Buy</button></div>';
+ return '<div class="tabs workTabs">'+buttons+'</div><div class="title">'+(workshop===2?modes:'<b>'+caption+'</b>')+(workshop?qty:right)+'</div>'
 }
-function amount(z,refine){
- const available=Math.floor(s.ores[z]/(refine?orePerBar:1));
- return batch===999?available:Math.min(batch,available)
+function marketQuote(z,refine){
+ const buy=!refine&&buyMode,locked=buy&&!(s.runNodes[z]>0);
+ const unit=refine?orePerBar:precise(sellPrice(z)*(buy?1.15:1));
+ let available=refine?Math.floor(s.ores[z]/unit):s.ores[z];
+ if(buy){
+   available=locked?0:Math.min(Number.MAX_SAFE_INTEGER-s.ores[z],Math.floor(s.credits/unit));
+   // Correct division roundoff at an exact batch boundary.
+   if(!locked&&Number.isSafeInteger(s.ores[z]+available+1)&&precise((available+1)*unit)<=s.credits)available++;
+ }
+ const n=batch===999?available:Math.min(batch,available);
+ return {buy,locked,unit,n,total:precise(n*unit)}
 }
-function exchange(z,refine){
- const n=amount(z,refine);if(!n)return;
- const total=precise(n*sellPrice(z));
- s.ores[z]-=n*(refine?orePerBar:1);
+function exchange(z,mode){
+ const refine=mode==='refine';
+ if(workshop!==(refine?1:2)||(!refine&&buyMode!==(mode==='buyOre')))return;
+ const {buy,n,total}=marketQuote(z,refine);
+ if(!Number.isSafeInteger(n)||n<=0||total<=0||(buy&&total>s.credits))return;
+ s.ores[z]+=refine?-total:buy?n:-n;
  if(refine)s.bars[z]+=n;
- else s.credits=precise(s.credits+total);
- toast(refine?'Forged '+n+' '+zones[z][2]+' bar'+(n===1?'':'s'):'Sold '+n+' '+zones[z][2]+' • +'+valueText(total)+' credits');
+ else s.credits=precise(s.credits+(buy?-total:total));
+ const item=n+' '+zones[z][2];
+ toast(refine?'Forged '+item+' bar'+(n===1?'':'s'):(buy?'Bought ':'Sold ')+item+(buy?' • −':' • +')+valueText(total)+' credits');
  beep(refine?420:640);render();save()
 }
 function warehouse(refine){
  let rows='';
  for(let z=0;z<zones.length;z++){
-   const [place,,name]=zones[z],n=amount(z,refine);
-   const action=refine?'Craft '+n+'<small>'+n*orePerBar+' ore</small>':'Sell '+n+'<small>+'+valueText(+precise(n*sellPrice(z)).toFixed(2))+' cr</small>';
-   const status=refine?'<span>'+icon('bar',z)+s.bars[z]+' bars</span>':'<span>'+icon('coin')+valueText(sellPrice(z))+' each</span>';
-   rows+='<article class="stock '+(z>furthest()&&!s.ores[z]?'unknown':'')+'" style="--tone:'+hues[z]+'"><div class="stockArt">'+icon(refine?'bar':'gem',z)+'</div><div class="grow"><small>'+place+'</small><h3>'+name+'</h3><div class="stockLine"><span>'+icon('gem',z)+s.ores[z]+' ore</span>'+status+'</div></div>'+
-      button((refine?'refine':'sellOre')+z,n?action:refine?'Need 5 ore':'No ore',false,!n)+'</article>'
+   const [place,,name]=zones[z],{buy,locked,unit,n,total}=marketQuote(z,refine);
+   const action=refine?'Craft '+n+'<small>'+total+' ore</small>':(buy?'Buy ':'Sell ')+n+'<small>'+(buy?'−':'+')+valueText(total)+' cr</small>';
+   const empty=refine?'Need 5 ore':locked?'Mine first':buy?'Low funds':'No ore';
+   const status=refine?'<span>'+icon('bar',z)+s.bars[z]+' bars</span>':'<span>'+icon('coin')+valueText(unit)+' each</span>';
+   rows+='<article class="stock '+(locked||(z>furthest()&&!s.ores[z])?'unknown':'')+'" style="--tone:'+hues[z]+'"><div class="stockArt">'+icon(refine?'bar':'gem',z)+'</div><div class="grow"><small>'+place+'</small><h3>'+name+'</h3><div class="stockLine"><span>'+icon('gem',z)+s.ores[z]+' ore</span>'+status+'</div></div>'+
+      button((refine?'refine':buy?'buyOre':'sellOre')+z,n?action:empty,false,!n)+'</article>'
  }
- return note(refine?'Craft bars for upgrades. Each bar costs 5 matching ore.':'Sale prices include all credit bonuses. Save some ore for crafting and upgrades.')+rows
+ return note(refine?'Craft bars for upgrades. Each bar costs 5 matching ore.':buyMode?'Mine each ore once per prestige to unlock it. Buy prices are 15% above your sell prices.':'Sale prices include all credit bonuses. Save some ore for crafting and upgrades.')+rows
 }
 // Match the increasing zone goals with larger batches of early gear levels.
 const miningMilestones=[3,8,15,25,38,55,75,100];
@@ -2571,7 +2586,8 @@ if(a.startsWith('skillNode')){selectedSkill=i;render();return}
 if(a==='learnSkill')return learnSkill();
 if(a.startsWith('workshop')){workshop=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('batch')){batch=i;render();return}
-if(a.startsWith('refine')||a.startsWith('sellOre'))return exchange(i,a.startsWith('refine'));
+if(a==='marketBuy'||a==='marketSell'){buyMode=a==='marketBuy';render();return}
+if(/^(refine|sellOre|buyOre)\d+$/.test(a))return exchange(i,a.replace(/\d+$/,''));
 if(a==='travel'){
  if(!s.up[4])return dialog('Auto travel','<p>Move automatically to the newest zone as it unlocks. This upgrade survives prestige.</p>'+button('unlockTravel','Unlock · 425 credits',s.credits<425));
  s.travel=!s.travel;render();save();return

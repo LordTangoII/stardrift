@@ -17,13 +17,13 @@ All tools deal damage immediately, including the Bubbling Potion. Its flight and
 ## Mining and pets
 
 - **Mining** drops the local ore, including during offline play. Normal nodes yield 2 ore in zones 1–4, 4 in zones 5–8, 6 in zones 9–12 and 8 in zones 13–14.
-- **Auction House** sells raw ore for credits. All credit bonuses apply at sale time. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
+- **Auction House** lets you sell raw ore or buy it for 15% above your current sell price, including all credit bonuses. Mine each mineral once per prestige to unlock buying it, even if you sell or refine your entire supply. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
 - **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets is reserved for a future feature.
 - **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** give 50% more ore. This upgrade resets on prestige.
 - **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
-Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, and Bone Reaper and Bubbling Potion each remove 5% of the base respawn time.
+Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, Bone Reaper adds 5% XP, and Bubbling Potion removes 5% of the base respawn time.
 
 ## Travel, skills and suit styles
 
