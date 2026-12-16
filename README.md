@@ -106,3 +106,9 @@ Enable audio with the speaker or in **Settings → Sound**. Audio starts muted o
 **Light Between Orbits** is an original synthesized score with stereo pads, bells and reverb. Ambience changes with the selected menu, including a crystal hum for Prestige and separate layers for colony and orbital views. Playback pauses when the game is hidden.
 
 Use the play buttons to preview each effect. Set a slider to zero to mute that channel. Master mute preserves the individual levels. Restoring volume defaults keeps your master on/off choice.
+
+**Planets → Build → Buy all** starts one upgrade per affordable building in the current region. The preview shows how many upgrades can start and their combined material cost. Plots are checked in number order. Empty plots, busy plots and rank 100 buildings are skipped. Each upgrade uses its normal timer. Skipping a timer with a mining credit remains separate.
+
+**Mining → Buy All** buys one level per affordable gear and drone upgrade in display order each round. The selector sets the round limit (×1, ×10 or Max). The preview includes any 5× material coverage at current prices. Auto travel stays separate.
+
+**Refinery → Craft All** converts every complete set of five matching ore into a bar. **Auction House → Sell** has separate Sell All actions for ore and bars. A bar sells for the price of five matching ore. These actions use the full inventory regardless of the individual row quantity selector.

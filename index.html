@@ -570,6 +570,12 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .mixBoard h3{margin:16px 0 4px;color:#aabfee;font:bold 12px monospace;text-transform:uppercase}
 .mixReset{margin-top:12px;width:100%}
 @media(max-width:500px){dialog:has(.settingsTabs){padding:13px}.mixHead b{font-size:13px}}
+.bulkUpgrade{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #38747e;border-radius:8px;background:linear-gradient(110deg,#173947,#162340);padding:9px;margin:3px 0 8px}
+.bulkUpgrade b{color:#94ffdf;font-size:14px}.bulkUpgrade small,.bulkUpgrade strong{display:block;margin-top:4px;color:#c7d9f1;font-size:12px}
+#planetary .bulkUpgrade .icon{width:16px;height:16px}
+#list .bulkUpgrade{flex:none;margin:0;overflow-wrap:anywhere}
+#list .bulkUpgrade .price{flex:none;width:92px;max-width:none;font-size:13px}
+#list .bulkUpgrade .price:disabled{background:#26334c;box-shadow:none;color:#a8b5ce}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -2544,6 +2550,23 @@ function costLine(c,cost,duration){
 }
 const stageGoals=[1,4,8,16,32,65,128,250,500,1000,2000];
 const stageNames=['Landing site','Outpost','Settlement','Colony','Industrial hub','City','Metropolis','Planetary society','Spacefaring','Advanced','Ascended','Cosmic'];
+function planUpgrades(c){
+ const cost=c.stock.map(()=>0),targets=[];
+ const first=c.site*plotsPerSite;
+ for(let j=first;j<first+plotsPerSite;j++){
+   if(!c.rank[j]||c.rank[j]>=100||c.jobs[j])continue;
+   const price=buildCost(c.type[j],c.rank[j]);
+   if(price.some((v,k)=>cost[k]+v>c.stock[k]))continue;
+   price.forEach((v,k)=>cost[k]+=v);
+   targets.push(j)
+ }
+ return {cost,targets}
+}
+function bulkUpgradeRow(c){
+ const {cost,targets}=planUpgrades(c);
+ const bill=cost.map((v,k)=>v?icon(resArt[k])+' '+v:'').filter(Boolean).join(' · ');
+ return '<div class="bulkUpgrade"><div><b>Region upgrades</b><small>+1 rank per ready plot, in plot order</small><strong>'+(bill||'No affordable upgrades ready')+'</strong></div>'+actionBtn('buyAll','Buy all · '+targets.length,!targets.length)+'</div>'
+}
 function baseView(){
  const c=base(),p=production(c),site=sites[c.site],n=totalRanks(c),stage=stageGoals.filter(v=>n>=v).length;
  put('baseTitle',site[0]+' <span>/ '+site[1]+'</span>');
@@ -2563,6 +2586,7 @@ function baseView(){
  if(!worldTab){
    heading='Plot '+(plot%6+1)+' · '+(t?d[0]:'Choose a structure');
    html='<div class="plotPicker">'+sitePlots.map((_,j)=>{const k=c.site*6+j;return actionBtn('plot'+j,(j+1)+(c.jobs[k]?' ◷':c.type[k]?icon(c.type[k]===3?'leaf':facilities[c.type[k]-1][1]):' +'),false,k===plot?'current':'')}).join('')+'</div>';
+   html+=bulkUpgradeRow(c);
    if(job)html+=baseRow('clock','Building rank '+(lv+1),Math.ceil(job)+' seconds left',actionBtn('rush','Skip · 1 cr'))+note('Use one mining credit to finish this timer. Other plots can build at the same time.');
    else if(!t)html+=facilities.map(([name],j)=>baseRow(basePortrait('building',j+1),name,facilityNotes[j]+costLine(c,buildCost(j+1,0),buildTime(c,j+1,0)),buildBtn(j+1))).join('');
    else{
@@ -2617,6 +2641,13 @@ function colonyAction(op){
  case 'gather':c.stock[0]+=gatherAmount(c);lastGather=performance.now();orbit=false;break;
  case 'scan':if(c.signal)return;if(!spend([scanCost(c)]))return error('Gather more stone to scan');findPet(c);worldTab=3;orbit=false;$('baseList').scrollTop=0;break;
  case 'buddy':if(c.pets[i])c.buddy=i;break;
+ case 'buyAll':{
+   const {cost,targets}=planUpgrades(c);
+   if(!targets.length||!spend(cost))return;
+   for(const j of targets)c.jobs[j]=buildTime(c,c.type[j],c.rank[j]);
+   playSound(11);toast('Upgrading '+targets.length+' building'+(targets.length===1?'':'s'));
+   break
+ }
  case 'build':
    if(c.jobs[plot]||c.rank[plot]>=100||(t&&t!==i))return;
    if(!spend(buildCost(i,c.rank[plot])))return error('Need '+costText(buildCost(i,c.rank[plot])));
@@ -3489,6 +3520,32 @@ function exchange(z,mode){
  toast(refine?'Forged '+item+' bar'+(n===1?'':'s'):(buy?'Bought ':'Sold ')+item+(buy?' • −':' • +')+valueText(total)+' credits');
  playSound(9);render();save()
 }
+function stockPlan(mode){
+ const craft=mode==='craftAll',bars=mode==='sellBars';
+ const amounts=(bars?s.bars:s.ores).map(q=>craft?Math.floor(q/orePerBar):q);
+ const count=inventoryTotal(amounts);
+ const credits=craft?0:precise(amounts.reduce((sum,n,z)=>sum+n*sellPrice(z)*(bars?orePerBar:1),0));
+ return {amounts,count,credits}
+}
+function stockAction(mode){
+ const {count,credits}=stockPlan(mode),craft=mode==='craftAll',bars=mode==='sellBars';
+ const label=craft?'Refine all types':bars?'Sell bars only':'Sell ore only';
+ const detail=craft?fmt(count*orePerBar)+' ore → '+fmt(count)+' bars':fmt(count)+(bars?' bars':' ore')+' → '+valueText(credits)+' cr';
+ return '<div class="bulkUpgrade"><div><b>'+label+'</b><strong>'+detail+'</strong></div>'+button(mode,craft?'Craft All':'Sell All',false,!count)+'</div>'
+}
+function exchangeAll(mode){
+ const craft=mode==='craftAll',bars=mode==='sellBars';
+ if(tab!==0||(craft?workshop!==1:workshop!==2||buyMode))return;
+ const {amounts,count,credits}=stockPlan(mode);
+ if(!count)return;
+ amounts.forEach((n,z)=>{
+   if(craft){s.ores[z]-=n*orePerBar;s.bars[z]+=n}
+   else (bars?s.bars:s.ores)[z]-=n
+ });
+ s.credits=precise(s.credits+credits);
+ toast(craft?'Forged '+fmt(count)+' bars':'Sold '+fmt(count)+(bars?' bars':' ore')+' • +'+valueText(credits)+' credits');
+ playSound(9);render();save()
+}
 function warehouse(refine){
  let rows='';
  for(let z=0;z<zones.length;z++){
@@ -3499,7 +3556,8 @@ function warehouse(refine){
    rows+='<article class="stock '+(locked||(z>furthest()&&!s.ores[z])?'unknown':'')+'" style="--tone:'+hues[z]+'"><div class="stockArt">'+icon(refine?'bar':'gem',z)+'</div><div class="grow"><small>'+place+'</small><h3>'+name+'</h3><div class="stockLine"><span>'+icon('gem',z)+s.ores[z]+' ore</span>'+status+'</div></div>'+
       button((refine?'refine':buy?'buyOre':'sellOre')+z,n?action:empty,false,!n)+'</article>'
  }
- return note(refine?'Craft bars for upgrades. Each bar costs 5 matching ore.':buyMode?'Mine each ore once per prestige to unlock it. Buy prices are 15% above your sell prices.':'Sale prices include all credit bonuses. Save some ore for crafting and upgrades.')+rows
+ const actions=refine?stockAction('craftAll'):buyMode?'':stockAction('sellOreAll')+stockAction('sellBars');
+ return actions+note(refine?'Craft All uses every set of 5 matching ore. Leftovers stay in storage.':buyMode?'Mine each ore once per prestige to unlock it. Buy prices are 15% above your sell prices.':'Each bar sells for 5 matching ore. All prices include credit bonuses.')+rows
 }
 // Match the increasing zone goals with larger batches of early gear levels.
 const miningMilestones=[3,8,15,25,38,55,75,100];
@@ -3549,6 +3607,45 @@ function miningQuote(i){
  }
  return result
 }
+const miningOrder=[0,2,3,5,1];
+function miningPlan(){
+ const levels=basic.map(()=>0);
+ let required={},payment={cost:{},surcharge:0},count=0;
+ let active=miningOrder;
+ for(let round=0;round<bulk&&active.length;round++){
+   // A failed recipe cannot become affordable as the shared stock shrinks.
+   active=active.filter(i=>{
+     const level=s.up[i]+levels[i];
+     if(level>=basic[i][4])return false;
+     const next={...required};
+     for(const [key,v] of Object.entries(recipe(i,level)))next[key]=(next[key]||0)+v;
+     const quote=miningPayment(next);
+     if(!quote.ready)return false;
+     required=next;payment=quote;levels[i]++;count++;
+     return true
+   })
+ }
+ return {...payment,levels,count}
+}
+function miningAllRow(){
+ const {cost,count,surcharge}=miningPlan();
+ const total=prefix=>Object.entries(cost).reduce((sum,[k,v])=>sum+(k.startsWith(prefix)?v:0),0);
+ const bill=[[cost.credits,'cr'],[total('ores'),'ore'],[total('bars'),'bars']].filter(([n])=>n).map(([n,u])=>valueText(n)+' '+u).join(' · ');
+ return '<div class="bulkUpgrade"><div><b>Gear + drone · '+count+' levels</b><small>One level per round · '+(bulk===999?'Max':bulk+'×')+'</small><strong>'+(bill||'No upgrades ready')+'</strong>'+(surcharge?'<small>Includes '+valueText(surcharge)+' cr for materials</small>':'')+'</div>'+button('mineAll','Buy All',false,!count)+'</div>'
+}
+function buyAllMining(){
+ if(tab!==0||workshop!==0)return;
+ const {cost,count,levels}=miningPlan();
+ if(!count)return;
+ payMining(cost);
+ for(const i of miningOrder)s.up[i]+=levels[i];
+ toast('Bought '+count+' mining levels');playSound(9);render();save()
+}
+function payMining(cost){
+ for(const [key,value] of Object.entries(cost)){
+   const {stock,index}=resource(key);stock[index]=precise(stock[index]-value)
+ }
+}
 function buyMining(i){
  if(i===4)return;
  const {cost,n,ready}=miningQuote(i);
@@ -3557,9 +3654,7 @@ function buyMining(i){
    if(missing){const {stock,index,label}=resource(missing);toast('Need '+valueText(cost[missing]-stock[index])+' more '+label)}
    return
  }
- for(const [key,value] of Object.entries(cost)){
-   const {stock,index}=resource(key);stock[index]=precise(stock[index]-value)
- }
+ payMining(cost);
  s.up[i]+=n;playSound(9);render();save()
 }
 function miningRow(i){
@@ -3901,7 +3996,7 @@ function render(){
  if([0,2,5].includes(tab))right='<div class="tabs">'+[1,10,999].map(n=>'<button class="'+(n===bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
  if(tab===0){
  const gear=[0,2,3,5].map(upgrade).join(''),automation=[1].map(upgrade).join('');
- html=(gear?section('Mining gear','Resets on prestige')+gear:'')+(automation?section('Automation','Permanent')+automation:'');
+ html=(gear||automation?miningAllRow():'')+(gear?section('Mining gear','Resets on prestige')+gear:'')+(automation?section('Automation','Permanent')+automation:'');
  if(workshop)html=warehouse(workshop===1);
  else if(s.skills[8])html='<button class="roamSwitch supplyToggle" data-do="supply" aria-pressed="'+s.supply+'"><i></i>Cover missing materials · 5× · '+(s.supply?'On':'Off')+'</button>'+html;
  }else if(tab===1){
@@ -3982,6 +4077,8 @@ if(a==='supply'&&s.skills[8]){s.supply=!s.supply;render();save();return}
 if(a.startsWith('workshop')){workshop=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('batch')){batch=i;render();return}
 if(a==='marketBuy'||a==='marketSell'){buyMode=a==='marketBuy';render();return}
+if(a==='mineAll')return buyAllMining();
+if(['craftAll','sellOreAll','sellBars'].includes(a))return exchangeAll(a);
 if(/^(refine|sellOre|buyOre)\d+$/.test(a))return exchange(i,a.replace(/\d+$/,''));
 if(a==='travel'){
  if(!s.up[4])return dialog('Auto travel','<p>Move automatically to the newest zone as it unlocks. This upgrade survives prestige.</p>'+button('unlockTravel','Unlock · 425 credits',s.credits<425));
