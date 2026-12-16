@@ -188,12 +188,28 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 @media(max-width:1150px){#nav button[data-tab="6"]{font-size:10px}.closet{gap:8px}.skin h3{font-size:13px}.perks div{font-size:12px}.skin p{font-size:11px}}
 @media(max-width:910px){#nav button,#nav button[data-tab="6"]{min-width:0;font-size:clamp(8px,2.1vw,11px)}#nav{gap:2px}#nav button{padding:0 1px}#nav button[data-tab="6"]{flex:1.2}#dock:has(.customizing){height:630px}}
 @media(max-width:380px){.skin h3{font-size:12px}.skin .price{font-size:11px}.perks div{font-size:11px}#head.customizing .tabs button{font-size:11px}.skin p{font-size:10px}}
+
+#petBox{position:absolute;top:calc(5% + 85px);left:3%;display:flex;align-items:stretch;z-index:2;background:linear-gradient(120deg,#131630f7,#302448f7);border:1px solid #bc99ff;border-radius:9px;box-shadow:0 3px 0 #0a0922,0 0 16px #9e75ff47;overflow:hidden;max-width:94%}
+#petBox button{font:700 12px 'Segoe UI',sans-serif;padding:7px;background:none;border:0;border-radius:0}
+#petBox button:hover{background:#684a9744}
+#petBox #nextPet{display:flex;align-items:center;gap:6px;text-align:left}
+#petBox canvas{width:38px;height:38px}
+#nextPet span{display:grid;gap:2px}#nextPet small{color:#7dffe3;font:bold 11px Consolas,monospace}
+#petBox #clearPets{border-left:1px solid #77629180;font-size:11px;color:#ead6ff}
+#clearPets b{display:block;color:#ffd56c;font:bold 15px Consolas}
+.row.petRow{min-height:fit-content;max-height:none;align-items:center;padding:11px;gap:12px}
+.petRow .picture{width:62px;height:65px;box-shadow:inset 0 0 16px #151139}
+.petRow canvas{width:56px;height:56px}
+.petRow p{font-size:13px;margin:4px 0}.petRow .levels{color:#82ebeb;font-size:12px}
+.petRow .total{padding-top:4px;border-top:1px solid #98b3ff30;color:#ffe49c;font:700 12px Consolas,monospace}
+@media(max-width:1100px){#petBox{top:calc(5% + 64px);left:2%}#petBox canvas{width:29px;height:29px}#petBox button{padding:5px;font-size:11px}.petRow .picture{width:45px;height:48px}.petRow canvas{width:42px;height:42px}.petRow p{font-size:12px}}
+@media(max-width:620px){#petBox{top:72px;left:10px}#petBox #nextPet{gap:3px}#petBox canvas{width:24px;height:24px}#petBox button,#petBox #clearPets{font-size:10px;padding:4px}#nextPet small{font-size:10px}#clearPets b{font-size:12px}.row.petRow{padding:8px;gap:8px}}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="110" height="9" aria-label="Stardrift"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
 <button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings and guide"></button></div></header>
-<div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><div class="location"><div id="zone" class="tag"></div><h1 id="place"></h1></div><button class="flex" id="map">Zones ›</button>
+<div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div id="zone" class="tag"></div><h1 id="place"></h1></div><button class="flex" id="map">Zones ›</button>
 <div class="hp"><div class="flex between"><div id="ore" class="flex"></div><span id="health"></span></div><div class="track"><div class="fill" id="hp"></div></div></div></div>
 <div id="controls"><div class="flex"><button id="mine" class="flex"></button><button class="flex" id="auto"></button></div>
 <div class="stat"><span class="small">Damage</span><b id="dmg"></b></div><div class="stat"><span class="small">Credits/s</span><b class="gold" id="income"></b></div></div></section>
@@ -206,7 +222,7 @@ const $=id=>document.getElementById(id), put=(id,v)=>{if($(id).cache!==v){$(id).
 const zones=[
 ['Luna Ridge','Moon','Cryolite',0,0],['Cinder Belt','Asteroid','Emberite',2,185],['Europa Rift','Ice moon','Glacium',4,315],['Red Horizon','Planet','Sunstone',6,216],['Vesper Halo','Rings','Amethyst',9,78],['Titan Hollow','Moon','Viridium',12,325],['Echo Prime','Planet','Rose quartz',16,137],['Kepler Drift','Comet','Astralite',21,34],['Umbra Core','Dwarf planet','Voidglass',27,100],['Eden Reach','Exoplanet','Celestium',35,251]];
 const hues=['#69efff','#ff8350','#86aaff','#ffca50','#c187ff','#51ffa6','#ff80c0','#86eaff','#ac76ff','#fff595'];
-const names=['Mining','Zones','Stars','Pets','Cards','Prestige','Cosmetics'],icons=['pick','planet','star','cat','cards','core','cosmetics'];
+const names=['Mining','Zones','Stars','Pets','Cards','Prestige','Cosmetics'],icons=['pick','planet','star','pet1','cards','core','cosmetics'];
 function gameIcon(canvas,type,color){
  let c=canvas.getContext('2d');canvas.width=canvas.height=32;
  let ink='#0e1131',shade='#48508d',metal='#b8cef5',ice='#5af7ef',white='#fffbeb',gold='#ffcb54',violet='#aa78ff';
@@ -256,6 +272,7 @@ function gameIcon(canvas,type,color){
  }
 }
 function sprite(c,type,color='#64eaff'){
+ if(type.startsWith('pet')){c.width=c.height=44;petArt(c.getContext('2d'),Number(type.slice(3)),22,40,360);return}
 if(!['gear','sound','mute'].includes(type))return gameIcon(c,type,color);
 let g=c.getContext('2d');g.clearRect(0,0,18,18);
 function r(x,y,w,h,a){g.fillStyle=a;g.fillRect(x,y,w,h)}
@@ -746,6 +763,58 @@ function drone(time,h){
  companion(g,s.look[1],x,y,time,s.auto)
 }
 let lastPreview=0;
+// Each pet is drawn from the same sprite in the field, roster and inbox.
+function petArt(c,id,x,y,t){
+ c.save();c.translate(Math.round(x),Math.round(y));
+ const [b,o,p,l]=brush(c),outline='#0a0d28',blink=(t+id*1200)%4250<125;
+ const bob=Math.round(Math.sin(t*.0037+id)*1.25);
+ if(id===0){
+ for(let i of [-10,3]){b(i,-9,9,9,outline);b(i+1,-8,7,6,'#505a89');b(i+2,-7,5,2,'#899bc7')}
+ c.translate(0,bob);
+ function slab(x,y,w,h){
+ p(outline,x,y+4,x+4,y,x+w-3,y,x+w,y+3,x+w,y+h-3,x+w-3,y+h,x+2,y+h,x,y+h-2);
+ b(x+2,y+4,w-3,h-6,'#38416d');b(x+3,y+2,w-5,h-6,'#667bb2');
+ l(x+4,y+2,x+w-4,y+2,'#b5d4ef');b(x+3,y+4,2,h-8,'#889dd1')
+ }
+ slab(-10,-21,20,16);slab(-16,-17+bob,9,12);slab(8,-17-bob,9,12);
+ p(aqua,-5,-16,1,-19,6,-16,0,-9);b(-1,-16,3,3,'white');
+ slab(-12,-29,24,15);
+ for(let i of [-6,1,7]){let h=i===1?10:6;p(outline,i-4,-26,i,-27-h,i+4,-26);p('#3bbff9',i-3,-27,i,-25-h,i+3,-27);l(i,-25-h,i-2,-28,aqua)}
+ b(-8,-24,18,7,outline);
+ for(let i of [-5,3]){b(i,-23,4,blink?1:5,aqua);if(!blink)b(i+1,-23,2,2,'white')}
+ shine(c,4,-33,Math.max(0,bob+1))
+ }else if(id===1){
+ c.scale(1-bob*.025,1+bob*.055);
+ o(0,-10,15,11,outline);o(0,-15,12,11,outline);b(-12,-10,25,11,outline);
+ o(0,-10,13,9,'#13a679');o(0,-14,11,10,'#57ed97');o(0,-17,9,6,'#a3ff97');
+ b(-10,-12,21,7,'#57ed97');b(-9,-4,19,2,'#98f9a3');
+ for(let i of [-7,4]){b(i,-15,4,blink?1:6,outline);if(!blink)b(i,-15,2,2,'white');b(i-1,-8,5,2,'#ff98b1')}
+ b(-1,-9,3,1,outline);b(-2,-10,1,1,outline);b(2,-10,1,1,outline);
+ b(-7,-21,5,2,'white');b(-9,-19,2,2,'white');
+ l(0,-24,3,-29,outline,2);p('#2ac16a',2,-28,5,-33,11,-33,9,-29);p('#92f159',1,-28,-6,-29,-8,-33,-3,-33)
+ }else if(id===2){
+ c.translate(0,bob-18);glow(c,0,0,23,'#ffbd24aa');
+ starArt(c,0,0,17);starArt(c,0,0,14);
+ o(0,0,8,7,'#ffdb53');
+ for(let i of [-6,3]){b(i,-3,3,blink?1:5,outline);b(i-1,3,4,2,'#ff8044')}
+ b(-1,2,2,1,outline);shine(c,11,-10,2+bob);shine(c,-12,8,2-bob)
+ }else{
+ c.translate(0,bob);
+ for(let i of [-1,1]){
+ c.save();c.translate(i*7,-16);c.rotate(i*(.3+.04*bob));b(-8,-11,16,24,outline);b(-7,-10,14,22,'#ffeacf');b(-6,-9,12,19,'#c34a85');b(-5,-7,10,16,'#713781');c.restore()}
+ b(-10,-30,21,29,outline);b(-8,-29,17,26,'#ba91ff');b(-8,-27,17,22,'#fff4da');b(-7,-26,15,20,'#6446ad');
+ p('#ff81b0',-5,-22,0,-28,5,-22,0,-17);b(-1,-25,2,3,'#ffefd6');
+ for(let a of [-5,3]){b(a,-17,3,blink?1:5,outline);if(!blink)b(a,-17,2,2,'white')}
+ b(-1,-11,3,1,'#ffa0ce');b(-8,-5,17,1,'#fff9d9');shine(c,9,-27,2+bob)
+ }
+ c.restore()
+}
+function groundPets(time){
+ for(let i=0;i<4;i++)if(s.pets[i]){
+ const x=[48,92,398,445][i]+Math.round(2*Math.sin(time*.001+i)),y=D+(i%2?11:10);
+ oval(g,x,y,17,3,'#0a0928c9');petArt(g,i,x,y,time)
+ }
+}
 function draw(time){
  if(tab===6&&time-lastPreview>65){lastPreview=time;showSkins(time)}
  g.drawImage(themed,0,0);
@@ -754,7 +823,7 @@ function draw(time){
  g.drawImage(oreArt,164+round(3*k),D-151+round(2*k));
  for(let [i,[x,y]] of [[268,137],[313,110],[205,92],[300,68],[234,52],[330,51],[257,103]].entries()){
  let n=2+Math.sin(time*.003+i*2.4)*3;glow(g,x,D-y,9+n,'#8bffff66');shine(g,x,D-y,n)}
- miner(151,D+2,time,hit);drone(time,k);drawAlchemy(time);
+ miner(151,D+2,time,hit);drone(time,k);drawAlchemy(time);groundPets(time);
  if(k&&s.look[2]!==4)glow(g,197,D-46,29,'#dfffffb0');
  for(let j=0;j<34;j++){
  let u=(time*.00017+j*.371)%1,x=(j*113+Math.sin(time*.001+j)*8+W)%W;
@@ -879,9 +948,14 @@ function skinHead(){
  let total=collected(0)+collected(1)+collected(2);
  return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">'+total+' / 16 unlocked</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe'].map((n,k)=>'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+collected(k)+'/'+(outfits[k].length-1)+'</small></button>').join('')+'</div>'
 }
-const key='stardrift.v1',start=()=>({wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0],cards:zones.map(()=>0),counts:zones.map(()=>0),auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
+const key='stardrift.v1',start=()=>({wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0,0],petMail:[],cards:zones.map(()=>0),counts:zones.map(()=>0),auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
 function migrate(a){
  if(!a)return start();
+ if(a.pets?.length===3){
+   a.pets.push(0);a.petMail=[];
+   const earned=[a.counts.some(Boolean),a.highest>=2,a.caught>0,a.cards.some(Boolean)];
+   earned.forEach((done,i)=>{if(done&&!a.pets[i]){a.pets[i]=1;a.petMail.push(4+i)}})
+ }
  if(a.wardrobe===undefined){a.wardrobe=[0,0,0];a.look=[0,0,0]}
  if(a.pp===undefined){a.pp=4*a.cores;delete a.cores;a.pu=start().pu;a.converted=a.pp;a.clock=0}
  return a
@@ -893,26 +967,69 @@ function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTime
 function beep(f=350){if(!s.sound)return;try{audio??=new AudioContext();let a=audio.createOscillator(),v=audio.createGain();a.type='triangle';a.frequency.value=f;a.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.075,audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.13);a.start();a.stop(audio.currentTime+.14)}catch{}}
 function save(){try{s.last=lastSave=Date.now();localStorage.setItem(key,JSON.stringify(s));$('save').textContent='● Saved locally'}catch{$('save').textContent='Saving unavailable'}}
 const levelCost=lv=>5+lv*3+Math.max(0,lv-35)**3,need=()=>levelCost(s.lv),health=()=>Math.round(10*4**s.z),rate=()=>1+s.up[1]*.25+collected(1)/10,crit=()=>.05+s.up[3]*.03;
-function bonus(i){return 1+s.cards.reduce((a,n,j)=>a+(j%3===i?.12*n:0),0)}
-function power(){return Math.round(2*1.48**s.up[0]*(1+1.5*s.pu[0])*(1+s.pets[0]*.2+s.pets[2]*.24)*(1+s.su[2]*.5)*bonus(0))+collected(2)}
-function payout(){return Math.floor(10*3.55**s.z*1.36**s.up[2]*(1+1.5*s.pu[1])*(1+s.pets[1]*.25+s.pets[0]*.1)*(1+s.su[2]*.5)*bonus(1))+2*collected(0)}
-const experience=()=>Math.max(1,Math.floor((1+s.z)*(1+.75*s.pu[2])*(1+s.pets[1]*.15+s.su[3]*.3)*bonus(2)));
-const starTime=()=>33*.88**s.su[1]*.95**s.pu[4],starYield=()=>Math.floor((1+s.su[0])*(1+s.pets[2]*.25)*(1+s.pu[3])),triple=()=>s.su[3]*4;
-const petNames=['Pip','Orbit','Nyx'],petIcons=['cat','pup','fox'],petInfo=['+20% damage and +10% credits','+25% credits and +15% XP','+24% damage and +25% stardust'];
+const petNames=['Ore Golem','Slime','Star','Deck of Cards'];
+const petRates=[.0005,.0005,.001,.002];
+const petTrigger=['node mined','player level gained','star collected','successful card drop'];
+const petUnlock=['Mine a node','Reach player level 2','Catch a shooting star','Find a mineral card'];
+const petEffects=[
+ ['damage','credits',.10,.20],
+ ['XP','prestige points',.10,.05],
+ ['star yield','star spawn speed',.10,.01],
+ ['card chance','card effects',.01,.01]
+];
+function petEntry(i){
+ const level=s.pets[i],[a,b,x,y]=petEffects[i];
+ const effects=n=>'+'+(x*n).toFixed(2)+'% '+a+' · +'+(y*n).toFixed(2)+'% '+b;
+ return row('pet'+i,petNames[i]+' <span>'+(level?'Lv. '+level:'Locked')+'</span>',
+ effects(1)+' per level<br><span class="levels">'+(petRates[i]*100).toFixed(2)+'% per '+petTrigger[i]+(i===3?' (including max rank)':'')+'</span>'+
+ (level?'<div class="total">Total · '+effects(level)+'</div>':'<br>Unlock · '+petUnlock[i]),'',0,'petRow'+(level?'':' locked'))
+}
+// Store the pet index and the awarded level together so old notices keep their original text.
+let mailDirty=false;
+function petEvent(i){
+ if(s.pets[i]&&Math.random()>=petRates[i])return;
+ s.petMail.push(4*(++s.pets[i])+i);
+ mailDirty=true;dirty=true
+}
+function showMail(){
+ const code=s.petMail[0],box=$('petBox');box.hidden=!code;
+ if(!code)return;
+ const i=code%4,lv=Math.floor(code/4);
+ put('nextPet',icon('pet'+i)+'<span>'+petNames[i]+'<small>'+(lv===1?'Unlocked!':'Level '+lv+'!')+' ›</small></span>');
+ put('clearPets','<b>'+s.petMail.length+'</b>Clear all');
+ paint()
+}
+function dismissPet(all){
+ if(all)s.petMail.length=0;else s.petMail.shift();
+ showMail();save()
+}
+function cardChance(){return Math.min(1,.045+s.pets[3]*.0001)}
+function cardPercent(){return 12*(1+s.pets[3]*.0001)}
+function bonus(i){return 1+s.cards.reduce((a,n,j)=>a+(j%3===i?n:0),0)*cardPercent()/100}
+// Keep fractions in the save so even the smallest per-level boosts accumulate.
+const precise=n=>Number(n.toFixed(8));
+const valueText=n=>n>=1000?fmt(n):String(+n.toFixed(4));
+function power(){return precise((2*1.48**s.up[0]*(1+1.5*s.pu[0])*(1+s.su[2]*.5)*bonus(0)+collected(2))*(1+s.pets[0]*.001))}
+function payout(){return precise((10*3.55**s.z*1.36**s.up[2]*(1+1.5*s.pu[1])*(1+s.su[2]*.5)*bonus(1)+2*collected(0))*(1+s.pets[0]*.002))}
+const experience=()=>precise((1+s.z)*(1+.75*s.pu[2])*(1+s.su[3]*.3)*bonus(2)*(1+s.pets[1]*.001));
+const starTime=()=>33*.88**s.su[1]*.95**s.pu[4]/(1+s.pets[2]*.0001),starYield=()=>precise((1+s.su[0])*(1+s.pu[3])*(1+s.pets[2]*.001)),triple=()=>s.su[3]*4;
 function float(a,c){particles.push({a,c,t:performance.now(),x:248+Math.random()*48})}
-function petRoll(i,chance){if(s.pets[i]&&Math.random()<chance){s.pets[i]++;toast(petNames[i]+' reached level '+s.pets[i]+'!')}}
-function unlock(i){if(!s.pets[i]){s.pets[i]=1;toast(petNames[i]+' joined your crew!')}}
-function destroy(n=1,offline=false){
-let z=s.z,reward=payout()*n;s.credits+=reward;s.counts[z]+=n;s.xp+=experience()*n;
-if(!offline)float('+'+fmt(reward),'#ffe070');
-for(let i=0;i<n&&s.cards[z]<10;i++){
-if(Math.random()<.045||(!s.cards[z]&&s.counts[z]-n+i+1>=25)){
-s.cards[z]++;if(!offline)toast(zones[z][2]+' card • Rank '+s.cards[z])}}
-while(s.xp>=need()){s.xp-=need();s.lv++;s.highest=Math.max(s.highest,s.lv);petRoll(0,.3);
-if(s.lv===2&&s.highest===2)toast('Cinder Belt unlocked! Travel in Zones.');
-if(s.lv===3&&!s.caught)toast('Shooting stars unlocked! Tap them in the sky.');
-if(s.lv>=4)unlock(0)}
-dirty=true;
+function destroy(offline=false){
+ const z=s.z,reward=payout();
+ s.credits=precise(s.credits+reward);s.counts[z]++;s.xp=precise(s.xp+experience());
+ if(!offline)float('+'+valueText(reward),'#ffe070');
+ petEvent(0);
+ // Continue rolling at rank 10. Only the rank increment is capped.
+ if(Math.random()<cardChance()||(!s.cards[z]&&s.counts[z]>=25)){
+   if(s.cards[z]<10){s.cards[z]++;if(!offline)toast(zones[z][2]+' card • Rank '+s.cards[z])}
+   petEvent(3)
+ }
+ while(s.xp>=need()){
+   s.xp=precise(s.xp-need());s.lv++;s.highest=Math.max(s.highest,s.lv);petEvent(1);
+   if(!offline&&s.lv===2&&s.highest===2)toast('Cinder Belt unlocked! Travel in Zones.');
+   if(!offline&&s.lv===3&&!s.caught)toast('Shooting stars unlocked! Tap them in the sky.')
+ }
+ dirty=true
 }
 // Potion attacks resolve exactly once after the bottle reaches the deposit.
 const bottles=[],splashes=[];
@@ -962,7 +1079,7 @@ function impact(hit,lucky,potion){
  bump=performance.now();
  if(potion)splashes.push(bump);
  else for(let j=0;j<10;j++)dust.push({start:bump,dx:Math.random()*70-50,dy:Math.random()*110,col:['#8bffff','#fffbb1','#649aff'][j%3]});
- s.hp-=hit;beep(lucky?620:potion?410:170);
+ s.hp=precise(s.hp-hit);beep(lucky?620:potion?410:170);
  if(s.hp<=0){destroy();s.hp=health()}else float((lucky?'✦ ':'')+'−'+fmt(hit),lucky?'#ffbf66':'#fff');hud()
 }
 // Each star has its own hit target. Waves can overlap at high spawn rates.
@@ -1006,7 +1123,7 @@ function burst(star,n){
 function catchStar(star){
  const i=flights.indexOf(star);if(i<0)return;
  flights.splice(i,1);let n=starYield();burst(star,n);star.remove();
- s.stars+=n;s.caught++;petRoll(1,.18);if(s.caught>=5)unlock(1);beep(760+star.lane*130);dirty=true;hud()
+ s.stars=precise(s.stars+n);s.caught++;petEvent(2);beep(760+star.lane*130);dirty=true;hud()
 }
 function advanceStars(dt){
  s.clock+=dt;
@@ -1023,7 +1140,10 @@ function advanceStars(dt){
  star.age+=Math.min(dt,.25);
  if(star.age>=9&&!s.su[4]){flights.splice(flights.indexOf(star),1);star.remove();continue}
  let t=s.su[4]?Math.min(1,star.age/star.delay)*(.54+.1*star.lane):star.age/9;
- star.style.left=(5+89*t)+'%';star.style.top=(22+star.lane*12+12*t)+'%';streak(star);
+ if(star.clearance===undefined)star.clearance=$('petBox').hidden?0:Math.max(0,100*($('petBox').offsetTop+$('petBox').offsetHeight+22)/$('field').clientHeight-22);
+ star.style.left=(5+89*t)+'%';
+ star.style.top=(22+star.lane*12+12*t+star.clearance*(1-t))+'%';
+ streak(star);
  if(s.su[4]&&star.age>=star.delay)catchStar(star)
  }
  hud()
@@ -1035,7 +1155,7 @@ const basic=[
 ['Critical strike','bolt',40,1.95,25,()=>Math.round(crit()*100)+'% chance of 3× damage'],
 ['Auto travel','planet',500,1,1,()=>s.up[4]?(s.travel?'Enabled':'Paused'):'Move to the newest zone']];
 const stellar=[
-['Star yield','star',1,1.75,25,()=>fmt(starYield())+' dust per catch • +1 base'],
+['Star yield','star',1,1.75,25,()=>valueText(starYield())+' dust per catch • +1 base'],
 ['Meteor shower','bolt',2,1.7,14,()=>starTime().toFixed(2)+'s between waves'+(s.su[1]<14?' → '+(starTime()*.88).toFixed(2)+'s':'')],
 ['Solar forge','pick',2,1.65,30,()=>'+50% damage and credits'],
 ['Triple flare','star',3,1.7,15,()=>triple()+'% chance of 3 stars • +'+s.su[3]*30+'% XP<br>+4% chance and +30% XP per level'],
@@ -1060,16 +1180,16 @@ function buy(i){
  beep(510);render();save()
 }
 function hud(){
-for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=fmt(s[id])}
-$('health').textContent=fmt(s.hp)+' / '+fmt(health())+' HP';$('hp').style.width=100*s.hp/health()+'%';
+for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=fmt(s[id]);el.title=el.querySelector('small').textContent+' · '+valueText(s[id])}
+$('health').textContent=valueText(s.hp)+' / '+fmt(health())+' HP';$('hp').style.width=100*s.hp/health()+'%';
 $('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+fmt(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
-$('dmg').textContent=fmt(power());$('income').textContent=s.auto?fmt(payout()*rate()/Math.ceil(health()/power())):0;
+$('dmg').textContent=valueText(power());$('income').textContent=s.auto?fmt(payout()*rate()/Math.ceil(health()/power())):0;
 if(s.highest>=3)put('hint','Next wave in '+Math.max(0,starTime()-s.clock).toFixed(1)+'s  •  '+triple()+'% triple chance')
 }
 function scene(){bottles.length=0;splashes.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
 function go(i){if(zones[i][3]>s.lv)return toast('Reach level '+zones[i][3]+' to travel here');if(i!==s.z){s.z=i;s.hp=health();scene()}if(s.travel&&i<furthest()){s.travel=false;toast('Auto travel paused for card hunting')}tab=0;render();save()}
 function furthest(){return zones.findLastIndex(z=>z[3]<=s.lv)}
-const gain=(level=s.lv)=>level<8?0:4+level-8+Math.floor((level-8)**2/32);
+const gain=(level=s.lv)=>level<8?0:precise((4+level-8+Math.floor((level-8)**2/32))*(1+s.pets[1]*.0005));
 const button=(a,t,poor=false,locked=false)=>'<button data-do="'+a+'" class="price '+(poor?'poor':'')+'" '+(locked?'disabled':'')+'>'+t+'</button>';
 const note=t=>'<div class="note">'+t+'</div>';
 const section=(left,right)=>'<div class="divider">'+left+'<i></i><span>'+right+'</span></div>';
@@ -1101,10 +1221,10 @@ function drawSpecimen(el,i){
 }
 function card(i){
  let [place,,ore,lv]=zones[i],rank=s.cards[i],max=rank===10;
- return '<article style="--ore:'+hues[i]+'" class="card '+(max?'master':rank?'':'missing')+'"><div class="art">'+specimen(i)+'<b>'+(max?'✦ MAX ':rank?'RANK ':'MISSING ')+rank+'/10</b></div><h3>'+ore+'</h3><p>'+(rank?'+'+rank*12+'% ':'+12% per rank • ')+['Damage','Credits','XP'][i%3]+'</p><small>'+place+' · '+(rank?fmt(s.counts[i])+' mined':s.counts[i]+'/25')+'</small>'+(i===s.z?'<div class="here">Mining here</div>':button('go'+i,lv>s.lv?'Locked · Lv. '+lv:'Travel here ›',false,lv>s.lv))+'</article>'
+ return '<article style="--ore:'+hues[i]+'" class="card '+(max?'master':rank?'':'missing')+'"><div class="art">'+specimen(i)+'<b>'+(max?'✦ MAX ':rank?'RANK ':'MISSING ')+rank+'/10</b></div><h3>'+ore+'</h3><p>'+(rank?'+'+valueText(rank*cardPercent())+'% ':'+'+valueText(cardPercent())+'% per rank • ')+['Damage','Credits','XP'][i%3]+'</p><small>'+place+' · '+(rank?fmt(s.counts[i])+' mined':s.counts[i]+'/25')+'</small>'+(i===s.z?'<div class="here">Mining here</div>':button('go'+i,lv>s.lv?'Locked · Lv. '+lv:'Travel here ›',false,lv>s.lv))+'</article>'
 }
 function render(){
- dirty=false;hud();
+ dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
  put('sound',icon(s.sound?'sound':'mute'));put('mine',controlArt(2)+'Mine <kbd>SPACE</kbd>');put('auto',controlArt(1)+'Auto '+(s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
  let locks=[false,false,s.highest<3,!s.pets.some(Boolean),!s.cards.some(Boolean),!gain()&&!s.runs&&!s.pp];
  $('stars').classList.toggle('locked',locks[2]);$('pp').classList.toggle('locked',locks[5]);
@@ -1121,14 +1241,13 @@ function render(){
  html+=note(locks[2]?'Reach <b>level 3</b> to unlock shooting stars permanently.':'<b class="gold">'+fmt(s.caught)+' caught</b> • '+starTime().toFixed(2)+'s per wave • '+triple()+'% triple<br>'+(s.su[4]?'Magnet active • Stars fly for about 1.25s before collection.':'Tap each star within 9 seconds to collect it.'));
  html+=stellar.map((_,i)=>upgrade(i)).join('')
  }else if(tab===3){
- right='<span class="tag">'+s.pets.filter(Boolean).length+' / 3 active</span>';
- html+=note('All pets work together. Each successful roll adds one permanent level. Pet levels have no cap.');
- petNames.forEach((n,i)=>html+=row(petIcons[i],n+' <span>'+(s.pets[i]?'Level '+fmt(s.pets[i]):'Locked')+'</span>',petInfo[i]+' per level.<br><b class="mint">Level up • '+['30% each player level','18% each star caught','75% each prestige'][i]+'</b>'+(s.pets[i]?'':'<br>Unlock • '+['Reach level 4','Catch 5 stars ('+s.caught+'/5)','Prestige once'][i]),'',0,s.pets[i]?'':'locked'))
+ right='<span class="tag">'+s.pets.filter(Boolean).length+' / 4 active</span>';
+ html=note('All pets are permanent and work together. Their first matching action unlocks them at level 1. After that, each action rolls for another level.')+petNames.map((_,i)=>petEntry(i)).join('');
  }else if(tab===4){
  right='<span class="tag">'+s.cards.filter(Boolean).length+' / 10 found</span>';
- html=note('Mine the listed mineral for a 4.5% chance per deposit. First copy guaranteed by 25 breaks. Each rank adds 12% permanently.')+'<div class="deck">'+zones.map((_,i)=>card(i)).join('')+'</div>'
+ html=note('Card chance · '+(100*cardChance()).toFixed(2)+'% per deposit. First copy guaranteed by 25 breaks. Each rank adds '+valueText(cardPercent())+'%. Maxed cards still roll for the Deck pet.')+'<div class="deck">'+zones.map((_,i)=>card(i)).join('')+'</div>'
  }else if(tab===6){html=dressingRoom()}else{
- html+= '<div class="prest"><div><b class="purple">'+fmt(s.pp)+' points available</b><p>'+(gain()?'Level '+s.lv+' earns '+fmt(gain())+' points<br>Level '+(s.lv+1)+' earns '+fmt(gain(s.lv+1)):'Prestige at level 8 for 4 points')+'</p></div>'+button('nova',gain()?'Prestige +'+fmt(gain()):'Lv. 8',false,!gain())+'</div>';
+ html+= '<div class="prest"><div><b class="purple">'+valueText(s.pp)+' points available</b><p>'+(gain()?'Level '+s.lv+' earns '+valueText(gain())+' points<br>Level '+(s.lv+1)+' earns '+valueText(gain(s.lv+1)):'Prestige at level 8 for '+valueText(gain(8))+' points')+'</p></div>'+button('nova',gain()?'Prestige +'+valueText(gain()):'Lv. 8',false,!gain())+'</div>';
  html+=note('Higher levels always earn more points. Only mining gear, player level and zone progress reset.'+(s.converted?'<br>Old cores converted to '+fmt(s.converted)+' points.':''));
  html+=section('Prestige shop','Permanent')+prestigeShop.map((_,i)=>upgrade(i)).join('')
  }
@@ -1138,17 +1257,17 @@ function render(){
 function dialog(title,body){$('modal').innerHTML='<div class="title"><h2>'+title+'</h2><button data-do="close">×</button></div>'+body;$('modal').showModal()}
 function prestige(){
  if(!gain())return;
- let n=gain();s.pp+=n;s.runs++;s.z=0;s.lv=1;s.xp=0;s.hp=10;s.up[0]=s.up[2]=s.up[3]=0;
- petRoll(2,.75);unlock(2);$('modal').close();tab=5;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+fmt(n)+' prestige points • Choose your upgrades')
+ let n=gain();s.pp=precise(s.pp+n);s.runs++;s.z=0;s.lv=1;s.xp=0;s.hp=10;s.up[0]=s.up[2]=s.up[3]=0;
+ $('modal').close();tab=5;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+valueText(n)+' prestige points • Choose your upgrades')
 }
-function guide(){dialog('Flight manual','<p>Hold <b>Mine</b>, the landscape or Space to swing five times a second. Your drone keeps mining independently. Credits/s estimates drone output without critical hits.</p><p>Upgrade damage, then visit <b>Zones</b> for more XP. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet Pip at level 4. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress at your last zone, using regular hits. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>valid(a[k],d))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>n>1e7)||a.cards.some(n=>n>10)||a.hp>10*4**a.z||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
+function guide(){dialog('Flight manual','<p>Hold <b>Mine</b>, the landscape or Space to swing five times a second. Your drone keeps mining independently. Credits/s estimates drone output without critical hits.</p><p>Upgrade damage, then visit <b>Zones</b> for more XP. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress at your last zone, using regular hits. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
+if(!Object.entries(start()).every(([k,d])=>k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=4&&Math.floor(code/4)<=a.pets[code%4]):valid(a[k],d))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||a.cards.some(n=>n>10)||a.hp>10*4**a.z||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Stardrift save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return;if(b.dataset.tab!==undefined)return switchTab(+b.dataset.tab);
 let a=b.dataset.do||b.id,i=Number(a.match(/\d+/)?.[0]);
-if(a.startsWith('group')){category=i;render();$('list').scrollTop=0}
+if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true);else if(a.startsWith('group')){category=i;render();$('list').scrollTop=0}
 else if(a.startsWith('wear'))wear(i);
 else if(a.startsWith('bulk')){bulk=i;render()}else if(a.startsWith('buy'))buy(i);else if(a.startsWith('go'))go(i);
 else if(a==='map')switchTab(1);
@@ -1164,16 +1283,19 @@ else if(a==='import')$('file').click();
 else if(a==='mine'&&e.detail===0)strike()
 });
 function begin(){if(!held&&!$('modal').open){held=true;manual=0;strike()}}
-for(let el of [$('field'),$('mine')])el.onpointerdown=e=>{if(e.button===0&&!e.target.closest('.comet,#map')){el.setPointerCapture(e.pointerId);begin()}};
+for(let el of [$('field'),$('mine')])el.onpointerdown=e=>{if(e.button===0&&!e.target.closest('.comet,#map,#petBox')){el.setPointerCapture(e.pointerId);begin()}};
 window.onpointerup=window.onpointercancel=window.onblur=()=>held=false;
 window.onkeydown=e=>{if(e.code==='Space'&&!$('modal').open){e.preventDefault();if(!e.repeat)begin()}};
 window.onkeyup=e=>{if(e.code==='Space')held=false};
 function offline(seconds){
 if(!s.auto||seconds<2)return;
-let hits=Math.floor(Math.min(seconds,28800)*rate()),first=Math.ceil(s.hp/power()),each=Math.ceil(health()/power());
-if(hits<first){s.hp-=hits*power();return}
-let n=1+Math.floor((hits-first)/each),before=s.credits;
-s.hp=health()-((hits-first)%each)*power();destroy(n,true);
+let hits=Math.floor(Math.min(seconds,28800)*rate()),n=0,before=s.credits;
+while(hits>0){
+ const damage=power(),toBreak=Math.max(1,Math.ceil(s.hp/damage-1e-10));
+ if(hits<toBreak){s.hp=precise(s.hp-hits*damage);break}
+ hits-=toBreak;destroy(true);s.hp=health();n++
+}
+if(!n)return;
 if(seconds>25)toast('Welcome back • '+fmt(n)+' deposits • +'+fmt(s.credits-before)+' credits')
 }
 let prev=Date.now();
