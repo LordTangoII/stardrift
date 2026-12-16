@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stardrift • Space Miner</title>
+<title>Idle Star Slopper • Space Miner</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090c19;color:#f3f5ff;font:15px 'Segoe UI',Arial,sans-serif;--mint:#54f2cc;--dim:#a4aecb;--line:#303854;--gold:#ffda68}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 23% 32%,#21204770,transparent 60%),radial-gradient(#7686cd33 1px,transparent 1px) 0 0/61px 71px;z-index:-1}
@@ -100,7 +100,7 @@ body:before{background:radial-gradient(#a593ff55 1px,transparent 1px) 0 0/79px 6
 .wrap,header .wrap{width:min(97%,1760px);margin:auto}
 header{background:none;border:none}
 header .wrap{height:76px;gap:12px}
-.brand{margin:0 2% 0 0;gap:10px}.brand canvas:last-child{width:clamp(140px,15vw,221px);height:24px;filter:drop-shadow(0 3px #382374)}
+.brand{margin:0 2% 0 0;gap:10px}.brand canvas:last-child{width:clamp(190px,21vw,340px);height:clamp(17px,1.6vw,26px);filter:drop-shadow(0 3px #382374)}
 .wallet,.square,.level,#map{background:linear-gradient(#21294b,#101732);border:2px solid #455079;box-shadow:inset 0 2px #63709b50,0 3px #05091c;border-radius:8px}
 .wallet{min-width:124px;padding:5px 12px;column-gap:10px}.wallet small{color:#b9c1df}.wallet span{font-size:18px}
 .level{margin:0 auto 0 0;width:clamp(160px,19vw,310px);background:none;box-shadow:none;border:0;padding:0 8px}
@@ -270,9 +270,16 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 @media(max-width:1160px){#controls .icon{width:22px;height:22px}#controls .stat{gap:5px}#controls .small{font-size:10px}.worldInfo,.travelText{font-size:11px}}
 @media(max-width:910px){#field #auto{top:54px;right:12px;font-size:11px;height:25px}#route{font-size:12px;padding:8px 3px}.spaceArt{height:48px}}
 @media(max-width:620px){#controls{padding:9px 0}#controls .stat{display:grid;grid-template-columns:auto auto;gap:0 3px;text-align:center}#controls .stat div{display:contents}#controls .stat b{grid-column:span 2;font-size:13px}#controls .small{font-size:9px;letter-spacing:0}#controls .icon{width:16px;height:16px}#route{font-size:11px;gap:5px}#route progress{width:14%}.hp #health{font-size:12px}.hp #ore{gap:4px}.travelText,.worldInfo{font-size:10px}.atlas{gap:7px}#list.zoneList{padding:7px}}
+@media(max-width:910px){
+ header .wrap{position:relative;padding-top:19px;height:79px}
+ header .brand{display:flex;position:absolute;top:7px;left:50%;transform:translateX(-50%)}
+ header .brand #logo{display:none}
+ header .brand #word{display:block;width:178px;max-width:none;height:14px}
+}
+@media(max-width:620px){.hp{bottom:7px}.hp .track{margin-top:4px;height:8px}.hp .icon{width:17px;height:17px}}
 @media(max-width:390px){#route progress{display:none}.spaceArt b{font-size:13px}.hp #health{font-size:11px}.hp #ore{font-size:12px}}
 </style></head><body>
-<header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="110" height="9" aria-label="Stardrift"></canvas></div>
+<header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
 <button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings and guide"></button></div></header>
@@ -357,8 +364,8 @@ default:r(2,7,4,5,'#dae1ff');poly('#dae1ff',5,7,10,3,10,16,5,12);if(type==='mute
 const icon=(t,i=0)=>'<canvas width="18" height="18" class="icon" data-art="'+t+'" data-i="'+i+'"></canvas>';
 function paint(){document.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
 
-let font={S:[31,16,16,31,1,1,31],T:[31,4,4,4,4,4,4],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],D:[30,17,17,17,17,17,30],I:[31,4,4,4,4,4,31],F:[31,16,16,30,16,16,16]};
-let pen=$('word').getContext('2d'),xx=0;[...'STARDRIFT'].forEach((k,i)=>{pen.fillStyle=i<4?'#fafaff':'#60efda';font[k].forEach((line,j)=>{for(let l=0;l<5;l++)if(line&(16>>l))pen.fillRect(xx+l*2+Math.floor((7-j)/3),j+1,2,1)});xx+=12});
+let font={L:[16,16,16,16,16,16,31],E:[31,16,16,30,16,16,31],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],S:[31,16,16,31,1,1,31],T:[31,4,4,4,4,4,4],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],D:[30,17,17,17,17,17,30],I:[31,4,4,4,4,4,31],F:[31,16,16,30,16,16,16]};
+let pen=$('word').getContext('2d'),xx=0;[...'IDLE STAR SLOPPER'].forEach((k,i)=>{if(k===' '){xx+=7;return}pen.fillStyle=i<4?'#ffc561':i<9?'#fafaff':'#60efda';font[k].forEach((line,j)=>{for(let l=0;l<5;l++)if(line&(16>>l))pen.fillRect(xx+l*2+Math.floor((7-j)/3),j+1,2,1)});xx+=12});
 
 const sky=$('sky'),g=sky.getContext('2d'),bg=document.createElement('canvas'),ctx=bg.getContext('2d');
 const themed=document.createElement('canvas'),oreArt=document.createElement('canvas');
@@ -477,9 +484,34 @@ function deposit(){
  for(let k of [[55,148,26,5,-6],[65,150,19,4,3],[154,151,29,6,6],[163,151,16,5,6],[96,153,23,5,-2]])prism(vc,...k);
  for(let k of [[44,133,59,131],[72,139,84,137],[101,137,117,134],[143,134,156,131],[168,140,177,139]])line(vc,...k,'#5becff')
 }
+const nebula=document.createElement('canvas'),starfield=document.createElement('canvas'),boulders=[];
+function drift(time){
+ g.drawImage(nebula,0,0);
+ const pan=Math.floor(time*.00072)%W;
+ g.drawImage(starfield,-pan,0);g.drawImage(starfield,W-pan,0);
+ for(const [x,y,n] of lights)shine(g,(x+W-pan)%W,y,1.25+Math.sin(time*.002+n)*1.5);
+ g.drawImage(themed,0,0);
+ for(const rock of boulders){
+   const x=(rock.x+time*rock.speed)%(W+40)-20;
+   g.save();g.translate(round(x),round(rock.y+4*Math.sin(time*.00035+rock.x)));
+   g.rotate(time*rock.spin);g.drawImage(rock.art,-16,-16);g.restore()
+ }
+ if([0,3,5,6,9,10,11].includes(s.z)){
+   // A slow day/night boundary on a small companion moon.
+   const phase=time*.00009+s.z,x=round(285+31*Math.sin(phase)),y=round(D*.22+9*Math.cos(phase));
+   glow(g,x,y,16,hues[s.z]+'48');oval(g,x,y,8,8,hues[s.z]);
+   for(let j=-7;j<=7;j++){
+     const w=Math.floor(Math.sqrt(64-j*j)),edge=Math.round(w*Math.sin(phase*2));
+     rect(g,x+edge,y+j,w-edge+1,1,'#171440ba')
+   }
+   rect(g,x-4,y-5,3,1,'#ffffffae')
+ }
+}
 function landscape(){
  H=Math.max(270,Math.min(640,round(W*sky.clientHeight/Math.max(1,sky.clientWidth))));
  D=round(H*.788);sky.width=bg.width=W;sky.height=bg.height=H;g.imageSmoothingEnabled=false;seed=128+s.z*87;lights=[];
+ const hudTop=(document.querySelector('.hp').getBoundingClientRect().top-sky.getBoundingClientRect().top)*H/Math.max(1,sky.clientHeight);
+ groundSpan=bound(Math.floor(hudTop-D-15),6,48);
  let grad=ctx.createLinearGradient(0,0,0,D);
  ['#080d2d','#191746','#37247d','#7742b8','#e581ba','#ffb79c'].forEach((v,i)=>grad.addColorStop(i/5,v));rect(ctx,0,0,W,H,grad);
  // Layered clouds of interstellar gas, broken into stepped flecks.
@@ -487,14 +519,25 @@ function landscape(){
  let x=rand()*W,y=D*.61-x*.26+Math.sin(x/54)*10+(rand()+rand()+rand()-1.5)*50;
  rect(ctx,x,y,1+rand()*11,1+rand()*2,i%3?'#ae81ff0e':'#49baff12')
  }
+ tint(bg,nebula,zones[s.z][4]);ctx.clearRect(0,0,W,H);
  for(let i=0;i<780;i++){
  let x=rand()*W,y=rand()*D*.83;
  rect(ctx,x,y,1,1,['#ffd5ec','#93baff','#8e7acc','#8f82dd'][i%4]);
  if(i%16===0){glow(ctx,x,y,7,'#b48fff7a');lights.push([x,y,rand()*7])}
  }
+ tint(bg,starfield,zones[s.z][4]);ctx.clearRect(0,0,W,H);
  moon(98,D*.42,13,false,true);
  moon([370,352,383,360,360,385,349,360,379,370,354,378,366,381][s.z],D*.327,[53,43,58,49,54,37,60,34,46,52,39,62,45,72][s.z],s.z%2===0);
- for(let i=0;i<28;i++){let x=rand()*W,y=D*(.26+rand()*.4);if(x>234&&x<470&&y<D*.55)continue;let n=rand()*6+2;stone(ctx,x,y,n,n*1.34,['#f7ceea','#a381d5','#604ca3','#392876','#26194f'])}
+ boulders.length=0;
+ for(let i=0;i<28;i++){
+   let x=rand()*W,y=D*(.26+rand()*.4);if(x>234&&x<470&&y<D*.55)continue;
+   const n=rand()*6+2,palette=['#f7ceea','#a381d5','#604ca3','#392876','#26194f'];
+   if(i%(s.z===1||s.z===7?2:5)){stone(ctx,x,y,n,n*1.34,palette);continue}
+   const raw=document.createElement('canvas'),art=document.createElement('canvas');
+   raw.width=raw.height=32;stone(raw.getContext('2d'),16,20,n,n*1.34,palette);
+   tint(raw,art,zones[s.z][4]);
+   boulders.push({art,x:x+20,y:y-4,speed:.001+n*.00045,spin:(i%2?1:-1)*.00012})
+ }
  for(let j=0;j<4;j++){
  let levels=[['#f397cc','#b565bc','#9453b1'],['#de8bd1','#864bb0','#603699'],['#b276e2','#533694','#392476'],['#8b61c5','#3a2b75','#211950']][j];
  let y0=D*(.74+.093*j),x=-10;
@@ -859,17 +902,43 @@ function miner(x,y,time,k){
  p(shade,elbow,base-4,handX,handY-4,handX,handY+4,elbow,base+4);
  l(elbow,base-3,handX,handY-3,cloth,2);
  b(handX-8,handY-5,4,10,trim);b(handX-7,handY-3,2,6,shade);
- if(!throwing||time-lastThrow>280)implement(g,s.look[2],handX,handY,time,throwing?0:k);
+ if(!throwing||time-lastThrow>bottleMS)implement(g,s.look[2],handX,handY,time,throwing?0:k);
  o(handX,handY,6,5,ink);o(handX,handY,5,4,shade);
  b(handX-3,handY-3,7,4,cloth);b(handX-3,handY-3,5,1,trim);
  if(id===5){b(handX-7,handY-4,2,8,'#efbfcc');b(handX+1,handY-2,2,2,'#ff5381')}
 }
+// Relative gravity for each destination, in zone order.
+const gravity=[.68,.46,.75,1.1,.88,.8,1.15,.38,1.24,1,1.08,1.38,.52,1.58];
+function scatter(broken,now){
+ const accel=gravity[s.z]*2350;
+ for(let j=0;j<(broken?28:8);j++){
+   const h=broken?38+Math.random()*79:47;
+   const vy=Math.random()*(broken?205:145);
+   dust.push({start:now,x:broken?222+Math.random()*99:200,h,vy,accel,
+     vx:(Math.random()-.5)*(broken?435:250),size:broken?2+Math.random()*4:2,
+     life:(vy+Math.sqrt(vy*vy+2*accel*h))/accel,col:fragments[j%3],kind:j%3})
+ }
+}
+function drawChips(time){
+ dust=dust.filter(p=>{
+   const t=Math.max(0,(time-p.start)/1000),u=t/p.life;
+   if(u>=1)return false;
+   const x=round(p.x+p.vx*t),y=round(D-p.h-p.vy*t+.5*p.accel*t*t);
+   g.globalAlpha=Math.min(1,(1-u)*3);
+   const r=round(p.size*(1-.45*u));
+   if(p.kind===0)rect(g,x,y,r,r,p.col);
+   else if(p.kind===1)poly(g,p.col,x-r,y,x,y-r*1.6,x+r,y+1,x,y+r);
+   else line(g,x,y,x+round(Math.sin(t*24)*r),y+r,p.col,2);
+   return true
+ });
+ g.globalAlpha=1
+}
 function rubble(time){
- const t=Math.min(1,(respawnTime()-s.rest)*2.3);
+ const t=Math.min(1,(respawnTime()-s.rest)*3.65*Math.sqrt(gravity[s.z]));
  oval(g,272,D,80,8,'#08082399');
  for(let j=0;j<15;j++){
  let x=194+j*11+round(Math.sin(j*31)*5),y=D+((j*17)%11)-3-round(Math.sin(j*.223)*12);
- let hop=(1-t)*(25+j%6*9);
+ let hop=(1-t*t)*(25+j%6*9);
  stone(g,x,y-hop,9+j%4*2,6+j%5*2,fragments);
  if(j%2===0){
  let tone=fragments[1];
@@ -886,11 +955,6 @@ function rubble(time){
  g.globalAlpha=(1-t)*.5;
  for(let i=0;i<7;i++)oval(g,209+i*22,D-12-t*22,12+round(t*13),9+round(6*t),fragments[0]);
  g.globalAlpha=1
- }
- if(t<1)for(let j=0;j<22;j++){
- const x=272+Math.sin(j*7)*(42+85*t),y=D-(1-t)*(55+j%5*12)-Math.sin(t*Math.PI)*(j%7)*8;
- const w=1+round((1-t)*4);
- poly(g,fragments[j%3],x-w,y,x,y-w*2,x+w,y,x,y+w)
  }
 }
 function drone(time,h){
@@ -966,7 +1030,7 @@ function petArt(c,id,x,y,t){
  }else if(id===2){
  c.translate(0,bob-18);glow(c,0,0,23,'#ffb12c88');
  // Layered five-point star, cut amber facets and a pale upper rim.
- p(outline,0,-19,3,-17,7,-8,18,-7,20,-3,12,5,13,15,10,17,0,12,-10,17,-13,15,-12,5,-20,-3,-18,-7,-7,-8,-3,-17);
+ p('#ad5037',0,-19,3,-17,7,-8,18,-7,20,-3,12,5,13,15,10,17,0,12,-10,17,-13,15,-12,5,-20,-3,-18,-7,-7,-8,-3,-17);
  p('#df6128',0,-17,6,-6,18,-5,10,4,11,15,0,9,-11,15,-10,4,-18,-5,-6,-6);
  p('#ffd43f',0,-16,5,-6,17,-5,9,2,10,11,0,7,-10,11,-9,2,-17,-5,-5,-6);
  p('#fff5a0',0,-16,1,-8,-4,-4,-16,-4,-5,-6);
@@ -1012,7 +1076,10 @@ function petArt(c,id,x,y,t){
  c.restore()
 }
 const petStart=[48,94,398,445],petHeights=[40,28,35,36];
-const walkers=petStart.map((x,i)=>({x,y:0,dir:i%2?1:-1,wait:0,steps:0,fall:0,hop:0,button:null}));
+const walkers=petStart.map((x,i)=>({x,y:0,depth:0,vx:0,vy:0,air:false,dir:i%2?1:-1,wait:0,steps:0,hop:0,button:null}));
+const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+let groundSpan=24;
+const floorAt=p=>D+10+p.depth*groundSpan;
 const hearts=[];
 let carry=null,petFrame=0;
 function petLove(i){
@@ -1025,77 +1092,128 @@ function petPointer(e){
  let r=sky.getBoundingClientRect();
  return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]
 }
-function openGround(i,x){
- for(let d=0;d<W;d++){
- for(let z of [round(x)+d,round(x)-d]){
- if(z>=22&&z<=W-22&&walkers.every((q,j)=>j===i||!q.button||Math.abs(q.x-z)>=42))return z
- }}
- return round(x)
+// Keep recent samples so lifting a stationary finger releases without a throw.
+function sampleDrag(p,t){
+ const path=carry.path;
+ path.push({x:p.x,y:p.y,t});
+ while(path.length>1&&path[1].t<t-85)path.shift()
 }
-function dropPet(cancel=false){
+function dropPet(cancel=false,t=performance.now()){
  if(!carry)return;
- let {i,moved}=carry,pet=walkers[i];carry=null;
- pet.button.classList.remove('lifted');
+ const {i,moved,path}=carry,p=walkers[i];
+ carry=null;p.button.classList.remove('lifted');
  if(!moved&&!cancel)petLove(i);
- else {
- pet.x=openGround(i,pet.x);
- pet.fall=1;pet.wait=performance.now()+1800
+ else{
+   const first=path[0],last=path[path.length-1];
+   const dt=bound(last.t-first.t,16,100);
+   const gain=cancel?0:bound(1-(t-last.t)/95,0,1)*750/dt;
+   let vx=(last.x-first.x)*gain,vy=(last.y-first.y)*gain;
+   const scale=Math.min(1,660/(Math.hypot(vx,vy)||1));
+   p.vx=vx*scale;p.vy=vy*scale;
+   if(p.y>=D+10)p.depth=bound((p.y-D-10)/groundSpan,0,1);
+   p.air=p.y<floorAt(p)||p.vy<0;
+   if(!p.air)p.vy=0;
+   p.wait=performance.now()+1400
  }
  savePetSpots()
 }
 function savePetSpots(){
- s.petX=walkers.map(p=>round(p.x));save()
+ for(const [i,p] of walkers.entries())if(p.button){s.petX[i]=round(p.x);s.petDepth[i]=p.depth}
+ save()
 }
 function petTarget(i){
  let el=document.createElement('button');el.className='petTouch';
- el.setAttribute('aria-label','Pet '+petNames[i]);el.title='Tap to pet · Drag to move';$('field').append(el);
+ el.setAttribute('aria-label','Pet '+petNames[i]);el.title='Tap to pet · Drag to move · Flick to throw';$('field').append(el);
  el.onpointerdown=e=>{
  e.stopPropagation();if(carry||e.button!==0)return;
  el.setPointerCapture(e.pointerId);
  const [x,y]=petPointer(e),p=walkers[i];
- carry={i,id:e.pointerId,x,y,dx:p.x-x,dy:p.y-y,moved:false};p.fall=0;p.hop=0
+  carry={i,id:e.pointerId,x,y,dx:p.x-x,dy:p.y-y,moved:false,path:[]};
+  sampleDrag(p,e.timeStamp);p.vx=p.vy=p.hop=0
  };
  el.onpointermove=e=>{
  if(!carry||carry.id!==e.pointerId)return;
  let [x,y]=petPointer(e),p=walkers[i];
- if(!carry.moved&&Math.hypot(x-carry.x,y-carry.y)<4)return;
+  if(!carry.moved&&Math.hypot(x-carry.x,y-carry.y)<4){sampleDrag(p,e.timeStamp);return}
  carry.moved=true;el.classList.add('lifted');
- p.x=round(Math.max(22,Math.min(W-22,x+carry.dx)));p.y=round(Math.max(petHeights[i]+3,Math.min(D+10,y+carry.dy)))
+  p.x=bound(x+carry.dx,22,W-22);p.y=bound(y+carry.dy,petHeights[i]+3,D+10+groundSpan);
+  sampleDrag(p,e.timeStamp)
  };
- el.onpointerup=e=>{if(carry?.id===e.pointerId)dropPet()};
+ el.onpointerup=e=>{if(carry?.id===e.pointerId)dropPet(false,e.timeStamp)};
  el.onlostpointercapture=el.onpointercancel=e=>{if(carry?.id===e.pointerId)dropPet(true)};
  el.onclick=e=>{if(e.detail===0)petLove(i)};
  return el
 }
 window.addEventListener('blur',()=>dropPet(true));
+function stepPet(p,i,time,dt){
+ if(carry?.i===i)return;
+ p.x+=p.vx*dt;
+ if(p.air){
+   p.y+=p.vy*dt;p.vy+=1150*dt;
+   if(p.y<petHeights[i]+3){p.y=petHeights[i]+3;p.vy=Math.abs(p.vy)*.35}
+   if(p.y>=floorAt(p)){
+     p.y=floorAt(p);p.vx*=.78;
+     p.vy=p.vy>150?-p.vy*.28:0;p.air=p.vy<0
+   }
+ }else{
+   p.vx*=Math.exp(-5*dt);
+   if(Math.abs(p.vx)<1)p.vx=0;
+   if(s.roam&&time>p.wait){
+     const distance=(18+i*2)*dt;
+     p.x+=p.dir*distance;p.steps+=distance;
+     if(p.goal==null)p.goal=p.depth<.5?.65+Math.random()*.35:Math.random()*.35;
+     p.depth+=bound(p.goal-p.depth,-dt*.38,dt*.38);
+     if(p.steps>78+i*10){
+       p.steps=0;p.wait=time+500+Math.random()*950;p.goal=null;
+       if(Math.random()<.18)p.dir*=-1
+     }
+   }
+ }
+ if(p.x<22||p.x>W-22){
+   p.dir=p.x<22?1:-1;p.vx=p.dir*Math.abs(p.vx)*.52;p.x=bound(p.x,22,W-22)
+ }
+}
+// Share the ground. Walking pets sidestep each other, resting pets ease apart.
+function bumpPets(active,dt){
+ for(let a=0;a<active.length;a++)for(let b=a+1;b<active.length;b++){
+   const p=active[a],q=active[b];
+   if(p.air||q.air||carry?.i===p.i||carry?.i===q.i)continue;
+   const dx=q.x-p.x,dz=q.depth-p.depth;
+   const overlap=1-Math.hypot(dx/37,dz/.82);
+   if(overlap<=0)continue;
+   const push=dt*overlap,side=Math.sign(dz)||1;
+   p.depth=bound(p.depth-side*push*2,0,1);
+   q.depth=bound(q.depth+side*push*2,0,1);
+   const nudge=(Math.sign(dx)||1)*push*(s.roam?10:47);
+   p.x=bound(p.x-nudge,22,W-22);q.x=bound(q.x+nudge,22,W-22);
+   const impulse=(p.vx-q.vx)*Math.min(.4,push*12);
+   if((p.vx-q.vx)*dx>=0){p.vx-=impulse;q.vx+=impulse}
+ }
+}
 function groundPets(time){
- let dt=Math.min(.06,(time-petFrame)/1000);petFrame=time;
+ const dt=bound((time-petFrame)/1000,0,.06);petFrame=time;
+ const active=[];
  for(let i=0;i<4;i++)if(s.pets[i]){
- let p=walkers[i],floor=D+10;
- if(!p.button){p.button=petTarget(i);p.y=floor;p.x=openGround(i,s.petX[i]);s.petX[i]=p.x}
- if(carry?.i!==i){
- if(p.fall){
- p.fall+=dt*950;p.y+=p.fall*dt;
- if(p.y>=floor){p.y=floor;p.fall=p.fall>170?-p.fall*.27:0}
- }else{
- p.y=floor;
- if(s.roam&&time>p.wait){
- let dx=(17+i*2)*dt*p.dir,next=p.x+dx;
- if(next<22||next>W-22||walkers.some((q,j)=>j!==i&&s.pets[j]&&Math.abs(q.x-next)<42&&Math.abs(q.x-next)<Math.abs(q.x-p.x))){
- p.dir*=-1;p.wait=time+300+i*110;p.steps=0
- }else{
- p.x=next;p.steps+=Math.abs(dx);
- p.y-=Math.abs(round(3*Math.sin(p.steps/6)));
- if(p.steps>65+i*9){p.steps=0;p.wait=time+800+i*230}
+   const p=walkers[i];
+   if(!p.button){p.i=i;p.button=petTarget(i);p.depth=s.petDepth[i];p.y=floorAt(p);p.x=s.petX[i]}
+   stepPet(p,i,time,dt);active.push(p)
  }
- }
- if(p.hop&&time-p.hop<360)p.y-=9*Math.sin((time-p.hop)/360*Math.PI)
- }
- }
- let x=round(p.x),y=round(p.y);
- oval(g,x,floor,Math.max(6,17-round((floor-y)*.06)),3,'#0a0928c9');petArt(g,i,x,y,time);
- p.button.style.left=x/W*100+'%';p.button.style.top=(y-petHeights[i]/2)/H*100+'%';
- p.button.style.height=(petHeights[i]+7)/H*100+'%'
+ bumpPets(active,dt);
+ const layer=p=>carry?.i===p.i?3:p.air?2:p.depth;
+ active.sort((p,q)=>layer(p)-layer(q));
+ for(const [rank,p] of active.entries()){
+   const i=p.i,floor=round(floorAt(p));
+   if(carry?.i!==i&&!p.air){
+     p.y=floorAt(p);
+     if(s.roam&&time>p.wait)p.y-=Math.abs(round(2*Math.sin(p.steps/6)));
+     if(p.hop&&time-p.hop<360)p.y-=9*Math.sin((time-p.hop)/360*Math.PI)
+   }
+   if(carry?.i!==i){s.petX[i]=round(p.x);s.petDepth[i]=p.depth}
+   const x=round(p.x),y=round(p.y);
+   oval(g,x,floor,Math.max(6,17-round((floor-y)*.06)),3,'#0a0928c9');petArt(g,i,x,y,time);
+   p.button.style.left=x/W*100+'%';p.button.style.top=(y-petHeights[i]/2)/H*100+'%';
+   p.button.style.height=(petHeights[i]+7)/H*100+'%';
+   p.button.style.zIndex=rank+1
  }
  for(let k=hearts.length-1;k>=0;k--){
  let heart=hearts[k],u=(time-heart.t)/930;
@@ -1110,8 +1228,7 @@ function groundPets(time){
 function draw(time){
  if(tab===3&&time-lastPreview>60){lastPreview=time;showBuddies(time)}
  if(tab===6&&time-lastPreview>65){lastPreview=time;showSkins(time)}
- g.drawImage(themed,0,0);
- for(let [x,y,n] of lights)shine(g,x,y,1.25+Math.sin(time*.002+n)*1.5);
+ drift(time);
  let k=s.rest?0:Math.max(0,1-(time-bump)/180),hit=Math.sin(k*1.57);
  if(s.rest)rubble(time);
  else{
@@ -1126,8 +1243,7 @@ function draw(time){
  let u=(time*.00017+j*.371)%1,x=(j*113+Math.sin(time*.001+j)*8+W)%W;
  g.globalAlpha=Math.sin(u*Math.PI)*.76;rect(g,x,D+6-u*86,1+j%2,1+j%2,'#a7f8ff')}
  g.globalAlpha=1;
- dust=dust.filter(p=>time-p.start<520);
- for(let p of dust){let u=(time-p.start)/520;rect(g,200+p.dx*u,D-47-p.dy*u+83*u*u,3-2*u,3-2*u,p.col)}
+ drawChips(time);
  particles=particles.filter(p=>time-p.t<870);
  for(let p of particles){
  let t=(time-p.t)/870;g.globalAlpha=Math.min(1,3-3*t);g.font='bold 15px Consolas';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#100e32';g.strokeText(p.a,p.x,D-144-45*t);g.fillStyle=p.c;g.fillText(p.a,p.x,D-144-45*t)}
@@ -1250,13 +1366,13 @@ const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
 const zoneHP=i=>Math.round(10*1.58**i);
 function respawnTime(state=s){return 1.5*(1-.005*state.pu[5])}
 let restStarted=0;
-const key='stardrift.v1',start=()=>({economy:2,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0,0],petMail:[],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
+const key='stardrift.v1',start=()=>({economy:2,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0],su:[0,0,0,0,0],pets:[0,0,0,0],petMail:[],petDepth:[0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
 function migrate(a){
  if(!a)return start();
  a.rest??=0;
  // Older saves have level-based access but no per-run counters.
  if(a.runNodes===undefined)a.runNodes=zones.map((z,i)=>i<9&&(a.z>i||a.lv>=zones[i+1][3])?goals[i]:0);
- a.roam??=false;a.petX??=petStart.slice();
+ a.roam??=false;a.petX??=petStart.slice();a.petDepth??=[0,0,0,0];
  if(a.pets?.length===3){
    a.pets.push(0);a.petMail=[];
    const earned=[a.counts.some(Boolean),a.highest>=2,a.caught>0,a.cards.some(Boolean)];
@@ -1309,7 +1425,7 @@ function roamSwitch(){
  return '<button class="roamSwitch" data-do="roam" aria-pressed="'+s.roam+'"><i></i>Free roam · '+(s.roam?'On':'Off')+'</button>'
 }
 function roster(){
- return '<div class="petTools"><span>'+s.pets.filter(Boolean).length+' / 4 active</span><div class="tabs"><button class="'+(showUnit?'':'selected')+'" data-do="totals">Total</button><button class="'+(showUnit?'selected':'')+'" data-do="unit">Per level</button></div></div><div class="buddies">'+petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">Tap a pet for hearts. Hold and drag to move it.<br>Locked pets show per-level bonuses. Max-rank card drops still count.</div>'
+ return '<div class="petTools"><span>'+s.pets.filter(Boolean).length+' / 4 active</span><div class="tabs"><button class="'+(showUnit?'':'selected')+'" data-do="totals">Total</button><button class="'+(showUnit?'selected':'')+'" data-do="unit">Per level</button></div></div><div class="buddies">'+petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">Tap a pet for hearts. Drag to move or flick to throw.<br>Locked pets show per-level bonuses. Max-rank card drops still count.</div>'
 }
 function showBuddies(time){
  for(const cv of document.querySelectorAll('[data-buddy]')){
@@ -1385,15 +1501,16 @@ function destroy(offline=false){
  }
  dirty=true
 }
-// Potion attacks resolve exactly once after the bottle reaches the deposit.
-const bottles=[],splashes=[];
+// Bottle travel is visual only. All tools deal damage on the same tick.
+const bottles=[],splashes=[],bottleMS=112;
 function brew(time){
- const turn=Math.min(1,(time-lastThrow)/240);
+ const turn=Math.min(1,(time-lastThrow)/bottleMS);
  return turn<0?0:Math.sin(turn*Math.PI)
 }
 function drawAlchemy(time){
+ while(bottles.length&&time-bottles[0]>=bottleMS)bottles.shift();
  for(let shot of bottles){
- const u=Math.max(0,Math.min(1,(time-shot.t)/340));
+ const u=Math.max(0,Math.min(1,(time-shot)/bottleMS));
  const x=180+75*u,y=D-43-34*u-174*u*(1-u);
  for(let j=1;j<6;j++){
  let a=u-j*.035;if(a<0)break;
@@ -1419,23 +1536,14 @@ let lastThrow=-1000;
 function strike(){
  if(s.rest||s.hp<=0)return;
  let lucky=Math.random()<crit(),hit=power()*(lucky?2:1);
- if(s.look[2]===4){
- lastThrow=performance.now();bottles.push({hit,lucky,t:lastThrow});return
- }
- impact(hit,lucky,false)
-}
-function landPotions(){
- let now=performance.now();
- while(bottles.length&&now-bottles[0].t>=340){
- let {hit,lucky}=bottles.shift();impact(hit,lucky,true)
- }
+ impact(hit,lucky,s.look[2]===4)
 }
 function impact(hit,lucky,potion){
  if(s.rest||s.hp<=0)return;
  bump=performance.now();
- if(potion)splashes.push(bump);
- else for(let j=0;j<10;j++)dust.push({start:bump,dx:Math.random()*70-50,dy:Math.random()*110,col:fragments[j%3]});
+ if(potion){lastThrow=bump;bottles.push(bump);splashes.push(bump+bottleMS)}
  s.hp=precise(s.hp-hit);beep(lucky?620:potion?410:170);
+ if(s.hp<=0||!potion)scatter(s.hp<=0,bump);
  if(s.hp<=0){s.hp=0;s.rest=respawnTime();restStarted=Date.now();clearAttacks();destroy()}else float((lucky?'✦ ':'')+'−'+valueText(hit),lucky?'#ffbf66':'#fff');hud()
 }
 // Each star has its own hit target. Waves can overlap at high spawn rates.
@@ -1555,14 +1663,14 @@ $('hp').style.width=(s.rest?100*(1-s.rest/respawnTime()):100*s.hp/health())+'%';
 $('health').closest('.hp').classList.toggle('recover',!!s.rest);
 put('target',routeText());$('goal').max=goals[s.z]||1;$('goal').value=goals[s.z]?s.runNodes[s.z]:1;
 $('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+fmt(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
-const cycle=Math.ceil(health()/power())/rate()+respawnTime()+(s.look[2]===4 ? .34 : 0);
+const cycle=Math.ceil(health()/power())/rate()+respawnTime();
 const statText=v=>v>=1000?fmt(v):String(+v.toFixed(3));
 put('dmg',statText(power()));put('income',s.auto?statText(payout()/cycle):'0');
 put('frequency',s.highest>=3?statText(60/starTime()*(1+2*triple()/100)):'Locked');
 put('hits',s.auto?statText(rate()):'0');
 if(s.highest>=3)put('hint','Next wave in '+Math.max(0,starTime()-s.clock).toFixed(1)+'s  •  '+triple()+'% triple chance')
 }
-function scene(){clearAttacks();splashes.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
+function scene(){clearAttacks();bottles.length=splashes.length=dust.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
 function furthest(){
  let i=0;
  while(i<goals.length&&s.runNodes[i]>=goals[i])i++;
@@ -1577,7 +1685,7 @@ function routeText(){
  return zones[i][0]+'  →  '+zones[i+1][0]+' · '+requirement(i+1)
 }
 function clearAttacks(){
- bottles.length=0;lastThrow=-1000;manual=0;elapsed=0;bump=-500
+ manual=0;elapsed=0;bump=-500
 }
 function go(i){
  if(i>furthest())return toast('Mine '+goals[i-1]+' nodes in '+zones[i-1][0]);
@@ -1713,9 +1821,9 @@ function prestige(){
  let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=10;s.up[0]=s.up[2]=s.up[3]=0;
  $('modal').close();tab=5;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+valueText(n)+' prestige points • Choose your upgrades')
 }
-function guide(){dialog('Flight manual',roamSwitch()+'<p>Tap a pet to show hearts. Drag and drop to move it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Credits/s estimates drone output including that wait, without critical hits. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Prestige resets credits and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=4&&Math.floor(code/4)<=a.pets[code%4]):valid(a[k],d))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petX.some(x=>x<22||x>W-22)||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||a.cards.some(n=>n>10)||a.hp>zoneHP(a.z)||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
-if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Stardrift save.')}}}
+function guide(){dialog('Flight manual',roamSwitch()+'<p>Tap a pet to show hearts. Drag to place it or flick to toss it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Credits/s estimates drone output including that wait, without critical hits. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Prestige resets credits and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Check Cards to track guaranteed drops. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
+if(!Object.entries(start()).every(([k,d])=>k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=4&&Math.floor(code/4)<=a.pets[code%4]):valid(a[k],d))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||a.cards.some(n=>n>10)||a.hp>zoneHP(a.z)||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
+if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return;if(b.dataset.tab!==undefined)return switchTab(+b.dataset.tab);
@@ -1735,7 +1843,7 @@ else if(a==='sound'){s.sound=!s.sound;beep(520);render();save();if($('modal').op
 else if(a==='close')$('modal').close();
 else if(a==='nova'){if(!gain())return toast('Reach level 8 to prestige');dialog('Confirm prestige?','<p>Gain <b class="purple">'+gain()+' prestige points</b> to spend on permanent upgrades. Return to level 1 on Luna Ridge with basic upgrades reset. <b>Credits and zone progress reset.</b> Keep automation and permanent collections.</p><button data-do="close">Cancel</button><button class="selected" data-do="confirm">Prestige</button>')}
 else if(a==='confirm')prestige();
-else if(a==='export'){save();let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='stardrift-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
+else if(a==='export'){save();let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));link.download='idle-star-slopper-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)}
 else if(a==='import')$('file').click();
 
 });
@@ -1759,9 +1867,9 @@ function offline(seconds){
  autoMove(true);
  if(!s.auto)break;
  const damage=power(),hits=Math.max(1,Math.ceil(s.hp/damage-1e-10)),speed=rate();
- const flight=s.look[2]===4 ? .34 : 0,work=hits/speed+flight;
+ const work=hits/speed;
  if(budget<work){
- const partial=Math.max(0,Math.floor((budget-flight)*speed));
+ const partial=Math.max(0,Math.floor(budget*speed));
  s.hp=precise(s.hp-Math.min(hits-1,partial)*damage);break
  }
  budget-=work;destroy(true);n++;s.hp=0;s.rest=respawnTime()
@@ -1785,7 +1893,6 @@ function tick(){
  }
  autoMove();
  if(!s.rest){
- landPotions();
  if(held&&!s.rest&&!$('modal').open){manual+=active;if(manual>=.2){manual-=.2;strike()}}
  if(s.auto&&!s.rest){elapsed+=active*rate();while(elapsed>=1&&!s.rest){elapsed--;strike()}}
  }
