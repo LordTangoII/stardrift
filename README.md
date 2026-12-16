@@ -81,3 +81,9 @@ The Nova Core grows with permanent prestige ranks and gains orbiting stars as yo
 Each full 100% chance guarantees a critical hit. The remaining percentage rolls for one more. At 101% and the base 2× multiplier, every hit deals 2× damage and 1% of hits deal 4× instead. Manual, drone and offline mining use the same scaling.
 
 Specialties groups Stars, Pets and Cards. Time warp cuts the current wait between waves by 5% per rank. Ember harvest increases dying star income, Bonding multiplies pet leveling odds, and Prospector raises the mineral card drop chance. New upgrades cost one additional prestige point per rank purchased after every five ranks.
+## Star upgrades and shops
+
+- **Shooting Stars → Star Upgrades** improves stars and catching. **Star Shop** spends stardust on Solar Forge, Stellar Insight (XP), Nova Legacy (prestige points) and Gleaming Ore. Existing Triple Flare levels also unlock equal ranks of Stellar Insight to preserve previous XP.
+- Gleaming Ore adds 0.1 percentage points per rank up to 20%. Gleaming nodes yield 2.5× ore and make the Ore Golem sparkle. With titanium the combined yield is 3.75×. Fractional ore carries forward.
+- **Dying Star Upgrades** offers Ember Bloom and Gleaming Star. Up to 10% of dying stars can gleam for 50× yield, including during Starfall. A quintuple card roll makes that 250×.
+- **Dying Star Shop** has Core Impact, Gravity Collapse and Rapid Formation. Rapid Formation reduces the remaining node respawn interval by up to 20% after other reductions.
