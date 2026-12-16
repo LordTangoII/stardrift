@@ -353,6 +353,7 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .workTabs button.selected{color:#82ffec;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
 .workshop .title b{color:#9eece5;font:700 13px Consolas,monospace}
 .workshop .title button{font-size:12px;padding:5px 8px}
+.supplyCost{width:100%;color:#ffcc84;font:12px Consolas,monospace}.supplyToggle{align-self:flex-start}
 .marketModes button[aria-pressed=true]{color:#84ffe4;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
 .marketModes button[data-do=marketBuy][aria-pressed=true]{color:#ffe6a2;background:#573f27;box-shadow:inset 0 -2px #ffc362}
 #dock:has(.workshop) #list{padding:11px;gap:9px}
@@ -1721,11 +1722,12 @@ const skills=[
  {name:'Broker',art:'coin',cost:5,parents:[1],x:17,y:62,bonus:'+15% ore sale prices'},
  {name:'Orbit',art:'planet',cost:5,parents:[2],x:50,y:62,bonus:'+8% shooting star spawn speed'},
  {name:'Collector',art:'cards',cost:5,parents:[3],x:83,y:62,bonus:'+0.5 percentage points to mineral card drops'},
- {name:'Supernova',art:'core',cost:10,parents:[4,5,6],x:50,y:87,bonus:'+10% prestige points'}
+ {name:'Supernova',art:'core',cost:10,parents:[4,5,6],x:50,y:87,bonus:'+10% prestige points'},
+ {name:'Supply line',art:'bar',cost:8,parents:[4],x:17,y:87,bonus:'Unlock a Mining toggle to cover missing materials at 5× the ore buy price. Each bar counts as 5 ore.'}
 ];
 const skillBonus=(i,n=.1)=>1+s.skills[i]*n;
 let selectedSkill=0;
-const key='stardrift.v1',start=()=>({economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0],cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,petCards:[0,0,0,0,0],starCards:[0],miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0,0],su:[0,0,0,0,0,0,0],pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
+const key='stardrift.v1',start=()=>({economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0],cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:[0,0,0,0,0,0],z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0,0],su:[0,0,0,0,0,0,0],pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -1733,6 +1735,9 @@ function migrate(a){
  if(a.su.length===5)a.su.push(0,0);
  a.ores??=zones.map(()=>0);a.bars??=zones.map(()=>0);a.travel??=false;
  a.petCards??=[0,0,0,0,0];a.starCards??=[0];a.miscCards??=[0,0,0,0];
+ if(a.skills.length===8)a.skills.push(0);
+ if(a.starCards.length===1)a.starCards.push(0);
+ a.supply=!!(a.skills[8]&&a.supply===true);
  a.rest??=0;
  // Older saves have level-based access but no per-run counters.
  if(a.runNodes===undefined)a.runNodes=zones.map((z,i)=>i<9&&(a.z>i||a.lv>=zones[i+1][3])?goals[i]:0);
@@ -1856,7 +1861,7 @@ function eventDetails(code,cards){
    return [icon('pet'+id),petNames[id],lv===1?'Unlocked':'Level up',lv+'/'+petCaps[id]]
  }
  const group=Math.floor(code/1000),id=Math.floor(code%1000/10),rank=code%10+1;
- const art=[icon('gem',id),icon('pet'+id),icon('star'),icon('cards')][group];
+ const art=[icon('gem',id),icon('pet'+id),icon(id?'dying':'star'),icon('cards')][group];
  return [art,cardName(group,id),collections[group]+' card',rank+'/10']
 }
 function showInbox(i){
@@ -1890,7 +1895,7 @@ const collections=['Mineral','Pet','Star','Misc'];
 const miscNames=['Pet Petter','Pet Dropper','Pet Abuser','Zoning It'];
 const miscOdds=[.10,.15,.05,.01];
 const cardGroups=()=>[s.cards,s.petCards,s.starCards,s.miscCards];
-const cardName=(group,i)=>[zones[i]?.[2],petNames[i],'Shooting Star',miscNames[i]][group];
+const cardName=(group,i)=>[zones[i]?.[2],petNames[i],i?'Dying Star':'Shooting Star',miscNames[i]][group];
 function rollCard(group,i,offline=false){
  const ranks=cardGroups()[group];
  const odds=[cardChance(),.10,.01,miscOdds[i]][group];
@@ -2070,16 +2075,20 @@ function burst(star,n){
  }
  requestAnimationFrame(animate)
 }
+const dyingYield=()=>precise((1+perk('stars'))*skillBonus(2)*(1+.01*s.starCards[1]*cardScale()));
+const quintChance=()=>.001*s.starCards[1]*cardScale();
 function catchStar(star){
  const i=flights.indexOf(star);if(i<0)return;
  flights.splice(i,1);
- const n=star.dying?precise((1+perk('stars'))*skillBonus(2)):starYield();
+ const quint=star.dying&&Math.random()<quintChance();
+ const n=star.dying?precise(dyingYield()*(quint?5:1)):starYield();
+ if(quint)toast('Dying Star ×5 • +'+valueText(n));
  burst(star,n);star.remove();
  if(star.dying){
    s.dying=precise(s.dying+n);
    if(Date.now()>=s.fallUntil&&s.su[6]&&Math.random()<s.su[6]*.001)beginFall()
  }else s.stars=precise(s.stars+n);
- s.caught++;petEvent(2);rollCard(2,0);beep(star.dying?490:760+star.lane*130);dirty=true;hud()
+ s.caught++;petEvent(2);rollCard(2,0);if(star.dying)rollCard(2,1);beep(star.dying?490:760+star.lane*130);dirty=true;hud()
 }
 let fallTimer=0;
 function beginFall(){
@@ -2163,7 +2172,7 @@ function starPanel(locked){
  const detail=locked?'Reach player level 3 to unlock stars.':skyTab?'Catch red dying stars to power permanent upgrades. Raise Dying Star Chance in Shooting Stars.':
    (s.su[4]?'Star Magnet active':'Tap stars to collect them')+' · '+starTime().toFixed(2)+'s per wave · '+triple()+'% triple';
  return '<div class="starBanner '+(skyTab?'ember':'')+'">'+icon(skyTab?'dying':'star')+'<div><b>'+valueText(skyTab?s.dying:s.stars)+' '+(skyTab?'dying stars':'stardust')+'</b><p>'+detail+'</p><small id="fallStatus"></small></div></div>'+
-   (skyTab?'<div class="starReadout"><div>Dying star chance<b>'+(s.su[5]/10).toFixed(2)+'%</b></div><div>Yield per catch<b>+'+valueText((1+perk('stars'))*skillBonus(2))+'</b></div></div>':'')+cards.map((_,i)=>upgrade(i)).join('')
+   (skyTab?'<div class="starReadout"><div>Dying star chance<b>'+(s.su[5]/10).toFixed(2)+'%</b></div><div>Base catch · '+(100*quintChance()).toFixed(2)+'% for ×5<b>+'+valueText(dyingYield())+'</b></div></div>':'')+cards.map((_,i)=>upgrade(i)).join('')
 }
 const prestigeShop=[
 ['Plasma pick','pick',1,1.38,50,()=>'+15% base damage • '+valueText(1+s.pu[0]*.15)+'× now'],
@@ -2183,9 +2192,10 @@ function workshopHead(right){
  const modes='<div class="tabs marketModes"><button data-do="marketSell" aria-pressed="'+!buyMode+'">Sell</button><button data-do="marketBuy" aria-pressed="'+buyMode+'">Buy</button></div>';
  return '<div class="tabs workTabs">'+buttons+'</div><div class="title">'+(workshop===2?modes:'<b>'+caption+'</b>')+(workshop?qty:right)+'</div>'
 }
+const oreBuyPrice=z=>precise(sellPrice(z)*1.15);
 function marketQuote(z,refine){
  const buy=!refine&&buyMode,locked=buy&&!(s.runNodes[z]>0);
- const unit=refine?orePerBar:precise(sellPrice(z)*(buy?1.15:1));
+ const unit=refine?orePerBar:buy?oreBuyPrice(z):sellPrice(z);
  let available=refine?Math.floor(s.ores[z]/unit):s.ores[z];
  if(buy){
    available=locked?0:Math.min(Number.MAX_SAFE_INTEGER-s.ores[z],Math.floor(s.credits/unit));
@@ -2239,18 +2249,33 @@ function resource(key){
  return {stock:bar?s.bars:s.ores,index,label:zones[index][2]+(bar?' bars':' ore'),art:icon(bar?'bar':'gem',index)}
 }
 function enough(key,amount){const {stock,index}=resource(key);return stock[index]>=amount}
-function miningQuote(i){
- let cost={},n=0;
- while(n<bulk&&s.up[i]+n<basic[i][4]){
-   const next={...cost};
-   for(const [key,v] of Object.entries(recipe(i,s.up[i]+n)))next[key]=(next[key]||0)+v;
-   if(Object.entries(next).some(([k,v])=>!enough(k,v))){
-     if(!n)return {cost:next,n:1,ready:false};
-     break
+function miningPayment(required){
+ const cost={...required},covered=[];
+ let surcharge=0;
+ if(s.skills[8]&&s.supply){
+   for(const [key,qty] of Object.entries(required)){
+     if(key==='credits')continue;
+     const {stock,index,label}=resource(key),missing=qty-stock[index];
+     if(missing<=0)continue;
+     surcharge+=missing*(key.startsWith('bars')?orePerBar:1)*oreBuyPrice(index)*5;
+     covered.push(missing+' '+label);
+     if(stock[index])cost[key]=stock[index];else delete cost[key]
    }
-   cost=next;n++
+   if(surcharge)cost.credits=precise((cost.credits||0)+surcharge)
  }
- return {cost,n,ready:n>0}
+ return {cost,covered,surcharge:precise(surcharge),ready:Object.entries(cost).every(([k,v])=>enough(k,v))}
+}
+function miningQuote(i){
+ // Price the entire batch together so each unit in inventory is used just once.
+ const required={};
+ let result={cost:{},n:0,ready:false,covered:[]};
+ for(let n=1;n<=bulk&&s.up[i]+n<=basic[i][4];n++){
+   for(const [key,v] of Object.entries(recipe(i,s.up[i]+n-1)))required[key]=(required[key]||0)+v;
+   const payment=miningPayment(required);
+   if(!payment.ready)return n===1?{...payment,n}:result;
+   result={...payment,n}
+ }
+ return result
 }
 function buyMining(i){
  if(i===4)return;
@@ -2268,15 +2293,16 @@ function buyMining(i){
 function miningRow(i){
  const [name,pic,,,max,desc]=basic[i],lv=s.up[i];
  if(lv>=max)return s.hideMax?'':row(pic,name+' <span>'+lv+'/'+max+'</span>',desc(),'<b class="max">✦ MAX</b>',0,'master');
- const {cost,n,ready}=miningQuote(i);
+ const {cost,n,ready,covered,surcharge}=miningQuote(i);
  const chips=Object.entries(cost).map(([key,num])=>{
    const {stock,index,label,art}=resource(key);
    const status=enough(key,num)?'met':'short';
-   if(key==='credits')return '<span class="'+status+'">'+art+label+' '+num+'</span>';
+   if(key==='credits')return '<span class="'+status+'">'+art+label+' '+valueText(num)+'</span>';
    const here=index===s.z;
    return '<button type="button" class="'+status+'" data-do="material'+index+'" title="'+(here?'Mining here':'Travel to '+zones[index][0])+'" '+(here?'aria-current="location"':'')+'>'+art+label+' '+valueText(stock[index])+'/'+num+'<b>'+(here?'●':'↗')+'</b></button>'
  }).join('');
- return '<div class="row miningRow"><div class="picture">'+icon(pic)+'</div><div class="grow"><h3>'+name+' <span>'+lv+'/'+max+'</span></h3><p>'+desc()+'</p></div>'+button('buy'+i,'Buy ×'+n,!ready)+'<div class="costs">'+chips+'</div></div>'
+ const extra=covered.length?'<small class="supplyCost">Includes '+valueText(surcharge)+' cr for '+covered.join(' + ')+'</small>':'';
+ return '<div class="row miningRow"><div class="picture">'+icon(pic)+'</div><div class="grow"><h3>'+name+' <span>'+lv+'/'+max+'</span></h3><p>'+desc()+'</p></div>'+button('buy'+i,'Buy ×'+n,!ready)+'<div class="costs">'+chips+extra+'</div></div>'
 }
 function quote(i){let [items,arr,k]=shop(),[,,base,mul,max]=items[i],n=0,total=0,money=s[k];
 while(n+arr[i]<max&&n<bulk){
@@ -2460,6 +2486,13 @@ function portrait(el,i){
  if(collection===1){
    o(45,77,29,5,'#050e27');o(45,75,24,3,tint);
    c.save();c.translate(45,73);c.scale(1.5,1.5);petArt(c,i,0,0,440);c.restore()
+ }else if(collection===2&&i===1){
+   glow(c,45,45,43,'#ff315aee');
+   for(let j=0;j<34;j++){
+     const a=j*2.4,r=32+j%8;
+     line(c,45+r*Math.cos(a),45+r*Math.sin(a),45+(r+4)*Math.cos(a+.1),45+(r+4)*Math.sin(a+.1),j%2?'#ff5066':'#ffb26a',1)
+   }
+   dyingArt(c,45,45,26);shine(c,67,22,5,'#fff4c0')
  }else if(collection===2){
    for(let j=0;j<36;j++){const x=5+j,y=15+j*.84;line(c,x,y,x+7,y+1,'#ff974e',j*.5);line(c,x,y,x+6,y,'#fff38c',j*.23)}
    glow(c,51,50,39,'#ffb535cc');starArt(c,51,50,28)
@@ -2480,11 +2513,11 @@ function portrait(el,i){
    }
  }
 }
-const cardTone=i=>[hues[i],petColors[i],'#ffd465',['#ff8bae','#74e2ff','#ff985b','#bca3ff'][i]][collection];
+const cardTone=i=>[hues[i],petColors[i],i?'#ff6279':'#ffd465',['#ff8bae','#74e2ff','#ff985b','#bca3ff'][i]][collection];
 function cardSource(i){
  if(collection===0)return 'Mine '+zones[i][0]+' · '+(cardChance()*100).toFixed(2)+'% per node'+(!s.cards[i]?' · First copy by '+Math.min(25,s.counts[i])+'/25 nodes':'');
  if(collection===1)return '10% when '+petNames[i]+' levels up. Unlocks and successful rolls at max level count.';
- if(collection===2)return 'Catch a shooting star · 1%';
+ if(collection===2)return i?'Catch a dying star · 1%':'Catch a shooting star · 1%';
  return ['Pet a pet','Drop a pet','Throw a pet','Select a zone'][i]+' · '+miscOdds[i]*100+'%'
 }
 function card(i){
@@ -2505,12 +2538,13 @@ function inspectCard(i){
  const rank=cardGroups()[collection][i];
  const stats=collection===0?[['XP',1],['Pickaxe damage',.01],['Credit income',.1]]:
    collection===1?petLabels[i].map(label=>[label+' bonus',1]):
+   collection===2&&i===1?[['5× dying star chance',.1],['Dying star yield',1]]:
    collection===2?[['Star yield',1],['Spawn speed',.05]]:
    i<2?[['All pet bonuses',.1]]:i===2?[['Pet level chance',.1]]:[['Pickaxe damage',.1]];
  const pct=n=>'+'+(n*cardScale()).toFixed(2)+'%';
  const detail=stats.map(([label,v])=>'<div><span>'+label+'</span><b>'+pct(v)+'</b><b>'+pct(v*rank)+'</b></div>').join('');
  const art=card(i).replace('<button','<div').replace('data-do=', 'data-source=').replace('</button>','</div>');
- const info=collection===1?'Multiplies both bonuses from '+petNames[i]+'.':collection===3&&i===2?'Adds percentage points to pet level rolls.':collection===0?'Credit bonuses increase ore sale prices.':'';
+ const info=collection===2&&i===1?'A 5× catch multiplies the entire dying star reward.':collection===1?'Multiplies both bonuses from '+petNames[i]+'.':collection===3&&i===2?'Adds percentage points to pet level rolls.':collection===0?'Credit bonuses increase ore sale prices.':'';
  dialog(cardName(collection,i),'<div class="detailHero">'+art+'<div><b>Rank '+rank+' / 10</b><p>'+cardSource(i)+'</p>'+travel+'</div></div><div class="detailStats"><div><span>Effect</span><span>Per rank</span><span>Current</span></div>'+detail+'</div><small>'+info+(petLevel(3)?' Includes the Deck of Cards bonus.':'')+'</small>');
  paint()
 }
@@ -2533,6 +2567,7 @@ function render(){
  const gear=[0,2,3,5].map(upgrade).join(''),automation=[1].map(upgrade).join('');
  html=(gear?section('Mining gear','Resets on prestige')+gear:'')+(automation?section('Automation','Permanent')+automation:'');
  if(workshop)html=warehouse(workshop===1);
+ else if(s.skills[8])html='<button class="roamSwitch supplyToggle" data-do="supply" aria-pressed="'+s.supply+'"><i></i>Cover missing materials · 5× · '+(s.supply?'On':'Off')+'</button>'+html;
  }else if(tab===1){
  right='<span class="tag">'+s.skills.filter(Boolean).length+' / '+skills.length+' learned</span>';html=skillTree()
  }else if(tab===7){
@@ -2562,7 +2597,7 @@ function prestige(){
  $('modal').close();tab=5;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function guide(){dialog('Flight manual','<p><button class="roamSwitch" aria-pressed="'+s.classic+'" data-do="classic"><i></i>Classic notifications · '+(s.classic?'On':'Off')+'</button></p><p><button class="roamSwitch" aria-pressed="'+s.hideMax+'" data-do="hideMax"><i></i>Hide maxed upgrades · '+(s.hideMax?'On':'Off')+'</button></p>'+roamSwitch()+'<p>Tap a pet to show hearts. Drag to place it or flick to toss it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Ore/s estimates drone output including that wait, without critical hits. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Sell ore in the Auction House for credits, or refine five matching ore into a bar. Titanium nodes yield 50% more ore. Prestige resets credits, ore, bars and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare replaces Long Exposure and keeps its XP bonus. Tap a card to see where to find it. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=240&&a.cardMail.every(code=>Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards][Math.floor(code/1000)]?.[Math.floor(code%1000/10)]>code%10):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>1||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some(n=>!Number.isInteger(n)||n>100)||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
+if(!Object.entries(start()).every(([k,d])=>k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=250&&a.cardMail.every(code=>Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards][Math.floor(code/1000)]?.[Math.floor(code%1000/10)]>code%10):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>1||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some(n=>!Number.isInteger(n)||n>100)||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
@@ -2584,6 +2619,7 @@ if(a.startsWith('material')){
 }
 if(a.startsWith('skillNode')){selectedSkill=i;render();return}
 if(a==='learnSkill')return learnSkill();
+if(a==='supply'&&s.skills[8]){s.supply=!s.supply;render();save();return}
 if(a.startsWith('workshop')){workshop=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('batch')){batch=i;render();return}
 if(a==='marketBuy'||a==='marketSell'){buyMode=a==='marketBuy';render();return}

@@ -29,7 +29,9 @@ Basic mining recipes use only unlocked minerals from the first eight zones. Cosm
 
 Tap an ore or bar in an upgrade cost to travel to the zone that drops the mineral. Bars still need to be crafted in the Refinery. Use ▲ and ▼ to move to the next or previous unlocked zone. Returning to an earlier zone pauses Auto Travel.
 
-In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All eight skills cost 35 credits in total and survive prestige.
+In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All nine skills cost 43 credits in total and survive prestige.
+
+Learn **Supply line** after Broker for 8 credits. Turn on **Cover missing materials** in Mining Upgrades to use available materials first and pay 5× the Auction House buy price for the shortfall. A missing bar costs as much as five missing ore. The listed credit total includes this fee. This option starts off and never adds ore to your inventory or unlocks market purchases.
 
 In **Cosmetics → Astronaut**, open **3 looks** on the female werewolf. Goth, Lunar Riot and Hellfire share one unlock and one set of permanent bonuses. Changing looks is free.
 
@@ -52,6 +54,7 @@ Choose Mineral, Pet, Star, or Misc in **Cards**. Tap any card for artwork, drop 
 | Mineral | Mine the matching zone. First copy guaranteed by 25 breaks. | +1% XP, +0.01% damage, +0.1% credits |
 | Pet | 10% on that pet's level roll, including unlocks and successful rolls at cap | +1% to that pet's bonuses |
 | Shooting Star | 1% per star collected | +1% star yield, +0.05% spawn speed |
+| Dying Star | 1% per dying star caught, rolled separately | +0.10 percentage points to the chance of a 5× payout, +1% dying star yield |
 | Pet Petter | 10% per pet tap | +0.1% to all pet bonuses |
 | Pet Dropper | 15% per gentle drop | +0.1% to all pet bonuses |
 | Pet Abuser | 5% per throw | +0.1 percentage points to pet level chances |
