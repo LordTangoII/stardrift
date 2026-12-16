@@ -559,6 +559,17 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
  #baseList [data-portrait=building],#baseList .alienEntry canvas{width:53px;height:auto}
  #baseList .baseRow b,.alienEntry b{font-size:14px}
 }
+.settingsTabs{display:flex;margin:12px 0}.settingsTabs button{flex:1}
+.mixHead{display:flex;align-items:center;justify-content:space-between;gap:6px;background:radial-gradient(ellipse at left,#482e6c,#10162e);border:1px solid #6e639f;border-radius:9px;padding:11px}
+.mixHead b{color:#f3dbff;font-size:15px}.mixHead small{display:block;color:#9fd0fd;margin-top:3px}
+.mixRow{display:grid;align-items:center;grid-template-columns:22px 1fr 40px 32px;gap:2px 8px;padding:7px 0;border-bottom:1px solid #354464;font-size:14px}
+.mixRow label{grid-column:2}.mixRow .icon{width:22px;height:22px;grid-row:span 2}
+.mixRow input{grid-row:2;grid-column:2/4;width:100%;margin:0;accent-color:#77f5d2;cursor:pointer}
+.mixRow output{font:bold 13px monospace;color:#83f4df;text-align:right}
+.mixRow button{grid-column:4;grid-row:1/3;padding:8px 0;color:#b6ecff}
+.mixBoard h3{margin:16px 0 4px;color:#aabfee;font:bold 12px monospace;text-transform:uppercase}
+.mixReset{margin-top:12px;width:100%}
+@media(max-width:500px){dialog:has(.settingsTabs){padding:13px}.mixHead b{font-size:13px}}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -1648,7 +1659,7 @@ function petLove(i){
  const pet=walkers[i],now=performance.now();
  pet.hop=now;pet.wait=now+1250;
  for(let j=0;j<3;j++)hearts.push({x:pet.x+(j-1)*11,y:pet.y-petHeights[i]+4,t:now+j*110,j});
- rollCard(3,0);dirty=true;beep(660)
+ rollCard(3,0);dirty=true;playSound(7)
 }
 function petPointer(e){
  let r=sky.getBoundingClientRect();
@@ -1868,8 +1879,8 @@ function wear(i){
  if(tab!==6||!outfits[category][i])return;
  if(!owned(category,i)){
  if(s.credits<1)return toast('Sell ore in Mining → Auction House');
- const previous=respawnTime();s.credits=precise(s.credits-1);s.wardrobe[category]|=1<<i;if(s.rest)s.rest=s.rest/previous*respawnTime();beep(820);toast(outfits[category][i]+' unlocked • '+perkText(perks[category][i]))
- }else beep(450);
+ const previous=respawnTime();s.credits=precise(s.credits-1);s.wardrobe[category]|=1<<i;if(s.rest)s.rest=s.rest/previous*respawnTime();playSound(9);toast(outfits[category][i]+' unlocked • '+perkText(perks[category][i]))
+ }else playSound(9);
  s.look[category]=i;render();save()
 }
 function dressingRoom(){
@@ -2085,7 +2096,7 @@ function advanceColony(seconds){
 }
 function finishPlot(c,i){
  c.jobs[i]=0;c.rank[i]++;
- if(!document.hidden&&colonyMode)toast(facilities[c.type[i]-1][0]+' ready · Rank '+c.rank[i])
+ if(!document.hidden&&colonyMode){playSound(11);toast(facilities[c.type[i]-1][0]+' ready · Rank '+c.rank[i])}
 }
 function buildCost(type,rank,original=false){
  const d=facilities[type-1],mult=.25*(1+rank)**1.1;
@@ -2648,6 +2659,8 @@ function colonyAction(op){
  case 'perk':if(!c.essence)return;c.essence--;c.perks[i]++;break
  }
  if(['tab','plot','site','build','cycle'].includes(cmd))$('baseList').scrollTop=0;
+ if(['gather','build','bot','study','site','cycle','importBar'].includes(cmd))playSound(11);
+ if(cmd==='scan')playSound(7);
  baseView();hud();save()
 }
 function land(){
@@ -2663,7 +2676,179 @@ $('terrain').onclick=e=>{
  if(i>=0)colonyAction((orbit?'site':'plot')+i);
  else if(!orbit)walkTo=bound(x,32,480)
 };
-const key='stardrift.v1',start=()=>({colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0],gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0,0],su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,last:Date.now()});
+// Soundtrack: "Light Between Orbits". No requests, media files or gameplay RNG.
+const audioChannels=[
+ ['Master volume',65,'sound'],['Music',40,'planet'],['Ambience',32,'core'],
+ ['Pickaxe taps',32,'pick'],['Node breaks',32,'gem'],['UI clicks',23,'gear'],
+ ['Star catches',38,'star'],['Pet sounds',40,'pet1'],['Card drops',36,'cards'],
+ ['Upgrades & trading',32,'coin'],['Prestige',50,'core'],['Colony activity',35,'bot']
+];
+const defaultMix=()=>audioChannels.map(row=>row[1]);
+const midiHz=n=>440*2**((n-69)/12);
+const score=[
+ [38,57,62,65,76],[34,53,60,65,69],[41,57,60,67,72],[36,55,62,64,71],
+ [38,53,60,64,69],[31,55,58,62,69],[34,53,57,62,72],[33,52,55,62,70],
+ [38,57,64,65,72],[42,57,61,64,73],[43,55,62,65,70],[36,55,60,62,76],
+ [34,53,57,65,72],[31,53,58,62,69],[33,52,55,62,71],[33,52,57,61,67]
+];
+const phrases=[
+ [[0,81],[3,76],[6,77],[10,72]],[[2,74],[7,69]],[[1,72],[4,79],[6,81],[11,84]],[[4,83],[9,79]],
+ [[0,77],[3,76],[8,74]],[[2,70],[5,74],[9,81]],[[4,77],[7,72]],[[0,69],[6,70],[11,64]],
+ [[2,74],[4,81],[9,88]],[[1,85],[6,81]],[[0,82],[5,79],[7,74],[10,77]],[[3,76],[7,72]],
+ [[1,65],[4,69],[8,74],[10,81]],[[3,79],[9,77]],[[1,76],[5,74],[8,71]],[[1,69],[6,73]]
+];
+function soundscape(){
+ if(colonyMode)return orbit?'Orbit':'Colony';
+ return ['Mine','Skills',skyTab?'Dying stars':'Stars','Pets','Cards','Prestige','Wardrobe','Zones','Map','Stats'][tab]
+}
+function createMixer(ac){
+ const output=ac.createGain(),bus=audioChannels.map((_,i)=>i?ac.createGain():output);
+ output.gain.value=0;output.connect(ac.destination);
+ for(const channel of bus.slice(1))channel.connect(output);
+ const hall=ac.createConvolver(),wet=ac.createGain(),sr=ac.sampleRate;
+ const impulse=ac.createBuffer(2,Math.floor(sr*4),sr);
+ let seed=1471;
+ function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1}
+ for(let ear=0;ear<2;ear++){
+   const data=impulse.getChannelData(ear);
+   let air=0;
+   for(let j=0;j<data.length;j++){
+     air=.74*air+.26*noise();
+     data[j]=air*(1-j/data.length)**3*Math.min(1,j/(sr*.035))
+   }
+ }
+ hall.buffer=impulse;wet.gain.value=.48;hall.connect(wet);wet.connect(bus[1]);
+ const tickBuffer=ac.createBuffer(1,Math.ceil(.055*sr),sr);
+ const samples=tickBuffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=noise();
+ function level(node,value,tau=.02){node.gain.setTargetAtTime(value,ac.currentTime,tau)}
+ function apply(){
+   bus.forEach((node,i)=>level(node,(!i&&(!s.sound||document.hidden))?0:s.mix[i]/100,.012))
+ }
+ function voice(source,ch,at,amp,rise,tail,pan=0){
+   const env=ac.createGain(),pos=ac.createStereoPanner(),end=at+rise+tail;
+   pos.pan.value=pan;env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(amp,at+rise);
+   env.gain.exponentialRampToValueAtTime(.000003,end);env.gain.linearRampToValueAtTime(0,end+.005);
+   source.connect(env);env.connect(pos);pos.connect(bus[ch]);if(ch===1)pos.connect(hall);
+   source.start(at);source.stop(end+.01)
+ }
+ function tone(ch,hz,at,amp,rise,tail,pan=0,finish=hz){
+   const wave=ac.createOscillator();wave.frequency.setValueAtTime(hz,at);
+   if(finish!==hz)wave.frequency.exponentialRampToValueAtTime(finish,at+rise+tail*.38);
+   voice(wave,ch,at,amp,rise,tail,pan)
+ }
+ function dust(ch,at,hz,amp,tail){
+   const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),env=ac.createGain();
+   src.buffer=tickBuffer;filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.85;
+   env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(amp,at+.001);env.gain.exponentialRampToValueAtTime(.00001,at+tail);
+   src.connect(filter);filter.connect(env);env.connect(bus[ch]);src.start(at)
+ }
+ const last=bus.map(()=>-10);let count=0;
+ function effect(ch,variant=0,preview=false){
+   const now=ac.currentTime,gap=now-last[ch];
+   if(!s.mix[ch]||(!preview&&gap<(ch===6?.09:.036)))return;
+   last[ch]=now;
+   if(ch===3){
+     count=gap>.55?0:count+1;
+     const speed=Math.max(0,Math.min(1,(.4-gap)/.3));
+     const pitch=(1+speed*.2)*(variant?1.09:1)*[1,1.055,.98,1.09,1.025,1.12][count%6];
+     dust(ch,now,1350*pitch,.11,.024);
+     tone(ch,395*pitch,now,.072,.0015,.106-.04*speed,0,179*pitch);
+     tone(ch,817*pitch,now,.029,.001,.045,0,590*pitch);
+     if(count%4===3)tone(ch,1174,now,.014,.002,.1);
+   }else if(ch===5){
+     dust(ch,now,1800,.055,.016);tone(ch,675,now,.066,.001,.052,0,390)
+   }else if(ch===4){
+     dust(ch,now,540,.13,.05);tone(ch,185,now,.087,.003,.18,0,78);
+     for(let j=0;j<3;j++)tone(ch,[880,1318,1760][j],now+.019*j,.022,.002,.23,j*.3-.3)
+   }else{
+     const notes=ch===6?(variant===2?[74,81,88,93]:variant?[62,69,77]:[81,88]):
+       ch===7?[69,76]:ch===8?[74,77,81]:ch===9?[62,69]:ch===10?[38,57,62,69,76,81]:[50,57,66];
+     notes.forEach((note,j)=>{
+       const at=now+j*(ch===10?.13:.047),hz=midiHz(note);
+       tone(ch,hz,at,(ch===10?.095:.043)/(1+.25*j),ch===10?.035:.005,ch===10?3.6:ch===9?.24:.56,(j%2?1:-1)*.16,ch===7?hz*1.14:hz)
+     })
+   }
+ }
+ // Schedule against the audio clock, independently of animation and mining ticks.
+ let bar=-1,pulse=0,next=0;
+ function step(at){
+   if(!pulse)bar++;
+   const i=bar%score.length,notes=score[i];
+   if(!pulse){
+     notes.forEach((n,j)=>{
+       const hz=midiHz(n),pan=[0,-.52,.32,-.21,.62][j],amp=[.098,.054,.052,.038,.025][j];
+       for(const detune of [-1,1]){
+         const osc=ac.createOscillator(),env=ac.createGain(),pos=ac.createStereoPanner();
+         osc.frequency.value=hz;osc.detune.value=detune*(j?3.6:.8);
+         pos.pan.value=pan+detune*.14;
+         const start=at+j*.074;
+         env.gain.setValueAtTime(0,start);env.gain.linearRampToValueAtTime(amp*.5,start+2.1+j*.24);
+         env.gain.linearRampToValueAtTime(amp*.31,start+6.4);env.gain.linearRampToValueAtTime(0,start+10.5);
+         osc.connect(env);env.connect(pos);pos.connect(bus[1]);pos.connect(hall);osc.start(start);osc.stop(start+10.6)
+       }
+     })
+   }
+   for(const [beat,n] of phrases[i]){
+     if(beat!==pulse)continue;
+     const hz=midiHz(n-(Math.floor(bar/16)%2?12:0)),pan=.44*Math.sin(bar+beat);
+     tone(1,hz,at,.052,.025,4.9,pan);
+     tone(1,hz*2.005,at,.013,.055,2.2,pan);
+     tone(1,hz*3.01,at,.004,.008,1.15,pan);
+     tone(1,hz,at+.9,.014,.12,4.4,-pan)
+   }
+   pulse=(pulse+1)%12
+ }
+ const rooms={
+   Mine:[73.42,110,146.9],Prestige:[110,164.81,220.6,659.25,880.7],
+   Colony:[73.42,147,220],Orbit:[55,110.3,329.63],Stars:[146.83,220,440.4,659.25],
+   'Dying stars':[55,82.41,110.3,349.23],Pets:[146.83,220.5,293.66],
+   Cards:[110,146.83,329.63],Skills:[82.41,164.81,246.94],Wardrobe:[98,196.3,293.66],
+   Zones:[73.42,110.4,440],Stats:[73.42,146.83,220]
+ };
+ let room='',drones=[];
+ function update(){
+   if(!s.sound||document.hidden||ac.state!=='running')return;
+   const now=ac.currentTime;
+   if(next<now)next=now+.035;
+   while(next<now+.35){step(next);next+=.6}
+   const scene=soundscape();
+   if(scene!==room){
+     room=scene;
+     drones.forEach(({osc,env})=>{level(env,0,.22);osc.stop(now+1.6)});
+     drones=(rooms[room]||rooms.Mine).map((freq,j)=>{
+       const osc=ac.createOscillator(),env=ac.createGain(),pos=ac.createStereoPanner();
+       osc.frequency.value=freq;env.gain.value=0;pos.pan.value=j%2?.38:-.38;
+       osc.connect(env);env.connect(pos);pos.connect(bus[2]);osc.start();
+       return {osc,env}
+     })
+   }
+   drones.forEach(({env},j)=>level(env,[.054,.028,.017,.008,.005][j]*(.68+.28*Math.sin(now*(.26+j*.17)+j)),.3))
+ }
+ apply();
+ return {apply,update,effect,bus,scene:()=>room}
+}
+let mixer;
+function enableAudio(){
+ if(!s.sound||document.hidden||!window.AudioContext)return;
+ if(!audio){audio=new AudioContext();mixer=createMixer(audio)}
+ if(audio.state==='suspended'||audio.state==='interrupted')audio.resume().catch(()=>{});
+ mixer.update()
+}
+function playSound(ch,variant=0){
+ if(s.sound&&!document.hidden&&audio?.state==='running')mixer.effect(ch,variant)
+}
+document.addEventListener('pointerdown',enableAudio,true);
+document.addEventListener('keydown',enableAudio,true);
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('button');
+ if(btn&&!btn.disabled&&!btn.matches('.comet,[data-preview],#sound,[data-do="sound"]'))playSound(5)
+},true);
+setInterval(()=>mixer?.update(),120);
+function pauseAudio(){
+ if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
+}
+const key='stardrift.v1',start=()=>({colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0],gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:[0,0,0,0,0,0],su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:true,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -2674,6 +2859,7 @@ function migrate(a){
  if(a.du.length===2)a.du.push(0,0,0);
  a.gleaming??=false;
  a.colony??=defaults.colony;
+ if(!Array.isArray(a.mix)||a.mix.length!==audioChannels.length||a.mix.some(v=>!Number.isInteger(v)||v<0||v>100))a.mix=defaultMix();
  // Old builds retain their original recycling value, including unfinished upgrades.
  if(!a.colony.originalRanks&&Array.isArray(a.colony.rank)&&Array.isArray(a.colony.jobs))
    a.colony.originalRanks=a.colony.rank.map((n,i)=>n+Number(a.colony.jobs[i]>0));
@@ -2721,7 +2907,30 @@ let s=start();try{s=migrate(JSON.parse(localStorage.getItem(key)))}catch{}
 let tab=0,bulk=1,toastTimer,audio,held=false,manual=0,elapsed=0,dirty=true,lastSave=Date.now();
 const fmt=n=>n<1000?String(Math.floor(n)):n<1e18?(n/1000**Math.floor(Math.log10(n)/3)).toFixed(2).replace(/\.?0+$/,'')+['','K','M','B','T','Qa','Qi'][Math.floor(Math.log10(n)/3)]:n.toExponential(2);
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
-function beep(f=350){if(!s.sound)return;try{audio??=new AudioContext();let a=audio.createOscillator(),v=audio.createGain();a.type='triangle';a.frequency.value=f;a.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(.075,audio.currentTime);v.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.13);a.start();a.stop(audio.currentTime+.14)}catch{}}
+function settingsTabs(sound){
+ return '<div class="tabs settingsTabs"><button data-do="manual" class="'+(!sound?'selected':'')+'">Game & guide</button><button data-do="audioTab" class="'+(sound?'selected':'')+'">Sound</button></div>'
+}
+function mixerPanel(){
+ const rows=audioChannels.map(([label,level,art],i)=>
+   '<div class="mixRow">'+icon(art)+'<label for="mix'+i+'">'+label+'</label><output id="volume'+i+'">'+s.mix[i]+'%</output>'+
+   '<input id="mix'+i+'" type="range" data-mix="'+i+'" min="0" max="100" value="'+s.mix[i]+'">'+
+   (i>2?'<button aria-label="Preview '+label+'" title="Preview '+label+'" data-preview="'+i+'">▶</button>':'')+'</div>');
+ dialog('Settings',settingsTabs(true)+'<div class="mixHead"><div><b>Light Between Orbits</b><small>'+soundscape()+' ambience</small></div><button class="roamSwitch" data-do="sound" aria-pressed="'+s.sound+'"><i></i>Sound '+(s.sound?'on':'off')+'</button></div>'+
+ '<div class="mixBoard">'+rows.slice(0,3).join('')+'<h3>Effects · tap ▶ to preview</h3>'+rows.slice(3).join('')+'</div><button class="mixReset" data-do="resetMix">Restore volume defaults</button>');
+ paint()
+}
+$('modal').addEventListener('input',e=>{
+ const el=e.target;if(!el.matches('[data-mix]'))return;
+ const i=+el.dataset.mix;s.mix[i]=+el.value;$('volume'+i).textContent=el.value+'%';mixer?.apply()
+});
+$('modal').addEventListener('change',e=>{if(e.target.matches('[data-mix]'))save()});
+function toggleAudio(){
+ s.sound=!s.sound;
+ if(s.sound)enableAudio();
+ mixer?.apply();
+ if(!s.sound)setTimeout(()=>{if(!s.sound)pauseAudio()},100);
+ render();save();if($('modal').open)mixerPanel()
+}
 function save(){try{s.last=lastSave=Date.now();localStorage.setItem(key,JSON.stringify(s));$('save').textContent='● Saved locally'}catch{$('save').textContent='Saving unavailable'}}
 const levelCost=lv=>5+lv*3+Math.max(0,lv-35)**3,need=()=>levelCost(s.lv),health=()=>nodeHP(s.z),rate=()=>1+s.up[1]*.25,crit=()=>(5+3*s.up[3]+s.pu[6])/100;
 const critDamage=()=>2+s.pu[7]*.05;
@@ -2799,6 +3008,7 @@ function awardPet(i,offline=false){
  rollCard(1,i,offline);
  if(s.pets[i]>=petCaps[i])return;
  s.petMail.push(5*(++s.pets[i])+i);
+ if(!offline)playSound(7);
  mailDirty=true;dirty=true
 }
 function petEvent(i,offline=false){
@@ -2874,6 +3084,7 @@ function rollCard(group,i,offline=false){
    ranks[i]++;dirty=true;mailDirty=true;
    if(!s.classic)s.cardMail.push(group*1000+i*10+ranks[i]-1);
    if(!offline){
+     playSound(8);
      if(s.classic)toast(cardName(group,i)+' card • Rank '+ranks[i]+'/10');
      const now=performance.now(),rare=Math.random()<.01;
      if(rare||!rareShuffle||now-reactions[3]>1500){rareShuffle=rare;reactions[3]=now}
@@ -2976,7 +3187,7 @@ function impact(hit,lucky,potion){
  if(s.rest||s.hp<=0)return;
  bump=performance.now();
  if(potion){lastThrow=bump;bottles.push(bump);splashes.push(bump+bottleMS)}
- s.hp=precise(s.hp-hit);beep(lucky?620:potion?410:170);
+ s.hp=precise(s.hp-hit);if(!colonyMode){playSound(3,lucky);if(s.hp<=0)playSound(4)}
  if(lucky>1&&s.hp<=0)float('✦'+lucky+'  −'+valueText(hit),'#ffb4fa');
  if(s.hp<=0)shatter(bump);
  if(s.hp<=0||!potion)scatter(s.hp<=0,bump);
@@ -3088,7 +3299,7 @@ function catchStar(star){
    s.dying=precise(s.dying+n);
    if(Date.now()>=s.fallUntil&&s.su[6]&&Math.random()<s.su[6]*.001)beginFall()
  }else s.stars=precise(s.stars+n);
- s.caught++;petEvent(2);rollCard(2,0);if(star.dying)rollCard(2,1);beep(star.dying?490:760+star.lane*130);dirty=true;hud()
+ s.caught++;petEvent(2);rollCard(2,0);if(star.dying)rollCard(2,1);playSound(6,star.gleaming?2:star.dying?1:0);dirty=true;hud()
 }
 let fallTimer=0;
 function beginFall(){
@@ -3276,7 +3487,7 @@ function exchange(z,mode){
  else s.credits=precise(s.credits+(buy?-total:total));
  const item=n+' '+zones[z][2];
  toast(refine?'Forged '+item+' bar'+(n===1?'':'s'):(buy?'Bought ':'Sold ')+item+(buy?' • −':' • +')+valueText(total)+' credits');
- beep(refine?420:640);render();save()
+ playSound(9);render();save()
 }
 function warehouse(refine){
  let rows='';
@@ -3349,7 +3560,7 @@ function buyMining(i){
  for(const [key,value] of Object.entries(cost)){
    const {stock,index}=resource(key);stock[index]=precise(stock[index]-value)
  }
- s.up[i]+=n;beep(510);render();save()
+ s.up[i]+=n;playSound(9);render();save()
 }
 function miningRow(i){
  const [name,pic,,,max,desc]=basic[i],lv=s.up[i];
@@ -3393,7 +3604,7 @@ function buy(i){
  s[k]=precise(s[k]-cost);arr[i]+=n;
  if(s.rest&&((k==='pp'&&i===5)||(k==='dying'&&i===2)))s.rest=s.rest/before*respawnTime();
  if(k==='dying'&&i===1&&!s.rest)s.hp=Math.min(health(),precise(s.hp/oldHP*health()));
- beep(510);render();save()
+ playSound(9);render();save()
 }
 function hud(){
  const last=furthest();
@@ -3505,7 +3716,7 @@ function learnSkill(){
  const i=selectedSkill,skill=skills[i];
  if(!skill||s.skills[i]>=(skill.max||1)||!readySkill(i)||s.credits<skill.cost)return;
  s.credits=precise(s.credits-skill.cost);s.skills[i]++;
- beep(720);render();save()
+ playSound(9);render();save()
 }
 function skillTree(){
  const focus=skills[selectedSkill],known=s.skills[selectedSkill],ready=readySkill(selectedSkill);
@@ -3674,6 +3885,7 @@ function statsPanel(){
 }
 function render(){
  dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
+ $('sound').setAttribute('aria-pressed',s.sound);$('sound').title=s.sound?'Mute audio':'Enable music and sound';
  put('sound',icon(s.sound?'sound':'mute'));put('damageIcon',controlArt(2));put('droneIcon',controlArt(1));put('creditIcon',icon('gem',s.z));put('starIcon',icon('star'));put('auto',icon('pick')+'Auto '+(s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
  put('travel',icon('planet')+'Auto travel '+(s.up[4]?(s.travel?'ON':'OFF'):'🔒'));
  $('travel').classList.toggle('on',!!s.travel);
@@ -3729,15 +3941,23 @@ $('modal').addEventListener('click',e=>{
 function prestige(){
  if(!gain())return;
  let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up[0]=s.up[2]=s.up[3]=s.up[5]=0;s.titanium=s.gleaming=false;
- $('modal').close();tab=5;prestigeTab=1;bulk=1;scene();render();$('list').scrollTop=0;save();beep(780);toast('+'+points(n)+' prestige points • Choose your upgrades')
+ $('modal').close();tab=5;prestigeTab=1;bulk=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
-function guide(){dialog('Flight manual','<p><button class="roamSwitch" aria-pressed="'+s.classic+'" data-do="classic"><i></i>Classic notifications · '+(s.classic?'On':'Off')+'</button></p><p><button class="roamSwitch" aria-pressed="'+s.hideMax+'" data-do="hideMax"><i></i>Hide maxed upgrades · '+(s.hideMax?'On':'Off')+'</button></p>'+roamSwitch()+'<p>Tap a pet to show hearts. Drag to place it or flick to toss it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Ore/s estimates drone output including that wait, with estimated critical damage. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Sell ore in the Auction House for credits, or refine five matching ore into a bar. Titanium nodes yield 50% more ore. Prestige resets credits, ore, bars and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare increases triple waves. Its old XP ranks now live in Stellar Insight in the Star Shop. Gleaming ore gives 2.5× ore or 3.75× with titanium. Gleaming dying stars pay 50×, or 250× with a quintuple catch. Tap a card to see where to find it. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="sound">Sound '+(s.sound?'on':'off')+'</button><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
+function guide(){dialog('Settings',settingsTabs(false)+'<p><button class="roamSwitch" aria-pressed="'+s.classic+'" data-do="classic"><i></i>Classic notifications · '+(s.classic?'On':'Off')+'</button></p><p><button class="roamSwitch" aria-pressed="'+s.hideMax+'" data-do="hideMax"><i></i>Hide maxed upgrades · '+(s.hideMax?'On':'Off')+'</button></p>'+roamSwitch()+'<p>Tap a pet to show hearts. Drag to place it or flick to toss it. Free roam lets pets walk around the ground.</p><p>Hold the landscape or Space to swing five times a second. Your drone keeps mining independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Ore/s estimates drone output including that wait, with estimated critical damage. Hits/s is the active drone rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Sell ore in the Auction House for credits, or refine five matching ore into a bar. Titanium nodes yield 50% more ore. Prestige resets credits, ore, bars and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Catch stars from level 3. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare increases triple waves. Its old XP ranks now live in Stellar Insight in the Star Shop. Gleaming ore gives 2.5× ore or 3.75× with titanium. Gleaming dying stars pay 50×, or 250× with a quintuple catch. Tap a card to see where to find it. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
 if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=250&&a.cardMail.every(code=>Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards][Math.floor(code/1000)]?.[Math.floor(code%1000/10)]>code%10):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>n>basic[i][4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return;if(b.dataset.tab!==undefined)return switchTab(+b.dataset.tab);
 let a=b.dataset.do||b.id,i=Number(a.match(/\d+/)?.[0]);
+if(a==='manual')return guide();
+if(a==='audioTab')return mixerPanel();
+if(a==='resetMix'){s.mix=defaultMix();mixer?.apply();save();return mixerPanel()}
+if(b.dataset.preview!==undefined){
+ if(!s.sound)return toast('Turn sound on to preview');
+ if(!s.mix[0]||!s.mix[+b.dataset.preview])return toast('Raise the master and effect volumes to preview');
+ enableAudio();mixer?.effect(+b.dataset.preview,0,true);return
+}
 if(a==='land')return land();if(b.dataset.col!==undefined){if(b.closest('#modal'))colonyAction(b.dataset.col);return}
 if(a.startsWith('ppTab')||a.startsWith('discipline')){if(a.startsWith('ppTab'))prestigeTab=i;else discipline=i;render();$('list').scrollTop=0;return}
 if(a==='recap')return showInbox(tab,!mailFor(tab).length);
@@ -3793,7 +4013,7 @@ else if(a==='map')switchTab(tab===7?0:7);
 else if(a==='auto'){s.auto=!s.auto;render();save()}
 
 else if(a==='settings')guide();
-else if(a==='sound'){s.sound=!s.sound;beep(520);render();save();if($('modal').open)guide()}
+else if(a==='sound')toggleAudio();
 else if(a==='close')$('modal').close();
 else if(a==='nova'){if(!gain())return toast('Reach level 8 to prestige');dialog('Confirm prestige?','<p>Gain <b class="purple">'+points(gain())+' prestige points</b> and restart at level 1 on Luna Ridge.</p>'+runSummary()+'<div class="confirmActions"><button data-do="close">Cancel</button><button class="selected" data-do="confirm">Prestige</button></div>');paint()}
 else if(a==='confirm')prestige();
@@ -3857,6 +4077,11 @@ function tick(){
  if(colonyMode&&now-colonyRefresh>400){colonyRefresh=now;baseView();hud()}
  if(dirty)render();if(now-lastSave>=5000)save()
 }
-document.addEventListener('visibilitychange',()=>{held=false;if(document.hidden)save();else tick()});window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{
+ held=false;
+ if(document.hidden){pauseAudio();save()}
+ else{tick();if(audio&&s.sound){enableAudio();mixer.apply()}}
+});
+window.addEventListener('pagehide',()=>{pauseAudio();save()});
 sprite($('logo'),'planet');put('map',icon('planet')+'Zones');put('settings',icon('gear'));offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
 </script></body></html>

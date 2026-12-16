@@ -99,3 +99,10 @@ Open Planets from the mining rail. The Mining button returns you to your previou
 6. Biospheres restore local habitat at a base 0.5% per second per rank. Each 2% restored adds 1% local production. Reach 40 total building ranks and fully restore one habitat to ascend. Colony ascension resets all regional structures and timers, workers, habitats and colony stockpiles. Keep research, regions, wildlife and cosmetics. Mining prestige leaves all colony data intact.
 
 Each of the 36 plots can reach rank 100. Construction jobs run concurrently. Recycling refunds all construction materials. Worker capacity must be available elsewhere before removing a Fabricator that houses active bots.
+## Sound
+
+Enable audio with the speaker or in **Settings → Sound**. Audio starts muted on a fresh save. Your last choice and all 12 volume settings are saved. After refreshing with audio enabled, click, tap or press a key to let the browser start playback.
+
+**Light Between Orbits** is an original synthesized score with stereo pads, bells and reverb. Ambience changes with the selected menu, including a crystal hum for Prestige and separate layers for colony and orbital views. Playback pauses when the game is hidden.
+
+Use the play buttons to preview each effect. Set a slider to zero to mute that channel. Master mute preserves the individual levels. Restoring volume defaults keeps your master on/off choice.
