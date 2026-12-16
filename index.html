@@ -1502,7 +1502,7 @@ const requirement=i=>Math.min(s.runNodes[i-1],goals[i-1])+'/'+goals[i-1]+' nodes
 function routeText(){
  const i=furthest();
  if(s.z<i)return zones[s.z+1][0]+' unlocked · Travel via Zones';
- if(i===zones.length)return 'All 10 zones open';
+ if(i>=zones.length-1)return 'All '+zones.length+' zones open';
  return zones[i][0]+'  →  '+zones[i+1][0]+' · '+requirement(i+1)
 }
 function clearAttacks(){
