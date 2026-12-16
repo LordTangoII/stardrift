@@ -25,6 +25,14 @@ All tools deal damage immediately, including the Bubbling Potion. Its flight and
 
 Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, and Bone Reaper and Bubbling Potion each remove 5% of the base respawn time.
 
+## Travel, skills and suit styles
+
+Tap an ore or bar in an upgrade cost to travel to the zone that drops the mineral. Bars still need to be crafted in the Refinery. Use ▲ and ▼ to move to the next or previous unlocked zone. Returning to an earlier zone pauses Auto Travel.
+
+In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All eight skills cost 35 credits in total and survive prestige.
+
+In **Cosmetics → Astronaut**, open **3 looks** on the female werewolf. Goth, Lunar Riot and Hellfire share one unlock and one set of permanent bonuses. Changing looks is free.
+
 ## Stars
 
 Shooting stars unlock at player level 3. Use stardust to upgrade **Dying Star Chance** to 20% and **Starfall Chance** to 5%. A red dying star awards its own currency. Each Starfall releases 20 extra stars in sequence, including possible dying stars. The tenth linked Starfall starts a 30-second cooldown on triggering more. Star Magnet can catch both kinds.
