@@ -504,6 +504,61 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .kitGrid button{padding:4px 4px 9px;display:grid;gap:4px;justify-items:center;border:1px solid var(--kit);border-radius:9px;background:linear-gradient(#10142f,#202849)}
 .kitGrid canvas{width:100%;image-rendering:pixelated}.kitGrid b{color:var(--kit);font-size:14px}.kitGrid small{font-size:12px;color:white}
 .kitGrid button:hover{box-shadow:inset 0 0 14px #ffffff33}
+#planetary{--mint:#83ffda;font-variant-numeric:tabular-nums}
+#planetary .panel{border-color:#425782;background:#0f1730;box-shadow:0 4px #080d20,inset 0 1px #6781b0}
+#planetary .baseTop{background:linear-gradient(110deg,#203959,#1a2041 72%);padding:10px}
+#baseStage{letter-spacing:.5px}
+#baseWallet{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px}
+#baseWallet div{display:grid;grid-template-columns:auto 1fr;gap:2px 5px;padding:7px 9px;border:1px solid #364468;border-radius:6px;background:linear-gradient(110deg,#233452,#141e39);text-align:left}
+#baseWallet div .icon{grid-row:1/3;width:26px;height:26px}
+#baseWallet div span{color:#c6d2f3;font-size:11px;grid-column:2}
+#baseWallet div b{font:bold 17px monospace;margin:0;grid-column:2}
+#baseWallet div small{font-size:11px}
+#baseMeter{justify-content:space-around;border-block:1px solid #344a72;color:#cee4ff;gap:3px;padding:8px 3px}
+#baseMeter span:nth-child(2){color:var(--mint)}
+#baseActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:10px 12px 5px}
+#planetary #baseActions button{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:9px;min-height:68px;text-align:left;box-shadow:inset 0 2px #ffffff24,0 3px #070e23;padding:8px 4px;font-size:16px}
+#planetary #baseActions .primary{background:linear-gradient(120deg,#12475b,#142b43);border-color:#4dcecc;color:#93ffe9}
+#planetary .petScan{background:linear-gradient(120deg,#43276f,#221e47);color:#efc9ff;border-color:#ba83f6}
+#planetary #baseActions button:hover:not(:disabled){filter:brightness(1.26)}
+#baseActions small{display:block;color:#dae3ff;font-weight:500;margin-top:4px;font-size:12px}
+#planetary #baseActions canvas{width:42px;height:42px;image-rendering:pixelated;margin:0}
+#baseTip{padding:10px;font-size:13px;min-height:38px}
+#baseDock{--hue:#7df8de}
+#baseDock[data-section="1"]{--hue:#ffce83}#baseDock[data-section="2"]{--hue:#81cfff}#baseDock[data-section="3"]{--hue:#ffb8f5}#baseDock[data-section="4"]{--hue:#8bffe1}#baseDock[data-section="5"]{--hue:#d1abff}
+#baseTabs{padding:9px;gap:5px;background:#10162f}
+#planetary #baseTabs button{display:flex;align-items:center;justify-content:center;height:39px;padding:3px;background:#1d2949;font-size:13px;color:#c4ceec}
+#planetary #baseTabs canvas{width:21px;height:21px;margin-right:5px;image-rendering:pixelated}
+#planetary #baseTabs button.current,#planetary #baseList .current{color:var(--hue);border-color:var(--hue);background:color-mix(in srgb,var(--hue) 14%,#0f1730);box-shadow:inset 0 -2px var(--hue)}
+#baseHeading{margin:0;color:var(--hue);border-block:1px solid #384667;background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 12%,#101830),#121b35)}
+#baseList{padding:7px 10px 14px}
+#baseList .note{padding:9px 10px;border-left:2px solid var(--hue);background:#192540;color:#ccd7ef;font-size:13px;line-height:1.45}
+#baseList .plotPicker{display:grid;grid-template-columns:repeat(6,1fr);position:sticky;top:-7px;z-index:1;background:#0e1731;padding:5px 0}
+#baseList .plotPicker button{height:35px;font-size:12px}
+#baseList .plotPicker canvas{height:14px;width:14px;margin-left:2px}
+#baseList .baseRow,.alienEntry{background:linear-gradient(115deg,#243257,#151e39);border:1px solid #394b75;border-radius:10px;box-shadow:inset 0 1px #ffffff0e,0 2px #070d22;gap:9px;display:flex;align-items:center;margin:6px 0;padding:11px 9px}
+#baseList .basePortrait{flex:none;width:46px;height:46px;image-rendering:pixelated;background:radial-gradient(#3d4975,#10162d);border-radius:7px}
+#baseList [data-portrait=building]{width:76px;height:auto;box-shadow:0 0 0 1px #3b5280}
+#baseList .baseRow small{font-size:12px;line-height:1.45;color:#c3cfea}
+#baseList .baseRow strong{display:block;color:var(--hue);margin-top:5px}
+#baseList .needed{color:#ffb18f}
+#baseList em{display:inline-block;color:var(--hue);font:700 11px monospace;background:#101630;padding:2px 4px;border-radius:4px}
+#baseList button{padding:8px;font-size:12px;color:var(--hue);border-color:color-mix(in srgb,var(--hue) 47%,#1c2944);background:linear-gradient(#304868,#1a2b4a)}
+#baseList button:not(:disabled):hover{filter:brightness(1.3)}
+#baseList .alienEntry{background:linear-gradient(110deg,color-mix(in srgb,var(--alien) 15%,#10182f),#161d38);border-left:3px solid var(--alien)}
+#baseList .alienEntry canvas{width:70px;height:70px;background:radial-gradient(color-mix(in srgb,var(--alien) 28%,#10162d),#0d142c)}
+.alienEntry div{flex:1;min-width:0}.alienEntry small,.alienEntry b,.alienEntry span{display:block}
+.alienEntry small{color:#c6d1eb;font-size:11px}.alienEntry b{font-size:16px;margin:4px 0;color:var(--alien)}.alienEntry span{font-size:12px}.alienEntry strong{color:#98ffda}
+@media(max-width:550px),(min-width:901px) and (max-width:1100px){
+ #baseWallet div{display:flex;flex-direction:column;text-align:center;gap:1px;padding:4px 0}#baseWallet div .icon{width:16px;height:16px;margin:0}
+ #baseWallet div span,#baseWallet div small{font-size:10px}#baseWallet div b{font-size:13px}
+ #planetary #baseActions button{gap:3px;font-size:13px;white-space:normal;min-height:58px}#baseActions{padding:7px 5px 4px;gap:5px}#baseActions small{font-size:11px}
+ #planetary #baseActions canvas{width:29px;height:29px;flex:none}#baseMeter{font-size:10px}
+ #planetary #baseTabs button{font-size:12px}#planetary #baseTabs canvas{width:16px;height:16px}
+ #baseList .baseRow,.alienEntry{padding:9px 6px;gap:6px}#baseList button{padding:8px 5px;font-size:11px}
+ #baseList [data-portrait=building],#baseList .alienEntry canvas{width:53px;height:auto}
+ #baseList .baseRow b,.alienEntry b{font-size:14px}
+}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -536,6 +591,8 @@ function gameIcon(canvas,type,color){
  case 'clock':
  o(15,17,14,14,ink);o(15,17,12,12,'#65e8ff');o(15,17,10,10,'#2d2c64');
  l(15,17,15,9,'white',2);l(15,17,21,20,'#ffa5fd',2);starArt(c,24,8,7);break;
+ case 'leaf':
+ p('#0e2432',3,27,5,12,16,5,30,2,27,19,18,27);p('#4dda90',6,24,7,13,17,7,28,4,24,18,17,24);p('#bbfc72',6,24,7,13,17,7,28,4);l(3,29,22,10,'#25826d',3);break;
  case 'cosmetics':
  p(ink,1,8,10,3,15,7,21,3,31,8,28,17,24,15,25,29,7,29,8,15,4,17);
  p('#9c51c6',2,9,10,4,15,8,21,4,30,9,27,15,22,13,23,27,9,27,10,13,5,15);
@@ -1943,13 +2000,14 @@ const skills=[
 const skillBonus=(i,n=.1)=>1+s.skills[i]*n;
 let selectedSkill=0;
 // Planets use one shared stockpile and permanent, independently timed plots.
+const inventoryTotal=stock=>stock.reduce((n,q)=>n+q,0);
 const sites=[
  ['Eden-01','Dawn Basin',0,'Balanced landing site','#75ffe2','#376a92','#ffb18b'],
- ['Eden-01','Fern Delta',40,'Double biomass','#aff483','#207683','#ffe198'],
- ['Eden-01','Cloudspire',320,'Double research','#a2bfff','#6853ab','#ffb7d9'],
- ['Vulkar','Ember Shelf',1400,'Triple alloy','#ffac70','#9a3f5d','#ffab54'],
- ['Cryon','Frost Harbor',6500,'Triple stone','#72f3ff','#2769ac','#9dfff0'],
- ['Cryon','Aurora Crown',28000,'Triple power','#b9a6ff','#50458c','#65f1c8']
+ ['Eden-01','Fern Delta',10,'Double biomass','#aff483','#207683','#ffe198'],
+ ['Eden-01','Cloudspire',45,'Double research','#a2bfff','#6853ab','#ffb7d9'],
+ ['Vulkar','Ember Shelf',150,'Triple alloy','#ffac70','#9a3f5d','#ffab54'],
+ ['Cryon','Frost Harbor',450,'Triple stone','#72f3ff','#2769ac','#9dfff0'],
+ ['Cryon','Aurora Crown',1200,'Triple power','#b9a6ff','#50458c','#65f1c8']
 ];
 const facilities=[
  ['Extractor','pick',8,0,'Mines stone',0,1],
@@ -1959,18 +2017,25 @@ const facilities=[
  ['Foundry','bar',55,16,'Prints alloy',3,.22],
  ['Fabricator','bot',80,35,'Adds 2 worker slots per rank',-1,0],
  ['Spaceport','planet',240,90,'Produces mining credits',4,.45],
- ['Biosphere','star',380,130,'Restores the local ecosystem',5,.12]
+ ['Biosphere','star',380,130,'Restores the local ecosystem',5,.5]
 ];
 const species=[
- ['Pip','Common','#74ffd8',32,'Stone'],['Puff','Common','#ffafcb',25,'Biomass'],['Volt','Uncommon','#ffdc67',16,'Power'],['Orbit','Uncommon','#aeacff',12,'Research'],['Cinder','Rare','#ff7952',7,'Alloy'],['Moss','Rare','#9ed85e',5,'Restoration'],['Nova','Epic','#61dbff',2.5,'Construction speed'],['Eclipse','Legendary','#f084ff',.5,'All output']
+ ['Shardback','Common','#74ffd8',32,'Extractor stone'],['Floraeye','Common','#ffafcb',25,'Greenhouse biomass'],['Sparkwing','Uncommon','#ffdc67',16,'Power supply'],['Quasar Jelly','Uncommon','#aeacff',12,'Laboratory research'],['Cinder','Rare','#ff7952',7,'Foundry alloy'],['Sproutstilt','Rare','#9ed85e',5,'Biosphere growth'],['Gyrix','Epic','#61dbff',2.5,'Construction speed'],['Void Iris','Legendary','#f084ff',.5,'All production']
 ];
 const baseThemes=[['Industrial','#70eaf5'],['Moonfang','#f5aaff'],['Pioneer','#ffc267'],['Arcane','#a196ff'],['Verdant','#8ff298'],['Abyssal','#4bb2ff'],['Clockwork','#df9054'],['Celestial','#ffed92'],['Neon','#ff5ea9'],['Familiar','#d7dbfa']];
-const studies=[['Robotics','Worker output +15%'],['Engineering','Build speed +15%'],['Orbital survey','Orbit view, then +10% research'],['Geology','Manual gathering +2'],['Deep space','Mining damage +3%'],['Propagation','Restoration +25%']];
-const resources=['Stone','Biomass','Research','Alloy','Credits','Habitat'],resArt=['gem','pet1','telemetry','bar','coin','star'];
+const studies=[
+ ['Robotics','Each assigned worker adds more production.','bot',15,'worker output'],
+ ['Engineering','New builds and upgrades finish sooner.','clock',15,'construction speed'],
+ ['Orbital survey','Rank 1 unlocks Orbit view to visit regions. Every rank increases research points from labs.','planet',10,'lab output'],
+ ['Geology','Collect more stone each time you tap Gather stone.','gem',2,'stone per tap'],
+ ['Deep space','Boosts your pickaxe damage back in Mining.','pick',3,'mining damage'],
+ ['Propagation','Biospheres restore habitat faster. Full habitat gives this region +50% production.','leaf',25,'habitat growth']
+];
+const resources=['Stone','Biomass','Research','Alloy','Credits','Habitat'],resArt=['gem','leaf','telemetry','bar','coin','star'];
 const plotsPerSite=6;
 function colonySeed(){
  const plots=sites.length*plotsPerSite;
- return {started:false,site:0,open:sites.map((_,i)=>Number(!i)),stock:[0,0,0,0],life:sites.map(()=>0),type:Array(plots).fill(0),rank:Array(plots).fill(0),jobs:Array(plots).fill(0),staff:Array(plots).fill(0),bots:1,research:studies.map(()=>0),pets:species.map(()=>0),buddy:0,scans:0,signal:0,styles:[0,0,0],unlocked:baseThemes.map((_,i)=>Number(i===0)),cycles:0,essence:0,perks:[0,0,0]}
+ return {started:false,site:0,open:sites.map((_,i)=>Number(!i)),originalRanks:Array(plots).fill(0),stock:[0,0,0,0],life:sites.map(()=>0),type:Array(plots).fill(0),rank:Array(plots).fill(0),jobs:Array(plots).fill(0),staff:Array(plots).fill(0),bots:1,research:studies.map(()=>0),pets:species.map(()=>0),buddy:0,scans:0,signal:0,styles:[0,0,0],unlocked:baseThemes.map((_,i)=>Number(i===0)),cycles:0,essence:0,perks:[0,0,0]}
 }
 function validColony(c){
  if(!c||!Object.entries(colonySeed()).every(([key,d])=>{
@@ -2022,16 +2087,28 @@ function finishPlot(c,i){
  c.jobs[i]=0;c.rank[i]++;
  if(!document.hidden&&colonyMode)toast(facilities[c.type[i]-1][0]+' ready · Rank '+c.rank[i])
 }
-function buildCost(type,rank){
- const d=facilities[type-1],mult=(1+rank)**1.55;
- return [Math.ceil(d[2]*mult),Math.ceil(d[3]*mult),0,rank>=5?Math.ceil((rank-4)**1.4):0]
+function buildCost(type,rank,original=false){
+ const d=facilities[type-1],mult=.25*(1+rank)**1.1;
+ if(original)return [Math.ceil(d[2]*(rank+1)**1.55),Math.ceil(d[3]*(rank+1)**1.55),0,rank>=5?Math.ceil((rank-4)**1.4):0];
+ return [Math.ceil(d[2]*mult),Math.ceil(d[3]*mult),0,rank>=5?Math.ceil((rank-4)*.5):0]
 }
-function buildTime(c,type,rank){return Math.ceil((5+type*2+rank*rank*1.5)/(1+.15*c.research[1]+.05*c.pets[6]+.2*c.perks[1]))}
-function scanCost(c){return 5+Math.min(200,c.scans)}
+function buildTime(c,type,rank){return Math.ceil((1+type+rank*.5)/(1+.15*c.research[1]+.05*c.pets[6]+.2*c.perks[1]))}
+function scanCost(){return 2}
+const scanDelay=3,workerCost=c=>[3*c.bots,c.bots],gatherAmount=c=>4+c.research[3]*2;
+const facilityNotes=[
+ 'Produces 1 stone/s per rank for buildings and pet scans.',
+ 'Adds 5 power per rank. Low power slows the entire colony.',
+ 'Grows 0.6 biomass/s per rank for labs and workers.',
+ 'Earns 0.32 research points (RP)/s per rank. Spend RP on research and regions.',
+ 'Makes 0.22 alloy/s per rank. Buildings need alloy from rank 6.',
+ 'Adds 2 worker slots per rank. Print workers in Crew.',
+ 'Sends 0.45 credits/s per rank to your mining wallet.',
+ 'Restores 0.5% local habitat/s per rank. Each 2% restored adds 1% local production.'
+];
 function findPet(c){
  let roll=Math.random()*100;
  let i=species.findIndex(v=>(roll-=v[3])<0);if(i<0)i=species.length-1;
- c.pets[i]++;c.scans++;c.buddy=i;c.signal=12;
+ c.pets[i]++;c.scans++;c.buddy=i;c.signal=scanDelay;
  fieldNote=species[i][0]+' joined you! '+species[i][1]+' · Lv. '+c.pets[i];
  if(c.scans===3||c.scans===12||c.scans===30)dialog('Unknown transmission','<p>'+({3:'A buried relay is transmitting your landing coordinates. Its timestamp predates your arrival.',12:'The relay decoded a fragment. “Leave the lights on.”',30:'An answer from the edge of the system. “You’re still here?”'})[c.scans]+'</p>')
 }
@@ -2343,74 +2420,175 @@ function drawSettlement(time){
  companion(ctx,s.look[1],-60,-92+5*Math.sin(3*t),time,true);ctx.restore();
  if(jump>0)for(let j=0;j<6;j++)shine(ctx,xx+17+j*2,270-jump*j,2,accent);
  if(c.pets[c.buddy]){
-   const j=c.buddy,x=xx+31,y=262-Math.abs(Math.sin(t*3))*5,tone=species[j][2];
-   glow(ctx,x,y,17,tone+'aa');o(x,y,11,10,edge);o(x,y,9,8,tone);
-   for(const dx of [-6,6]){p(tone,x+dx-3,y-5,x+dx*1.6,y-12-j%4*2,x+dx+4,y-4);o(x+dx*.7,y,2,3,edge);b(x+dx*.7,y-2,1,1,'#fff')}
-   if(j>3)shine(ctx,x,y-9,3)
+   const j=c.buddy,x=xx>458?xx-35:xx+35,y=259-Math.abs(Math.sin(t*3))*5;
+   glow(ctx,x,y,21,species[j][2]+'99');alienArt(ctx,j,x,y,time)
  }
  for(let j=0;j<21;j++)pine(j*27,310+j%5,11+j*13%12)
+}
+// Colony field guide and ground followers use the same pixel sprites.
+function alienArt(ctx,id,x,y,time=0){
+ const [b,o,p,l]=brush(ctx),k='#090d26',tone=species[id][2],white='#fffdee',t=time/480;
+ ctx.save();ctx.translate(round(x),round(y));
+ const bob=round(Math.sin(t+id)*1.5);
+ function eye(x,y,r){
+   o(x,y,r+1,r+1,k);o(x,y,r,r,white);o(x+1,y,Math.max(1,r-2),Math.max(1,r-1),k);b(x,y-r+1,2,2,white)
+ }
+ function limb(x,y,endX,endY,col){l(x,y,endX,endY,k,4);l(x,y,endX,endY,col,2)}
+ if(id===0){
+   // A trilobite wearing a fractured geode.
+   for(let j=-1;j<=1;j++)for(let side of [-1,1])limb(j*6,5,j*7+side*3,11+(j?bob:0),'#3093ac');
+   o(0,2,13,9,k);o(0,1,12,8,'#217284');
+   for(let j=-1;j<=1;j++){
+     const xx=j*7,yy=-13+Math.abs(j)*5;
+     p(k,xx-5,0,xx-5,yy+4,xx,yy-2,xx+5,yy+5,xx+4,0);
+     p(tone,xx-4,0,xx-4,yy+5,xx,yy,xx+4,yy+5,xx+3,0);
+     p('#4288cb',xx,yy,xx+4,yy+5,xx+3,0,xx,-2)
+   }
+   b(-8,1,16,5,k);b(-5,2,3,3,white);b(3,2,3,3,white);shine(ctx,0,-10,2)
+ }else if(id===1){
+   // Six translucent fins and a single hungry eye.
+   for(let j=0;j<6;j++){
+     const a=j*Math.PI/3+t*.16;
+     o(Math.cos(a)*10,Math.sin(a)*9,5,5,k);o(Math.cos(a)*10,Math.sin(a)*9,4,4,tone);
+     b(Math.cos(a)*10-1,Math.sin(a)*9-2,3,2,white)
+   }
+   o(0,0,10,10,k);o(0,0,9,9,'#ce4397');eye(1,-1,6);b(-2,7,4,2,white)
+ }else if(id===2){
+   for(const j of [-1,1]){
+     const yy=-11+j*bob;
+     p(k,j*3,-2,j*6,yy,j*15,yy-2,j*10,1,j*15,0,j*8,10,j*2,6);
+     p(tone,j*5,-2,j*7,yy+1,j*13,yy,j*8,2,j*12,2,j*8,7,j*4,4);
+     b(j*10-1,yy+3,3,3,white)
+   }
+   o(0,2,7,11,k);b(-4,3,9,2,'#ff883e');b(-3,7,7,2,tone);eye(0,-3,4);shine(ctx,0,-11,3,tone)
+ }else if(id===3){
+   // A three-eyed floating jelly with orbiting spores.
+   for(let j=-2;j<=2;j++){const xx=j*4+round(Math.sin(t+j)*2);limb(j*4,0,xx,10-bob,'#8070e2');o(xx,10-bob,2,2,tone)}
+   o(0,-4,12,10,k);o(0,-5,11,8,'#6748be');o(-2,-9,7,3,tone);
+   for(let j=-1;j<=1;j++)eye(j*7,j?-2:-5,j?2:3);
+   for(let j=0;j<3;j++)shine(ctx,14*Math.cos(t+j*2.1),6*Math.sin(t+j*2.1),2,'#ffe782')
+ }else if(id===4){
+   for(let j=-1;j<=1;j++){
+     const xx=j*7,yy=-14+Math.abs(j)*5+bob;
+     p(k,xx-5,1,xx-4,yy+5,xx+3,yy-2,xx+5,1);
+     p(tone,xx-4,0,xx-3,yy+5,xx+2,yy,xx+4,0);
+     p('#ffe269',xx-2,1,xx+1,yy+5,xx+3,0)
+   }
+   for(const j of [-1,1]){o(j*8,9,5,4,k);b(j*8-2,8,4,2,tone)}
+   p(k,-13,-3,0,-8,13,-3,10,9,0,12,-11,8);
+   p('#82334a',-10,-2,-3,-5,0,2,4,-5,10,-2,7,7,0,9,-9,6);
+   for(const j of [-1,1]){l(j*8,-1,j*3,2,'#ffdc55',3);b(j*5,0,2,2,white)}
+   b(-2,5,5,2,tone)
+ }else if(id===5){
+   for(const j of [-1,1]){
+     limb(j*4,3,j*10,12,'#59b275');limb(j*3,2,j*9,-8+j*bob,tone);
+     eye(j*9,-8+j*bob,3)
+   }
+   o(0,3,9,8,k);o(0,2,8,7,'#448655');o(0,4,6,4,tone);b(-3,3,7,2,k);
+   p('#b0fa69',-1,-4,-6,-14,0,-11,5,-15,2,-5);o(0,-7,3,3,'#ff8f8f')
+ }else if(id===6){
+   for(let j=0;j<3;j++){
+     const a=t*.55+j*2.094,xx=Math.cos(a)*11,yy=Math.sin(a)*11;
+     l(xx,yy,0,0,tone,2);o(xx,yy,5,5,k);o(xx,yy,4,4,'#387ad1');shine(ctx,xx,yy,2,tone)
+   }
+   p(k,-10,0,0,-11,10,0,0,11);p(tone,-8,0,0,-9,8,0,0,9);eye(0,0,4)
+ }else{
+   o(0,0,13,13,tone);o(0,0,11,11,k);o(0,0,8,8,'#602a9f');
+   for(let j=0;j<44;j++){const a=j*.143+t*.3;b(15*Math.cos(a),6*Math.sin(a)-6*Math.cos(a),2,1,j%3?'#ffbaf2':'#fed685')}
+   p(white,-7,-1,0,-5,7,-1,0,4);o(0,-1,2,4,k);shine(ctx,8,-10,3,'#ffd768')
+ }
+ ctx.restore()
+}
+function basePortrait(kind,i){
+ return '<canvas class="basePortrait" data-skin-id="'+base().styles[1]+'" data-portrait="'+kind+'" data-index="'+i+'" width="'+(kind==='building'?96:40)+'" height="'+(kind==='building'?66:40)+'" aria-hidden="true"></canvas>'
+}
+function paintColony(){
+ for(const cv of $('planetary').querySelectorAll('canvas[data-portrait]')){
+   if(cv.done)continue;
+   const i=+cv.dataset.index,ctx=cv.getContext('2d');
+   if(cv.dataset.portrait==='building')facilityArt(ctx,48,59,base().styles[1],i,1,.4);
+   else if(cv.dataset.portrait==='world'){
+     const color=sites[i][4];glow(ctx,20,20,20,color+'aa');oval(ctx,20,20,14,14,color);
+     oval(ctx,17,19,12,13,sites[i][5]);line(ctx,1,26,38,13,'#ffdf9f',2);shine(ctx,31,11,3)
+   }else alienArt(ctx,i,20,20);
+   cv.done=true
+ }
 }
 const colonyTabs=['Build','Crew','Research','Wildlife','Atlas','Ascend'];
 const sitePlots=[[75,158],[241,158],[402,158],[132,223],[291,223],[449,223]];
 const actionBtn=(act,title,disabled=false,cls='')=>'<button class="'+cls+'" data-col="'+act+'" '+(disabled?'disabled':'')+'>'+title+'</button>';
 function baseRow(art,name,desc,button=''){
- return '<div class="baseRow">'+icon(art)+'<div><b>'+name+'</b><small>'+desc+'</small></div>'+button+'</div>'
+ return '<div class="baseRow">'+(art.startsWith('<')?art:icon(art))+'<div><b>'+name+'</b><small>'+desc+'</small></div>'+button+'</div>'
 }
 const costText=cost=>cost.map((n,i)=>n?fmt(n)+' '+resources[i].toLowerCase():'').filter(Boolean).join(' · ');
-const techCost=n=>Math.ceil(6*(n+1)**1.7);
+const techCost=n=>Math.ceil(2*(n+1)**1.24);
+function researchRow(c,i){
+ const [name,desc,art,step,effect]=studies[i],n=c.research[i];
+ const display=rank=>i===3?4+step*rank:'+'+step*rank+'%';
+ const change=display(n)+(n<25?' → '+display(n+1):'')+' '+effect;
+ return baseRow(art,name+' <em>'+n+'/25</em>',desc+'<strong>'+change+'</strong>',actionBtn('study'+i,n===25?'Max':techCost(n)+' RP',n===25))
+}
+function costLine(c,cost,duration){
+ return '<strong>'+cost.map((n,i)=>n?'<span class="'+(c.stock[i]<n?'needed':'')+'">'+n+' '+resources[i].toLowerCase()+'</span>':'').filter(Boolean).join(' · ')+' · '+duration+'s</strong>'
+}
 const stageGoals=[1,4,8,16,32,65,128,250,500,1000,2000];
 const stageNames=['Landing site','Outpost','Settlement','Colony','Industrial hub','City','Metropolis','Planetary society','Spacefaring','Advanced','Ascended','Cosmic'];
 function baseView(){
  const c=base(),p=production(c),site=sites[c.site],n=totalRanks(c),stage=stageGoals.filter(v=>n>=v).length;
  put('baseTitle',site[0]+' <span>/ '+site[1]+'</span>');
  put('baseStage','STAGE '+(stage+1)+' · '+stageNames[stage]+' · '+n+(stageGoals[stage]?'/'+stageGoals[stage]:'')+' ranks');
- put('baseWallet',c.stock.map((v,i)=>'<div>'+icon(resArt[i])+'<span>'+resources[i]+'<b>'+fmt(v)+'</b></span><small>+'+statRate(p.rates[i])+'/s</small></div>').join(''));
- put('baseMeter',icon('bolt')+'Power '+p.load+'/'+statRate(p.supply)+' · '+Math.round(p.efficiency*100)+'% output'+icon('bot')+p.workers+'/'+c.bots+' working');
+ put('baseWallet',c.stock.map((v,i)=>'<div>'+icon(resArt[i])+'<span>'+(i===2?'Research (RP)':resources[i])+'</span><b>'+fmt(v)+'</b><small>+'+statRate(p.rates[i])+'/s</small></div>').join(''));
+ put('baseMeter','<span>'+icon('bolt')+'Power '+p.load+'/'+statRate(p.supply)+'</span><span>'+Math.round(p.efficiency*100)+'% output</span><span>'+icon('bot')+p.workers+'/'+c.bots+' assigned</span>');
  put('routeBase',actionBtn('orbit',orbit?'Ground view':'Orbit view',!c.research[2]));
  const has=type=>c.type.includes(type);
- const hint=!has(1)?'Gather 8 stone, then build an extractor.':!has(3)?'Next · Select an empty plot and build a greenhouse.':!has(4)?'Build a laboratory to unlock research.':!c.research[2]?'Research Orbital survey for 6 RP to explore.':'Select a plot or tap the ground to walk.';
- put('baseTip',fieldNote||(orbit?'Select a landing site':hint));
- put('baseActions',actionBtn('gather',icon('pick')+'Gather +'+(2+c.research[3]*2),'','primary')+actionBtn('scan',icon('pet2')+(c.signal?'Scan · '+Math.ceil(c.signal)+'s':'Scan · '+scanCost(c)+' stone'),c.signal>0));
- put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,name,false,worldTab===i?'current':'')).join(''));
+ const hint=!has(1)?(c.stock[0]<2?'Gather stone once to get started.':'Build an Extractor to collect stone automatically.'):p.load>p.supply?'Power is low. Build a Solar array to speed up production.':!has(3)?'Pick a free plot and build a Greenhouse for biomass.':!has(4)?'Build a Laboratory to start earning research points.':!c.research[2]?'Spend 2 RP on Orbital survey to unlock the map.':!c.open[1]?'Open Atlas to settle Fern Delta for 10 RP.':'Tap a plot to manage it or tap the ground to walk.';
+ put('baseTip',fieldNote||(orbit?'Choose a region to land. Locked regions cost research points.':hint));
+ put('baseActions',actionBtn('gather',icon('pick')+'<span>Gather stone<small>Free · +'+gatherAmount(c)+' stone per tap</small></span>',false,'primary')+actionBtn('scan',basePortrait('pet',3)+'<span>Scan for a pet<small>'+(c.signal?'Ready in '+Math.ceil(c.signal)+'s':'Spend 2 stone · Find 1 pet')+'</small></span>',c.signal>0,'petScan'));
+ $('baseDock').dataset.section=worldTab;
+ put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,(i===3?basePortrait('pet',4):icon(['pick','bot','telemetry','','planet','core'][i]))+name,false,worldTab===i?'current':'')).join(''));
  const t=c.type[plot],lv=c.rank[plot],job=c.jobs[plot],d=facilities[t-1];
  let html='',heading=colonyTabs[worldTab];
  const buildBtn=type=>actionBtn('build'+type,lv?'Upgrade':'Build');
  if(!worldTab){
    heading='Plot '+(plot%6+1)+' · '+(t?d[0]:'Choose a structure');
-   html='<div class="plotPicker">'+sitePlots.map((_,j)=>{const k=c.site*6+j;return actionBtn('plot'+j,(j+1)+(c.jobs[k]?' ◷':c.type[k]?' ◆':' +'),false,k===plot?'current':'')}).join('')+'</div>';
+   html='<div class="plotPicker">'+sitePlots.map((_,j)=>{const k=c.site*6+j;return actionBtn('plot'+j,(j+1)+(c.jobs[k]?' ◷':c.type[k]?icon(c.type[k]===3?'leaf':facilities[c.type[k]-1][1]):' +'),false,k===plot?'current':'')}).join('')+'</div>';
    if(job)html+=baseRow('clock','Building rank '+(lv+1),Math.ceil(job)+' seconds left',actionBtn('rush','Skip · 1 cr'))+note('Use one mining credit to finish this timer. Other plots can build at the same time.');
-   else if(!t)html+=facilities.map(([name,art,,,effect],j)=>baseRow(art,name,effect+'<br>'+costText(buildCost(j+1,0))+' · '+buildTime(c,j+1,0)+'s',buildBtn(j+1))).join('');
+   else if(!t)html+=facilities.map(([name],j)=>baseRow(basePortrait('building',j+1),name,facilityNotes[j]+costLine(c,buildCost(j+1,0),buildTime(c,j+1,0)),buildBtn(j+1))).join('');
    else{
-     html+=baseRow(d[1],d[0]+' · '+lv+'/100',d[4]+' · '+(t===2||t===6?'passive':'up to '+lv+' workers'));
-     if(d[5]>=0)html+=baseRow(resArt[d[5]],'+'+statRate(p.contributions[plot])+(d[5]===5?'% ':' ')+resources[d[5]].toLowerCase()+'/s',sites[c.site][3]+' · Power efficiency '+Math.round(p.efficiency*100)+'%');
-     if(lv<100)html+=baseRow('bolt','Rank '+(lv+1),costText(buildCost(t,lv))+' · '+buildTime(c,t,lv)+'s',buildBtn(t));
+     html+=baseRow(basePortrait('building',t),d[0]+' <em>'+lv+'/100</em>',facilityNotes[t-1]);
+     if(d[5]>=0)html+=baseRow(resArt[d[5]],'+'+statRate(p.contributions[plot])+(d[5]===5?'% ':' ')+resources[d[5]].toLowerCase()+'/s',(t===8?'Habitat '+statRate(c.life[c.site])+'%':sites[c.site][3])+' · Power efficiency '+Math.round(p.efficiency*100)+'%');
+     if(lv<100)html+=baseRow('bolt','Rank '+(lv+1),costLine(c,buildCost(t,lv),buildTime(c,t,lv)),buildBtn(t));
      if(d[5]>=0)html+=baseRow('bot','Workers · '+c.staff[plot]+'/'+lv,'Each adds '+(100+c.research[0]*15)+'% of one rank’s output.',actionBtn('minus','−',!c.staff[plot])+actionBtn('plus','+',c.staff[plot]>=lv||p.workers>=c.bots));
      html+=baseRow('gem','Recycle','Returns all building materials.',actionBtn('scrap','Recycle'))
    }
  }else if(worldTab===1){
-   const price=10*c.bots;
-   html=baseRow('bot','Workforce · '+c.bots+'/'+botLimit(c),price+' stone · '+5*c.bots+' biomass',actionBtn('bot','Print',c.bots>=botLimit(c)))+
+   const price=workerCost(c);
+   html=baseRow('bot','Workforce · '+c.bots+'/'+botLimit(c),'Print a worker, then assign it on a built plot.<strong>'+costText(price)+'</strong>',actionBtn('bot','Print',c.bots>=botLimit(c)))+
    note('Build a Fabricator for more slots. Assign workers on built plots. Low power slows output to a minimum of 25%. Nothing is destroyed.')+
    baseRow('bolt','Network','Solar supply '+statRate(p.supply)+' · Demand '+p.load+'<br>Spaceports earn '+statRate(p.rates[4])+' mining credits/s')+
    ['Worker style','Architecture','Spacecraft'].map((label,j)=>baseRow('cosmetics',label,baseThemes[c.styles[j]][0],actionBtn('prev'+j,'‹')+actionBtn('next'+j,'›'))).join('')+
    baseRow('cosmetics','Colony themes','Unlock each for 1 mining credit. Each adds 2% output permanently.',actionBtn('themes','Browse'))+
    baseRow('bar','Import from mining','1 local bar → 5 alloy',actionBtn('importBar','Import'))
  }else if(worldTab===2){
-   html=note('Build a Laboratory to generate research points (RP). Orbital survey unlocks a system map and new landing sites.')+studies.map(([label,desc],i)=>baseRow('skills',label+' · '+c.research[i]+'/25',desc,actionBtn('study'+i,c.research[i]===25?'Max':techCost(c.research[i])+' RP',c.research[i]===25))).join('')
+   html=note('Laboratories earn research points (RP). Select a price to buy one permanent rank.')+[2,0,1,3,4,5].map(i=>researchRow(c,i)).join('')
  }else if(worldTab===3){
-   html=note('Scan for a companion every 12 seconds. Each encounter adds 5% to its trait, even while another pet follows you.')+species.map(([name,,tone,odds,trait],i)=>baseRow('pet'+(i%5),'<span style="color:'+tone+'">'+name+'</span> · Lv '+c.pets[i],odds+'% · '+trait+' +'+c.pets[i]*5+'%',actionBtn('buddy'+i,c.pets[i]?(c.buddy===i?'Following':'Follow'):'Unknown',!c.pets[i]||c.buddy===i))).join('')+note(c.scans>=30?'Transmission 03 · “You’re still here?”':c.scans>=12?'Transmission 02 · “Leave the lights on.”':c.scans>=3?'Transmission 01 · A relay older than your arrival.':'A faint signal echoes beneath the soil.')
+   const order=species.map((_,i)=>i).sort((x,y)=>Number(y===c.buddy)-Number(x===c.buddy));
+   html=note('Each scan finds one pet. Duplicates add a level. All traits stay active, even when another pet follows you.')+order.map(i=>{
+     const [name,rarity,tone,odds,trait]=species[i],lv=c.pets[i];
+     return '<article class="alienEntry" style="--alien:'+tone+'">'+basePortrait('pet',i)+'<div><small>'+rarity+' · '+odds+'% per scan</small><b>'+name+' <em>Lv '+lv+'</em></b><span>'+trait+' <strong>+'+lv*5+'%</strong></span><small>+5% per level</small></div>'+actionBtn('buddy'+i,lv?(c.buddy===i?'Following':'Follow'):'Undiscovered',!lv||c.buddy===i)+'</article>'
+   }).join('')+note(c.scans>=30?'Transmission 03 · “You’re still here?”':c.scans>=12?'Transmission 02 · “Leave the lights on.”':c.scans>=3?'Transmission 01 · A relay older than your arrival.':'A faint signal echoes beneath the soil.')
  }else if(worldTab===4){
-   html=note('All regions share resources and operate together. Biospheres restore life and raise local production up to 50%.')+
-   sites.map(([name,area,cost,perk],i)=>baseRow('planet',name+' · '+area,perk+'<br>Habitat '+Math.floor(c.life[i])+'%',actionBtn('site'+i,c.open[i]?(i===c.site?'Here':'Land'):cost+' RP',!c.open[i]&&!c.research[2]))).join('')
+   html=note(!c.research[2]?'Unlock Orbital survey in Research for 2 RP to visit new regions.':'All regions produce together. A Biosphere restores habitat for up to +50% local production.')+
+   sites.map(([name,area,cost,perk],i)=>baseRow(basePortrait('world',i),name+' · '+area,perk+'<br>Habitat '+Math.floor(c.life[i])+'% · +'+statRate(c.life[i]/2)+'% output',actionBtn('site'+i,c.open[i]?(i===c.site?'Here':'Land'):cost+' RP',!c.open[i]&&!c.research[2]))).join('')
  }else{
-   html=baseRow('core','Cycle '+c.cycles+' · '+c.essence+' essence','100 total ranks and one fully restored region required.',actionBtn('ascend','Ascend',!canAscend(c)))+
-   note('Gain +25% output per cycle and 1 essence per 100 building ranks. Reset structures, workers, stockpiles and habitats. Keep research, regions, pets and styles. Mining prestige never resets colonies.')+
-   ['Production +20%','Construction speed +20%','Mining ore +10%'].map((v,i)=>baseRow('core',v,'Rank '+c.perks[i],actionBtn('perk'+i,'1 essence',!c.essence))).join('')
+   html=baseRow('core','Cycle '+c.cycles+' · '+c.essence+' essence',Math.min(n,40)+'/40 building ranks · '+Math.floor(Math.max(...c.life))+'/100% habitat in one region. Build a Biosphere to restore it.',actionBtn('ascend','Ascend',!canAscend(c)))+
+   note('Gain +25% output per cycle and 1 essence per 40 building ranks. Reset structures, workers, stockpiles and habitats. Keep research, regions, pets and styles. Mining prestige never resets colonies.')+
+   ['Production +20%','Construction speed +20%','Mining ore +10%'].map((v,i)=>baseRow('core',v,'Rank '+c.perks[i]+' · +'+c.perks[i]*[20,20,10][i]+'% now',actionBtn('perk'+i,'1 essence',!c.essence))).join('')
  }
- put('baseHeading',heading);put('baseList',html);paint()
+ put('baseHeading',heading);put('baseList',html);paint();paintColony()
 }
 function statRate(v){return v>=1000?fmt(v):String(+v.toFixed(2))}
-const canAscend=c=>totalRanks(c)>=100&&c.life.some(n=>n>=100);
+const canAscend=c=>totalRanks(c)>=40&&c.life.some(n=>n>=100);
 function colonyAction(op){
  const c=base(),i=Number(op.match(/\d+/)?.[0]||0),cmd=op.replace(/\d+$/,''),t=c.type[plot];
  function spend(cost){
@@ -2425,7 +2603,7 @@ function colonyAction(op){
  case 'tab':worldTab=i;break;
  case 'orbit':if(!c.research[2])return;orbit=!orbit;if(orbit)worldTab=4;break;
  case 'plot':plot=c.site*6+i;worldTab=0;orbit=false;walkTo=sitePlots[i][0]-25;break;
- case 'gather':c.stock[0]+=2+c.research[3]*2;lastGather=performance.now();orbit=false;break;
+ case 'gather':c.stock[0]+=gatherAmount(c);lastGather=performance.now();orbit=false;break;
  case 'scan':if(c.signal)return;if(!spend([scanCost(c)]))return error('Gather more stone to scan');findPet(c);worldTab=3;orbit=false;$('baseList').scrollTop=0;break;
  case 'buddy':if(c.pets[i])c.buddy=i;break;
  case 'build':
@@ -2439,11 +2617,12 @@ function colonyAction(op){
    dialog('Recycle '+facilities[t-1][0]+'?','<p>Remove this structure and recover every material spent on its ranks.</p>'+actionBtn('recycle','Recover materials'));return;
  case 'recycle':
    if(!t||c.jobs[plot])return;
-   $('modal').close();for(let j=0;j<c.rank[plot];j++)buildCost(t,j).forEach((n,m)=>c.stock[m]+=n);
+   $('modal').close();for(let j=0;j<c.rank[plot];j++)buildCost(t,j,j<c.originalRanks[plot]).forEach((n,m)=>c.stock[m]+=n);
+   c.originalRanks[plot]=0;
    c.type[plot]=c.rank[plot]=c.staff[plot]=0;break;
  case 'plus':if(inventoryTotal(c.staff)<c.bots&&c.staff[plot]<c.rank[plot])c.staff[plot]++;break;
  case 'minus':if(c.staff[plot])c.staff[plot]--;break;
- case 'bot':if(c.bots>=botLimit(c))return;if(!spend([10*c.bots,5*c.bots]))return error('Need more stone and biomass');c.bots++;break;
+ case 'bot':if(c.bots>=botLimit(c))return;if(!spend(workerCost(c)))return error('Need more stone and biomass');c.bots++;break;
  case 'themes':
    browseKits();return;
  case 'theme':
@@ -2461,10 +2640,10 @@ function colonyAction(op){
    if(!c.open[i]&&(!c.research[2]||!spend([0,0,sites[i][2]])))return error('Requires Orbital survey and '+sites[i][2]+' research');
    c.open[i]=1;c.site=i;plot=i*6;orbit=false;worldTab=0;walker=walkTo=254;break;
  case 'importBar':if(!s.bars[s.z])return error('Refine a '+zones[s.z][2]+' bar in Mining');s.bars[s.z]--;c.stock[3]+=5;break;
- case 'ascend':if(canAscend(c))dialog('Ascend all regions?','<p>Reset all buildings, timers, workers, habitats and colony resources for '+Math.floor(totalRanks(c)/100)+' essence and +25% output. Your mining inventory stays intact.</p>'+actionBtn('cycle','Begin next cycle'));return;
+ case 'ascend':if(canAscend(c))dialog('Ascend all regions?','<p>Reset all buildings, timers, workers, habitats and colony resources for '+Math.floor(totalRanks(c)/40)+' essence and +25% output. Your mining inventory stays intact.</p>'+actionBtn('cycle','Begin next cycle'));return;
  case 'cycle':if(!canAscend(c))return;
-   $('modal').close();c.essence+=Math.floor(totalRanks(c)/100);c.cycles++;c.bots=1;
-   for(const k of ['type','rank','jobs','staff','stock','life'])c[k].fill(0);
+   $('modal').close();c.essence+=Math.floor(totalRanks(c)/40);c.cycles++;c.bots=1;
+   for(const k of ['originalRanks','type','rank','jobs','staff','stock','life'])c[k].fill(0);
    orbit=false;worldTab=0;break;
  case 'perk':if(!c.essence)return;c.essence--;c.perks[i]++;break
  }
@@ -2495,6 +2674,13 @@ function migrate(a){
  if(a.du.length===2)a.du.push(0,0,0);
  a.gleaming??=false;
  a.colony??=defaults.colony;
+ // Old builds retain their original recycling value, including unfinished upgrades.
+ if(!a.colony.originalRanks&&Array.isArray(a.colony.rank)&&Array.isArray(a.colony.jobs))
+   a.colony.originalRanks=a.colony.rank.map((n,i)=>n+Number(a.colony.jobs[i]>0));
+ if(validColony(a.colony)){
+   const c=a.colony;c.signal=Math.min(c.signal,scanDelay);
+   c.jobs=c.jobs.map((v,i)=>v?Math.min(v,buildTime(c,c.type[i],c.rank[i])):0)
+ }
  a.ores??=zones.map(()=>0);a.bars??=zones.map(()=>0);a.travel??=false;
  a.petCards??=[0,0,0,0,0];a.starCards??=[0];a.miscCards??=[0,0,0,0];
  if(a.skills.length===8)a.skills.push(0);
@@ -2728,7 +2914,7 @@ function sellPrice(z){
  const base=4*1.45**z*(1+.12*s.up[2])*(1+.15*s.pu[1])*(1+s.su[2]*.05)*bonus(1);
  return precise(skillBonus(4,.15)*base*(1+perk('sale'))*(1+petPower(0)*.002)/oreYield(z))
 }
-const inventoryTotal=stock=>stock.reduce((n,q)=>n+q,0);
+
 const experience=()=>precise(skillBonus(3)*(1+s.z)*(1+.75*s.pu[2])*(1+s.su[7]*.3)*bonus(2)*(1+perk('xp'))*(1+petPower(1)*.001));
 const starTime=()=>33*.88**s.su[1]*.95**s.pu[4]/(1+perk('speed'))/skillBonus(5,.08)/(1+petPower(2)*.0001)/(1+.0005*s.starCards[0]*cardScale()),starYield=()=>precise(((1+perk('stars'))*skillBonus(2))*(1+s.su[0])*(1+s.pu[3])*(1+petPower(2)*.001)*(1+.01*s.starCards[0]*cardScale())),triple=()=>s.su[3]*4;
 function float(a,c){particles.push({a,c,t:performance.now(),x:248+Math.random()*48})}
