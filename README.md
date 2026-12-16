@@ -29,7 +29,7 @@ Basic mining recipes use only unlocked minerals from the first eight zones. Cosm
 
 Tap an ore or bar in an upgrade cost to travel to the zone that drops the mineral. Bars still need to be crafted in the Refinery. Use ▲ and ▼ to move to the next or previous unlocked zone. Returning to an earlier zone pauses Auto Travel.
 
-In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All nine skills cost 43 credits in total and survive prestige.
+In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All ten skills cost 143 credits in total to master and survive prestige. After Collector, learn **Trailblazer** for 5 credits per rank. Each rank reduces the original node requirement for every zone by 1%, up to 20%. The resulting requirement rounds down.
 
 Learn **Supply line** after Broker for 8 credits. Turn on **Cover missing materials** in Mining Upgrades to use available materials first and pay 5× the Auction House buy price for the shortfall. A missing bar costs as much as five missing ore. The listed credit total includes this fee. This option starts off and never adds ore to your inventory or unlocks market purchases.
 
