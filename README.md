@@ -23,6 +23,18 @@ All tools deal damage immediately, including the Bubbling Potion. Its flight and
 - **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
+Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, and Bone Reaper and Bubbling Potion each remove 5% of the base respawn time.
+
+## Stars
+
+Shooting stars unlock at player level 3. Use stardust to upgrade **Dying Star Chance** to 20% and **Starfall Chance** to 5%. A red dying star awards its own currency. Each Starfall releases 20 extra stars in sequence, including possible dying stars. The tenth linked Starfall starts a 30-second cooldown on triggering more. Star Magnet can catch both kinds.
+
+In **Dying Stars**, spend that currency on up to 10% extra damage and 20% lower node health. Both upgrades and the balance persist through prestige. Blackhole is reserved for later.
+
+## Notifications
+
+Open Cards or Pets to review every unread rank, unlock and level. The list is marked read when opened. Events earned while reading stay queued. Enable **Classic notifications** in Settings to use individual pet dismissals and card popups. A duplicate at max rank can still roll for the Deck pet but does not trigger a shuffle or card notification.
+
 ## Cards
 
 Choose Mineral, Pet, Star, or Misc in **Cards**. Tap any card for artwork, drop odds, source, per-rank bonuses and current effects. Each card has ten ranks and survives prestige.
