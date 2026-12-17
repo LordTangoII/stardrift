@@ -832,7 +832,8 @@ function sprite(c,type,color='#64eaff'){
    p('#12144277',10,10,14,6,16,10,11,14);
    b(2,9,8,1,'#fff');return
  }
- if(type==='slimeIcon'){c.width=c.height=44;petArt(c.getContext('2d'),1,22,36,-4000,0);return}
+ // Frame zero keeps the original Slime's eyes open with both pupils pointing out.
+ if(type==='slimeIcon'){c.width=c.height=44;petArt(c.getContext('2d'),1,22,36,0,0);return}
  if(type.startsWith('pet')){c.width=c.height=54;petArt(c.getContext('2d'),Number(type.slice(3)),27,49,360);return}
  return gameIcon(c,type,color)
 }
