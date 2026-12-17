@@ -23,12 +23,17 @@ const context = vm.createContext({
 async function check(){
   const log = await vm.runInContext(source+'\nsyncLog().then(()=>flightLog)',context);
   assert.equal(log.length,records.length);
-  log.forEach(([id,date,category,title],i)=>{
+  log.forEach(([id,date,category,title,...notes],i)=>{
     const record = records[i];
-    if(id==='release27')assert.equal(records[i+1].sha.slice(0,7),'cefdcf9');
-    else assert(record.sha.startsWith(id));
+    assert(record.sha.startsWith(id));
     assert.equal(date,record.commit.author.date);
     assert(category && title);
+    assert(notes.length>0 && notes.every(note=>/^(Added|Changed|Fixed|Removed) \S/.test(note)),title);
+    if(id.length===40){
+      const bullets=record.commit.message.split(/\r?\n/).filter(line=>line.startsWith('- '));
+      assert(bullets.length===notes.length && bullets.every((line,j)=>line==='- '+notes[j]),
+        title+' — write one change per bullet starting with Added, Changed, Fixed or Removed.');
+    }
   });
   console.log('Verified '+log.length+' changelog entries against git history.');
 }

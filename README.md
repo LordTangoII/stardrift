@@ -139,6 +139,6 @@ Triple refinery craft and Double sale roll per craft and per unit sold, includin
 
 ## Settings → Changelog
 
-The first 27 updates are bundled. Opening the changelog on GitHub Pages also loads newer public main-branch commits from GitHub and caches them on the device. The bundled entries and any cached updates remain readable when the API is unavailable.
+The first 32 updates are bundled. Opening the changelog on GitHub Pages also loads newer public main-branch commits from GitHub and caches them on the device. The bundled entries and any cached updates remain readable when the API is unavailable.
 
-For future updates, write a short player-facing commit title and use lines beginning with `- ` in the commit body for additional notes. Each commit gets an entry even for a one-line fix. Run `node check-log.cjs` before pushing to verify the bundled history and how newer commits appear.
+Write a short player-facing commit title. Give each change its own bullet in the commit body, including separate bullets for unrelated fixes. Start each line with `- Added` (green), `- Changed` or `- Fixed` (yellow), or `- Removed` (red). Run `node check-log.cjs` before pushing to check the history and note format.
