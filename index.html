@@ -1738,7 +1738,144 @@ function tideSlime(c,t,bob,blink,u,pulse,ti){
    b(-3,-13,7,3,ink);b(-2,-11,5,2,'#ff7a98');b(-8,4-h,7,2,snow);b(-10,6-h,3,2,snow);
    o(3,-h-4+bob,3,3,ink);o(3,-h-4+bob,2,2,(ti?'#68f8ff':'#84ffb2'));b(2,-h-5+bob,1,1,'white')
 }
-function strawberryCalf(c,t,bob,blink,u,pulse,ti){
+function shoulderFire(c,x,y,t,ti){
+ const [b,,p]=brush(c),phase=Math.floor(t/90)+x;
+ glow(c,x,y-3,10,ti?'#50edffa8':'#ff692ba8');
+ for(let j=-1;j<=1;j++){
+   const h=round((j?6:10)+2*Math.sin(phase*.84+j*2)),tip=round(2*Math.sin(phase*.7+j));
+   const a=x+j*2;
+   p(ti?'#087ec9':'#e73718',a-3,y,a-3,y-3,a+tip,y-h,a+2,y-4,a+3,y);
+   p(ti?'#4dfaff':'#ff9921',a-2,y,a+tip,y-h+2,a+2,y);
+ }
+ p(ti?'#eeffff':'#fff69c',x-3,y,x-1,y-5,x+1,y-2,x+3,y-3,x+3,y);
+ const v=((phase%8)+8)%8;
+ b(x+round(3*Math.sin(phase*.35)),y-8-v,1,2,ti?'#bafbff':'#ffca4c')
+}
+function slimePups(c,t,ti){
+ const [b,o]=brush(c);
+ for(const d of [-1,1]){
+   const phase=t*.005+d*1.6,hop=Math.max(0,Math.sin(phase));
+   const x=d*21,y=-3-round(hop*4),w=5;
+   o(x,0,5,1,'#10183099');o(x,y,w,4,'#0b1932');
+   o(x,y,w-1,3,ti?'#72b0ed':'#20bd82');o(x,y-1,w-1,2,ti?'#b4eeff':'#8aff99');
+   b(x-2,y-2,2,1,'#fff');
+   for(const j of [-2,1])b(x+j,y-1,1,2,'#0d1530');
+   b(x-1,y+1,2,1,'#0d3544');b(x-4,y+1,2,1,ti?'#91deff':'#ffafa0')
+ }
+}
+function chipStacks(c,ti){
+ const [b,o]=brush(c);
+ for(const d of [-1,1]){
+   const x=d*20,face=ti?(d<0?'#68dbff':'#ad9cff'):(d<0?'#ff5263':'#55abff'),side=ti?'#5068ab':d<0?'#a6214b':'#254baa';
+   for(let j=0;j<(d<0?2:3);j++){
+     const y=-1-3*j;
+     b(x-6,y-3,13,4,'#100e26');b(x-5,y-2,11,2,face);
+     b(x+3,y-2,3,2,side);
+     for(const a of [-4,0,4])b(x+a,y-2,1,2,'#fff7df');
+     if(j===(d<0?1:2)){
+       o(x,y-4,6,3,'#100e26');o(x,y-4,5,2,face);
+       for(const a of [-5,4])b(x+a,y-4,2,1,'#fff');
+       b(x-2,y-5,5,2,'#fff1de');b(x-1,y-5,3,1,side)
+     }
+   }
+ }
+}
+// A thin jet breaks into falling, tapered drops. No particles persist after the reaction.
+function milkSpray(c,u,x,y){
+ if(u<=0||u>=1)return;
+ const [b]=brush(c);
+ c.save();c.globalAlpha=Math.min(1,(1-u)*5);
+ for(const d of [-1,1]){
+   for(let j=0;j<16;j++){
+     const v=u-j*.014;if(v<0)continue;
+     const a=x+d*round((d<0?30:19)*v),h=y+round(66*v*v-44*v);
+     b(a-1,h,3,2,'#9fcdff');b(a-1,h-1,2,2,'#fffef8')
+   }
+   for(let j=0;j<4;j++){
+     const v=u-j*.065;if(v<.1)continue;
+     const a=x+round(d*(d<0?27:17)*v*(.72+j*.23)),h=y+round(88*v*v-(51-j*5)*v);
+     b(a,h,1,3,'#c1e7ff');b(a,h+1,2,2,'#fff')
+   }
+ }
+ c.restore()
+}
+// Cosmetic-only trails use the animation clock, never the reward RNG or save data.
+const petTracks=new Map();
+function drawWalkingPet(c,id,look,x,y,floor,t,dir){
+ // Shoulder smoke and sparks pass in front of the crystals. Ground trails stay behind.
+ if(id!==0)walkingTrail(c,id,look,x,y,floor,t,dir);
+ petArt(c,id,x,y,t,look);
+ if(id===0)walkingTrail(c,id,look,x,y,floor,t,dir)
+}
+function walkingTrail(c,id,look,x,y,floor,t,dir){
+ if(!(look&APEX)){petTracks.delete(id);return}
+ if(!petTracks.has(id))petTracks.set(id,[]);
+ const marks=petTracks.get(id);
+ if(id===4)return milkTrail(c,marks,x,y,floor,t,dir);
+ const life=[850,1120,700,930][id],delay=[105,90,40,340][id],ti=!!(look&FINISH);
+ if(!life)return;
+ while(marks.length&&t-marks[0].time>=life)marks.shift();
+ if(dir&&(!marks.length||t-marks.at(-1).time>=delay)){
+   marks.push({x:x-dir*[17,17,19,19][id],y,floor,dir,time:t,seed:Math.floor(t/delay)})
+ }
+ for(const m of marks){
+   const v=(t-m.time)/life,d=m.dir,j=m.seed;
+   c.save();c.translate(m.x,m.y);c.scale(d,1);
+   c.globalAlpha=Math.min(1,(1-v)*1.55);
+   if(id===0){
+     const h=round(-32-14*v),a=round(-7*v+Math.sin(5*v+j)*2);
+     c.globalAlpha*=.38;
+     oval(c,a,h,2+round(v*2),3,ti?'#aacbe6':'#b0a2b0');
+     c.globalAlpha*=2.5;
+     const ex=round(-14*v+2*Math.cos(j*4+v*7)),ey=h+4+j%5;
+     glow(c,ex,ey,4,ti?'#72eaffaa':'#ff793aaa');
+     rect(c,ex,ey,1+j%2,2,ti?'#c9ffff':j%2?'#ffad39':'#fff49b')
+   }else if(id===1){
+     const z=m.floor-m.y;
+     c.globalAlpha*=.77;
+     oval(c,0,z,4,2,ti?'#448ed0':'#079677');
+     oval(c,0,z-1,3,1,ti?'#90daff':'#56f5a0');
+     if(j%3===0)rect(c,-1,z-2,2,1,'#e0fffb');
+     if(j%4===0)rect(c,0,z+2,2,1,ti?'#a3e5ff':'#71fac5')
+   }else if(id===2){
+     const a=-round(v*15),h=round(-17-5*v*v);
+     rect(c,a,h+2,4,1,ti?'#7594ff':'#ff8354');
+     rect(c,a,h,5,2,ti?'#80eaff':'#ffc35d');
+     rect(c,a,h,4,1,ti?'#f8ffff':'#fff6b8');
+     if(j%5===0)shine(c,a,h+(j%2?5:-4),2-v,ti?'#bafaff':'#ffef9e')
+   }else if(id===3){
+     const f=Math.min(1,v/.78),z=round(-7+(m.floor-m.y+6)*f-(10+j%4)*4*f*(1-f));
+     const a=-round(11*f),r=f===1?1:1+round(2*Math.abs(Math.cos(10*f)));
+     const color=ti?'#82ddff':j%2?'#ff5368':'#558bff';
+     oval(c,a,z,4,r+1,'#13132e');oval(c,a,z,3,r,color);
+     rect(c,a-3,z,1,1,'white');rect(c,a+3,z,1,1,'white');
+     if(r>1){rect(c,a-1,z-1,3,2,'#fff2cc');rect(c,a,z,1,1,color)}
+   }
+   c.restore()
+ }
+}
+
+function milkTrail(c,spots,x,y,floor,t,dir){
+ if(dir&&(!spots.length||t-spots[spots.length-1].time>560)){
+   spots.push({x:x-dir*15,y:y-12,floor,time:t})
+ }
+ while(spots.length&&t-spots[0].time>1300)spots.shift();
+ for(const drop of spots){
+   const age=t-drop.time,v=age/290;
+   c.save();c.translate(drop.x,drop.floor);
+   if(v<1){
+     const z=round((drop.y-drop.floor)*(1-v*v));
+     rect(c,0,z-3,1,4,'#deefff');rect(c,-1,z,3,2,'#adceff');rect(c,-1,z-1,2,2,'#fff')
+   }else{
+     c.globalAlpha=Math.min(1,(1300-age)/650);
+     const w=round(2+3*Math.min(1,(age-290)/160));
+     oval(c,0,0,w,1,'#bcdcff');rect(c,-w+1,-1,w+2,1,'#fff');
+     if(age<490)for(const d of [-1,1])rect(c,d*w,-round(3*Math.sin((age-290)*.0157)),1,2,'#fff')
+   }
+   c.restore()
+ }
+}
+function strawberryCalf(c,t,bob,blink,u,pulse,ti,apex=false){
  const [b,o,p,l]=brush(c),ink='#100e2d',snow='#fffde9',gold=(ti?'#93ffff':'#ffce51');
  const pair=fn=>{for(const d of [-1,1]){c.save();c.scale(d,1);fn(d);c.restore()}};
  function eye(x,y){
@@ -1746,6 +1883,17 @@ function strawberryCalf(c,t,bob,blink,u,pulse,ti){
    if(!blink){b(x-2,y,2,2,'#fff');b(x+1,y+4,1,1,'#9886f8')}
  }
    c.save();
+   if(apex){
+     const swing=Math.sin(t*.005),tip=round(-12+5*swing),end=round(23+Math.cos(t*.005)*2);
+     for(const outer of [true,false]){
+       const width=outer?4:2,off=outer?-2:-1,col=outer?ink:ti?'#b1dbff':snow;
+       line(c,14+off,-10+off,20+off,-9+off,col,width);
+       line(c,20+off,-9+off,end+off,tip+off,col,width)
+     }
+     p(ink,end-3,tip,end-2,tip-5,end+2,tip-7,end+3,tip-2,end+1,tip+1);
+     p(ti?'#85beef':'#764868',end-2,tip,end-1,tip-4,end+1,tip-5,end+2,tip-2,end,tip+1);
+     b(end,tip-4,1,2,ti?'#deffff':'#ffb3cd')
+   }
    // A four-hooved strawberry calf with a folded carton ridge and a striped straw.
    pair(d=>{b(5,-9,8,10,ink);b(6,-8,6,5,(ti?'#99b7ee':'#adccea'));b(7,-3,4,2,'#644572')});
    c.translate(0,bob-round(3*pulse));
@@ -1756,7 +1904,13 @@ function strawberryCalf(c,t,bob,blink,u,pulse,ti){
    pair(d=>{
      const y=-30+d*bob;
      o(16,y,8,5,ink);o(16,y,7,4,(ti?'#edffff':'#fff8e4'));o(17,y,4,2,(ti?'#8bddff':'#ff91a5'));
-     p(ink,9,-32,14,-37,18,-41,18,-34,14,-30);p((ti?'#bfeaff':'#ffcb68'),11,-33,17,-39,16,-34,14,-32);
+     if(apex){
+       p(ink,9,-32,13,-37,17,-37,20,-41,20,-45,24,-41,24,-36,20,-31,14,-29);
+       p(ti?'#79b4ed':'#df8b3e',10,-32,14,-36,18,-36,21,-41,23,-40,23,-36,19,-32,14,-30);
+       p(gold,11,-33,14,-36,18,-36,21,-41,22,-40,21,-36,18,-33);
+       b(20,-39,2,2,snow);b(14,-35,1,3,ti?'#6293c4':'#b66739')
+     }else{
+     p(ink,9,-32,14,-37,18,-41,18,-34,14,-30);p((ti?'#bfeaff':'#ffcb68'),11,-33,17,-39,16,-34,14,-32)}
      o(15,-11,4,6,ink);o(15,-12,3,4,'#e2edff')
    });
    b(-14,-33,29,7,(ti?'#283a81':'#3367b3'));
@@ -1765,7 +1919,13 @@ function strawberryCalf(c,t,bob,blink,u,pulse,ti){
    o(-8,-22,6,5,(ti?'#3b4774':'#4c4572'));eye(-7,-24);eye(7,-24);
    o(0,-15,9,5,(ti?'#52629c':'#af5278'));o(0,-16,9,4,(ti?'#93dfff':'#ffb1c0'));b(-5,-17,2,3,ink);b(3,-17,2,3,ink);
    b(-13,-10,27,4,(ti?'#60ffff':'#ed5183'));o(0,-7,4,4,ink);o(0,-7,3,3,gold);b(-1,-8,2,1,snow);
-   if(pulse>.01)for(let j=0;j<10;j++){let x=(j-5)*5*u,y=-40+36*u*u-(16+j%4*4)*pulse;o(x,y,2,3,'#86bfff');o(x,y-1,1,2,'white')}
+   if(apex){
+     p(ink,-7,-3,-7,-6,-5,-7,-4,-11,4,-11,5,-7,7,-6,7,-3);
+     p(gold,-5,-5,-3,-7,-3,-10,3,-10,3,-7,5,-5);b(-5,-5,11,1,ti?'#80beff':'#ff9c34');
+     b(-2,-9,2,3,snow);b(-1,-3,3,2,ink);b(0,-3,1,1,gold);
+     for(const d of [-1,1])b(d*11-1,-18,3,2,ti?'#85caff':'#ff98ad')
+   }
+   milkSpray(c,u,8,-44)
    c.restore()
 }
 function radIcon(c,x,y,r){
@@ -1794,85 +1954,20 @@ function radiation(c,x,y,r,t){
  }
  c.restore()
 }
-// Stage III silhouettes have independent palettes and share the regular reaction clock.
-function apexPet(c,id,t,bob,blink,u,pulse,ti){
- const [b,o,p,l]=brush(c),k='#0b1029',ice='#edffff',gold=ti?'#d4fcff':'#ffdd73',shade=ti?'#556bad':'#703982',
- jewel=ti?'#83eaff':['#72ffe2','#88ff90','#ff9874','#ec6fff','#ff89b4'][id];
- function pair(fn){for(const side of [-1,1]){c.save();c.scale(side,1);fn();c.restore()}}
- function gem(x,y,w,h,col){
-   p(k,x-w,y,x,y-h,x+w,y,x,y+h);p(col,x-w+1,y,x,y-h+2,x+w-1,y,x,y+h-1);
-   p('#ffffffad',x-w+2,y,x,y-h+3,x,y);p('#32216388',x,y,x+w-1,y,x,y+h-2)
- }
- function eyes(y){
-   pair(()=>{b(4,y,4,blink?1:6,k);if(!blink)b(4,y,2,2,ice);b(7,y+6,4,2,'#ff87a9')});
-   b(-2,y+5,4,2,k);b(-1,y+6,2,1,'#ff9996')
- }
- if(id===0){
-   const tone=s.radiated?'#b9ff49':s.gleaming?'#ffdf76':s.titanium||ti?'#bffaff':fragments[1];
-   pair(()=>{
-     b(2,-9,11,10,k);b(3,-8,9,7,shade);b(3,-5,8,2,ti?ice:'#9491ca');
-     gem(12,-31,6,14,tone);gem(19,-26,6,11,tone);
-     c.translate(0,bob);
-     p(k,12,-28,24,-24,27,-11,22,-4,13,-5,10,-18);
-     p(shade,13,-26,23,-23,25,-12,21,-6,14,-7,12,-17);
-     b(14,-21,10,3,gold);gem(19,-14,5,6,tone);
-     for(let j=0;j<3;j++)b(14+j*3,-9,2,3,'#b3c4e9')
-   });
-   c.translate(0,bob);gem(0,-36,8,12,tone);
-   p(k,-15,-28,-8,-36,8,-36,15,-28,12,-9,0,-3,-12,-9);
-   p(shade,-13,-27,-7,-34,7,-34,13,-27,10,-10,0,-5,-10,-10);
-   b(-11,-27,22,8,k);pair(()=>{b(3,-25,6,blink?1:4,tone);b(4,-25,4,1,ice)});
-   gem(0,-13,7,8,tone);shine(c,0,-15,3);
-   if(s.gleaming)prismArt(c,0,-13,4)
- }else if(id===1){
-   pair(()=>{
-     for(let j=0;j<3;j++){
-       const x=17+j*3,y=-8-j*8+bob;
-       o(x,y,5,7,k);o(x,y,4,6,jewel);b(x-2,y-4,2,2,ice)
-     }
-   });
-   tideSlime(c,t,bob,blink,u,pulse,ti);
-   c.translate(0,bob-round(pulse*3));
-   pair(()=>{p(k,5,-27,13,-41,13,-34,21,-39,16,-24);p(gold,7,-27,12,-37,12,-32,19,-36,15,-25)});
-   o(0,-31,12,10,k);o(0,-31,11,9,jewel);o(0,-32,8,6,ice);
-   o(round(3*Math.sin(t*.003)),-32,4,5,shade);b(-2,-35,3,2,ice);
-   gem(0,-42,5,6,gold);pair(()=>gem(16,-23,4,5,gold))
- }else if(id===2){
-   c.translate(0,-22+bob);
-   if(flights.length)glow(c,0,0,40,ti?'#bafaff':'#ffdf62');
-   pair(()=>{for(let j=0;j<4;j++){
-     const y=-8+5*j,x=27-j*2;
-     p(k,6,y,x,y-10+bob,x-2,y,7,y+7);p(j%2?gold:jewel,8,y+1,x-2,y-7+bob,x-3,y,8,y+5)
-   }});
-   for(let j=0;j<8;j++){
-     c.save();c.rotate(j*Math.PI/4);gem(0,-14,6,j%2?6:9,j%2?jewel:gold);c.restore()
+// Satellites travel behind the star on the far side and below its eyes on the near side.
+function starCompanions(c,t,front,ti){
+ const [b,o]=brush(c);
+ for(let j=0;j<2;j++){
+   const a=t*.00078+j*Math.PI;
+   if((Math.sin(a)>=0)!==front)continue;
+   const x=round(22*Math.cos(a)),y=round(13*Math.sin(a)-6*Math.cos(a));
+   if(j){
+     o(x,y,3,3,'#161633');o(x,y,2,2,'#b2a3da');o(x-1,y-1,1,1,'#fffce9');b(x+1,y,1,1,'#797cab')
+   }else{
+     o(x,y,5,5,'#111d44');o(x,y,4,4,ti?'#678fd5':'#3369c5');o(x-1,y-1,3,3,ti?'#8feaff':'#48caff');
+     b(x-3,y-2,4,2,ti?'#e6ffff':'#92ffb6');b(x-2,y,2,2,ti?'#cfffff':'#48d388');b(x+2,y,2,2,ti?'#ceffff':'#6efca0');
+     b(x-1,y-3,2,1,'#fff')
    }
-   o(0,0,14,14,k);o(0,0,13,13,jewel);o(0,-2,12,11,flights.length?ice:gold);eyes(-4);
-   for(let j=0;j<3;j++){const a=t*.002+j*2.094;shine(c,21*Math.cos(a),20*Math.sin(a),3,ice)}
- }else if(id===3){
-   if(u>0&&u<.96&&!rareShuffle){riffle(c,u);return}
-   c.translate(0,bob);
-   pair(()=>{for(let j=0;j<3;j++){
-     c.save();c.translate(17+j*2,-28+j*8);c.rotate(.47+j*.17);
-     b(-6,-10,12,21,k);b(-5,-9,10,19,gold);b(-4,-8,8,17,shade);gem(0,0,4,6,jewel);c.restore()
-   }});
-   b(-14,-34,28,35,k);b(-12,-32,24,31,shade);
-   for(let j=0;j<3;j++)b(-11,-7+j*2,22,1,gold);
-   b(-12,-32,24,24,ti?ice:'#fff0cd');pair(()=>b(9,-29,2,4,shade));
-   p(ti?'#55c5ff':'#fc527f',-11,-21,-9,-26,-4,-27,0,-24,5,-27,10,-24,11,-21,0,-10);
-   eyes(-22);pair(()=>{p(k,0,-29,0,-47,8,-38,16,-45,12,-29);p(gold,0,-31,0,-44,8,-36,14,-42,11,-31)});
-   gem(0,-36,5,7,jewel);if(rareShuffle&&u>0&&u<1)luckyDraw(c,u,pulse)
- }else{
-   pair(()=>{
-     p(k,7,-15,26,-34,25,-23,21,-15,24,-14,12,-6);
-     p(ice,9,-15,24,-30,22,-21,17,-14,21,-14,12,-8);
-     gem(20,-16,5,7,jewel)
-   });
-   strawberryCalf(c,t,bob,blink,u,pulse,ti);
-   c.translate(0,bob);
-   pair(()=>{p(k,6,-33,18,-40,20,-46,23,-37,14,-29);p(gold,8,-33,19,-39,20,-42,21,-37,14,-31)});
-   gem(0,-38,5,8,jewel);
-   b(-10,-11,20,3,shade);gem(0,-9,5,6,gold)
  }
 }
 function petArt(c,id,x,y,t,look=s.petLook[id]){
@@ -1880,7 +1975,7 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
  const [b,o,p,l]=brush(c),outline='#0a0d28',blink=(t+id*1200)%4250<125;
  const bob=Math.round(Math.sin(t*.0037+id)*1.25);
  const u=bound((t-reactions[id])/(id===3?(rareShuffle?1500:1080):850),0,1),pulse=Math.sin(Math.PI*u);
- const ti=!!(look&FINISH),third=!!(look&ASCENDED),evolved=third||!!(look&FORM);
+ const ti=!!(look&FINISH),apex=!!(look&APEX),third=apex||!!(look&ASCENDED),evolved=third||!!(look&FORM);
  if(look&AURA){
    glow(c,0,-21,33+3*Math.sin(t*.005),'#ffb53683');
    for(let j=0;j<12;j++){
@@ -1895,21 +1990,30 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
    for(let j=0;j<3;j++)shine(c,(j%2?1:-1)*(17+j*2),-5-((t*.011+j*14)%35),1.5+Math.sin(t*.006+j),'#ceffff')
  }
  if((look&RAD)||(id===0&&s.radiated))radiation(c,0,-22,26,t);
- if(look&APEX){apexPet(c,id,t,bob,blink,u,pulse,ti);c.restore();return}
- if(third&&id===4){strawberryCalf(c,t,bob,blink,u,pulse,ti);c.restore();return}
+ if(third&&id===4){strawberryCalf(c,t,bob,blink,u,pulse,ti,apex);c.restore();return}
  if(id===1&&evolved){
    tideSlime(c,t,bob,blink,u,pulse,ti);
    if(third){
      // A living coral crown and two little jelly satellites.
      const y=-32-round(Math.sin(t*.004)*2+5*pulse*Math.sin(5*Math.PI*u));
      for(let j of [-1,1]){
+       if(apex){
+         const x=j*19,h=y+4+round(2*Math.sin(.003*t+j));
+         o(x,h,6,7,outline);o(x,h,5,6,ti?'#71c6ef':'#29c883');o(x,h-2,5,4,ti?'#bffaff':'#99ffac');
+         b(x-3,h-5,3,1,'#fff');for(let d of [-2,2])b(x+d,h-2,1,3,outline);
+         b(x-1,h+2,3,1,outline);b(x,h+3,1,1,'#ff97cb');
+         o(x-j*2,h-10,2,2,outline);o(x-j*2,h-10,1,1,ti?'#adffff':'#87ffbc');
+         continue
+       }
        o(j*19,y+5+j*bob,6,6,outline);o(j*19,y+5+j*bob,5,5,ti?'#a2edff':'#8dffab');
        for(let k of [-2,2])b(j*19+k,y+4+j*bob,1,3,outline);
        b(j*19-2,y+2+j*bob,2,1,'white')
      }
      p(outline,-12,y+3,-14,y-9,-6,y-4,0,y-13,6,y-4,14,y-9,12,y+3);
      p(ti?'#e0faff':'#ffce70',-11,y+2,-12,y-6,-6,y-2,0,y-11,6,y-2,12,y-6,11,y+2);
-     b(-10,y,21,2,ti?'#6291c6':'#e47a42');o(0,y-2,4,4,outline);o(0,y-2,3,3,ti?'#72fdff':'#fe83bb');shine(c,0,y-3,2)
+     b(-10,y,21,2,ti?'#6291c6':'#e47a42');o(0,y-2,4,4,outline);o(0,y-2,3,3,ti?'#72fdff':'#fe83bb');shine(c,0,y-3,2);
+     if(apex)for(const d of [-1,1]){b(8*d-1,y-2,3,2,ti?'#527ee3':'#dd5e84');b(8*d,y-2,1,1,'white');o(15*d,-13+bob,2,2,ti?'#aceeff':'#74ffc7');b(15*d-1,-14+bob,1,1,'white')}
+     if(apex)slimePups(c,t,ti)
    }
    c.restore();return
  }
@@ -1941,10 +2045,14 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
  }
  if(third){
    for(const j of [-1,1]){
-     quartz(j*14,-17,6,20,j*5);quartz(j*18,-12,5,14,j*5);
+     if(apex){
+       quartz(j*12,-18,7,27,j*4);quartz(j*17,-14,5,23,j*4);
+       p(gems[0],j*12,-42,j*16,-45,j*14,-40,j*11,-33);
+       b(j*16-1,-42,2,3,'white');b(j*21-1,-34,2,4,gems[0])
+     }else{quartz(j*14,-17,6,20,j*5);quartz(j*18,-12,5,14,j*5)}
      plate(j*18-6,-20,12,15)
    }
-   quartz(0,-30,6,16,0)
+   quartz(0,-30,apex?9:6,apex?18:16,0)
  }
  rock(-11,-8,10,8);rock(2,-8,10,8);
  c.translate(0,bob);
@@ -1955,7 +2063,10 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
  b(dx-3,-6+dy,6,1,'#35445f');b(dx,-10+dy,1,4,'#b7c4ce')
  }
  p(outline,-6,-14,0,-18,6,-14,0,-7);p(gems[1],-4,-14,0,-16,4,-14,0,-9);b(-1,-15,3,3,'#ecffff');
- quartz(-5,-26,4,10,-5);quartz(6,-26,4,10,4);quartz(0,-27,4,13,1);
+ if(apex){
+   quartz(-6,-26,4,12,-2);quartz(6,-26,4,12,2);
+   p(gems[0],-6,-42,0,-46,-3,-40,-5,-34);b(-4,-41,1,5,'#fff')
+ }else{quartz(-5,-26,4,10,-5);quartz(6,-26,4,10,4);quartz(0,-27,4,13,1)}
  // Weathered brow with an uneven crown and deep eye sockets.
  p(outline,-12,-23,-9,-29,-2,-32,7,-31,12,-26,11,-19,6,-14,-5,-14,-10,-17);
  p((ti?'#566ca3':'#465069'),-11,-23,-8,-28,-1,-31,7,-30,11,-26,10,-19,5,-15,-4,-15,-9,-17);
@@ -1979,7 +2090,12 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
  }
  if(third){
    for(const j of [-1,1]){plate(j*13-8,-23+j*bob,16,9);b(j*13-4,-18+j*bob,8,2,gems[1])}
-   p(outline,-9,-12,0,-20,9,-12,0,-4);p(gems[2],-7,-12,0,-18,7,-12,0,-6);p(gems[1],-5,-12,0,-17,5,-12,0,-8);shine(c,0,-13,3)
+   p(outline,-9,-12,0,-20,9,-12,0,-4);p(gems[2],-7,-12,0,-18,7,-12,0,-6);p(gems[1],-5,-12,0,-17,5,-12,0,-8);shine(c,0,-13,3);
+   if(apex)for(const d of [-1,1]){
+     shoulderFire(c,d*16,-23+d*bob,t,ti);
+     const x=d*15,y=-15+d*bob,hot=ti?'#63faff':'#ff702d';
+     glow(c,x,y+3,7,hot+'86');l(x,y,x-2*d,y+3,hot,2);l(x-2*d,y+3,x+d,y+6,hot,2);b(x-1,y+3,2,2,ti?'#fff':'#ffed8c')
+   }
  }
  if(s.gleaming){glow(c,0,-34,16,'#ffc04085');prismArt(c,0,-13,4);for(let j=0;j<4;j++)shine(c,14*Math.sin(t*.002+j*1.57),-32+7*Math.cos(t*.002+j*1.57),2+Math.sin(t*.006+j*2),'#fff8ad')}
  }else if(id===1){
@@ -2027,6 +2143,7 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
    }
    o(0,-23,11,3,outline);o(0,-23,10,2,ti?'#a6feff':'#ffda74');o(0,-23,7,1,'#324575');shine(c,6,-24,2)
  }
+ if(apex)starCompanions(c,t,false,ti);
  // Layered five-point star, cut amber facets and a pale upper rim.
  p(outline,0,-18,2,-17,7,-7,18,-6,19,-4,11,5,12,15,10,16,0,11,-10,16,-12,15,-11,5,-19,-4,-18,-6,-7,-7,-2,-17);
  p((ti?'#596aa9':'#df6128'),0,-17,6,-6,18,-5,10,4,11,15,0,9,-11,15,-10,4,-18,-5,-6,-6);
@@ -2052,7 +2169,9 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
    // The field also draws thick damage text. Never inherit its stroke width.
    c.lineWidth=1;c.strokeStyle=ti?'#b9f8ff':'#fff1a2';
    c.beginPath();c.ellipse(0,0,25,7,0,0,Math.PI);c.stroke();
-   shine(c,round(Math.cos(t*.003)*25),round(Math.sin(t*.003)*7),3,(ti?'#cfffff':'#fff5b7'));c.restore()
+   if(!apex)shine(c,round(Math.cos(t*.003)*25),round(Math.sin(t*.003)*7),3,(ti?'#cfffff':'#fff5b7'));
+   c.restore();
+   if(apex)starCompanions(c,t,true,ti)
  }
 
 
@@ -2104,6 +2223,11 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
      b(-5,-8,11,16,outline);b(-4,-7,9,14,trim[2]);p(j===1?'#c74065':outline,-3,0,0,-4,3,0,0,4);c.restore()
    }
  }
+ if(apex){
+   const light=.5+.5*Math.sin(t*.0036);
+   glow(c,0,-38,7+light*3,ti?'#74feff96':'#ff678896');
+   b(-1,-40,2,2,ti?'#fff':'#ffedcf');chipStacks(c,ti)
+ }
  if(rareShuffle&&u>0&&u<1)luckyDraw(c,u,pulse);
  }else if(id===4){
    // Folded paper carton, foil ridge and a strawberry milk band.
@@ -2127,15 +2251,12 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
      p((ti?'#243a75':'#9d345c'),-6,-31,-2,-35,2,-31,-2,-27);o(-2,-31,2,2,(ti?'#86ffff':'#ff97b9'));
      b(12,-39,3,12,(ti?'#ecfcff':'#fff7ee'));b(12,-39,8,3,(ti?'#ecfcff':'#fff7ee'));b(12,-35,3,2,(ti?'#60ccff':'#fd4d76'))
    }
-   if(pulse>.01)for(let j=0;j<12;j++){
-     const x=(j-5.5)*5*u,y=-36+34*u*u-(16+j%4*5)*pulse;
-     o(x,y,2,3,'#88bafa');o(x,y-1,1,2,'white')
-   }
+   milkSpray(c,u,evolved?16:2,evolved?-37:-39)
  }
  c.restore()
 }
 const petStart=[48,94,398,445,349],petHeights=[40,28,35,36,40];
-const petHeight=i=>s.petLook[i]&APEX?48:s.petLook[i]&ASCENDED?[46,45,44,47,46][i]:(s.petLook[i]&FORM)?[40,40,35,40,41][i]:petHeights[i];
+const petHeight=i=>s.petLook[i]&(APEX|ASCENDED)?[46,45,44,47,46][i]:(s.petLook[i]&FORM)?[40,40,35,40,41][i]:petHeights[i];
 const walkers=petStart.map((x,i)=>({x,y:0,depth:0,vx:0,vy:0,air:false,dir:i%2?1:-1,wait:0,steps:0,hop:0,button:null}));
 const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 let groundSpan=24;
@@ -2277,7 +2398,8 @@ function groundPets(time){
    }
    if(carry?.i!==i){s.petX[i]=round(p.x);s.petDepth[i]=p.depth}
    const x=round(p.x),y=round(p.y);
-   oval(g,x,floor,Math.max(6,17-round((floor-y)*.06)),3,'#0a0928c9');petArt(g,i,x,y,time);
+   oval(g,x,floor,Math.max(6,17-round((floor-y)*.06)),3,'#0a0928c9');
+   drawWalkingPet(g,i,s.petLook[i],x,y,floor,time,s.roam&&time>p.wait&&!p.air&&carry?.i!==i?p.dir:0);
    p.button.style.left=x/W*100+'%';p.button.style.top=(y-petHeight(i)/2)/H*100+'%';
    p.button.style.height=(petHeight(i)+7)/H*100+'%';
    p.button.style.zIndex=rank+1
@@ -3538,7 +3660,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release41","2026-12-17","Radiated pets, ores and planetary meteors","Changed [Pets,Cards] pet labels to name each effect and show the Deck’s per-card rate in Per Level and rank count in Total.","Added [Stars,Mining] Radiated Ore to the Dying Star Shop for +0.10% chance per rank, up to 10%.","Added [Mining] 5× ore from Radiated nodes, stacking with Titanium and Gleaming for 18.75× ore.","Added [Mining,Pets] green particle orbits on Radiated ore and matching Ore Golem crystals.","Added [Skills] Radiated Pets after Gleaming Pets for 50 credits.","Added [Pets,Cards] Stage III fusion at the Stage II cap with 30 fresh matching cards and 500 Pet Points per pet.","Added [Pets] double the Stage II level cap and 0.1× its base level chance at Stage III.","Added [Pets] five new Stage III forms and an independent Radiated switch that stacks with Titanium and Gleaming.","Added [Alerts,Cards] Stage III card recaps up to 30/30.","Added [Alerts,Pets] Radiated max-level highlights.","Added [Pets,Planets] +0.1% stone income per Stage III Ore Golem level.","Added [Pets,Mining] +0.001% double mining XP chance per Stage III Slime level.","Added [Pets,Planets] +0.001% meteor chance per Stage III Star level.","Added [Pets,Cards] 2× card power for the Stage III Deck of Cards, rising to 2.5× at max level.","Added [Pets,Zones] −0.01% zone clear requirements per Stage III Carton of Milk level.","Added [Planets] clickable meteor impacts on the surface with a base 20% chance every 10 seconds.","Added [Planets] offline meteor arrivals after your first landing, with six spaces by default.","Added [Planets] Meteor Shards, stone, biomass, research, alloy and mining credits from impacts.","Added [Planets] an independent 2.5% chance for each wildlife species per meteor opened.","Added [Planets] permanent shard upgrades for spawn speed, yield, twin impacts and capacity up to 12.","Added [Stats] meteor readings, Radiated bonuses and updated completion goals."],
+["release42","2026-12-17","Stage III pet designs and walking effects","Changed [Pets] Stage III forms to retain Stage II proportions and movement.","Changed [Pets] Ore Golem crystals to larger clusters with magma seams on the gauntlets.","Added [Pets] animated flames above the Ore Golem shoulder plates.","Changed [Pets] Slime companions to bouncing droplets with tiny faces.","Added [Pets] two little slimes hopping at ground level.","Added [Pets] a planet and moon orbiting the Stage III Star.","Added [Pets] a soft crown gem glow to the Stage II Deck design at Stage III.","Added [Pets] stacks of poker chips beside the Deck.","Changed [Pets] Carton of Milk horns to curl and its bell to flare.","Added [Pets] fading milk drips when the Stage III calf walks.","Changed [Pets] the milk level-up splash to thin streams and falling droplets.","Added [Pets] drifting smoke and embers to the walking Stage III Ore Golem.","Added [Pets] a fading trail of slime to the walking Stage III Slime.","Added [Pets] a short shooting star trail to the walking Stage III Star.","Added [Pets] tumbling poker chips behind the walking Stage III Deck.","Added [Pets] a swishing tail to the Stage III calf.","Fixed [Pets] Ore Golem smoke and embers disappearing behind its shoulder crystals."],
+["63a8a53","2026-12-17","Radiated pets, ores and planetary meteors","Changed [Pets,Cards] pet labels to name each effect and show the Deck’s per-card rate in Per Level and rank count in Total.","Added [Stars,Mining] Radiated Ore to the Dying Star Shop for +0.10% chance per rank, up to 10%.","Added [Mining] 5× ore from Radiated nodes, stacking with Titanium and Gleaming for 18.75× ore.","Added [Mining,Pets] green particle orbits on Radiated ore and matching Ore Golem crystals.","Added [Skills] Radiated Pets after Gleaming Pets for 50 credits.","Added [Pets,Cards] Stage III fusion at the Stage II cap with 30 fresh matching cards and 500 Pet Points per pet.","Added [Pets] double the Stage II level cap and 0.1× its base level chance at Stage III.","Added [Pets] five new Stage III forms and an independent Radiated switch that stacks with Titanium and Gleaming.","Added [Alerts,Cards] Stage III card recaps up to 30/30.","Added [Alerts,Pets] Radiated max-level highlights.","Added [Pets,Planets] +0.1% stone income per Stage III Ore Golem level.","Added [Pets,Mining] +0.001% double mining XP chance per Stage III Slime level.","Added [Pets,Planets] +0.001% meteor chance per Stage III Star level.","Added [Pets,Cards] 2× card power for the Stage III Deck of Cards, rising to 2.5× at max level.","Added [Pets,Zones] −0.01% zone clear requirements per Stage III Carton of Milk level.","Added [Planets] clickable meteor impacts on the surface with a base 20% chance every 10 seconds.","Added [Planets] offline meteor arrivals after your first landing, with six spaces by default.","Added [Planets] Meteor Shards, stone, biomass, research, alloy and mining credits from impacts.","Added [Planets] an independent 2.5% chance for each wildlife species per meteor opened.","Added [Planets] permanent shard upgrades for spawn speed, yield, twin impacts and capacity up to 12.","Added [Stats] meteor readings, Radiated bonuses and updated completion goals."],
 ["f938636","2026-12-17","Card damage rebalance","Changed [Pets,Cards] Stage II Deck of Cards damage from +0.01% to +0.0001% per pet level per card rank (99% reduction).","Changed [Mining,Cards] Damage per Card Owned from +0.01% to +0.005% per upgrade level per card rank (50% reduction).","Changed [Pets] small Deck damage values to show up to four decimal places."],
 ["55da41d","2026-12-17","Built-in changelog updates","Fixed [Settings,Cards] missing card previews and other recent update notes when GitHub history is unavailable."],
 ["ce52acd","2026-12-17","Card bonus previews","Added [Cards] a hover preview showing current bonuses or Rank 1 values for unowned cards.","Added [Cards] a click prompt under each bonus preview.","Added [Cards] keyboard previews with Escape to dismiss."],
@@ -3581,7 +3704,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.41';
+const bundledCount=flightLog.length,logCache='stardrift.history.42';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
