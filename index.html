@@ -329,6 +329,12 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 #head.collecting .title{padding:0 4px}
 #dock:has(.collecting) #list{padding:11px;container-type:inline-size}
 .album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;flex:none}
+#cardTip{position:fixed;z-index:2000;pointer-events:none;width:min(224px,calc(100vw - 16px));border:1px solid var(--tone);border-radius:9px;padding:11px 13px;background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 14%,#10182f),#090f26 85%);box-shadow:0 6px 20px #020516bc,inset 0 2px #ffffff14;color:#f4f7ff;font:600 13px/1.4 system-ui}
+#cardTip header{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--tone);background:none;font-size:14px;border:0;border-bottom:1px solid #ffffff29;margin-bottom:7px;padding-bottom:6px}
+#cardTip header b{font:700 11px Consolas,monospace;white-space:nowrap}
+#cardTip div{display:flex;gap:7px;text-transform:capitalize;align-items:baseline;margin:3px 0}
+#cardTip div b{font:700 13px Consolas,monospace;color:var(--tone)}
+#cardTip small{display:block;color:#bccbe9;font-size:11px;margin-top:8px;text-align:center}
 @container(min-width:455px){.album{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .collectible{min-width:0;position:relative;isolation:isolate;overflow:hidden;aspect-ratio:.703;display:flex;align-items:center;flex-direction:column;justify-content:space-between;gap:0;padding:5px 5px 9px;clip-path:none;border:2px solid var(--tone);border-radius:9px;color:var(--tone);background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 34%,#10152f),#10162e 67%);box-shadow:0 3px #05081c,inset 0 0 0 2px #10132a;letter-spacing:0;text-transform:none}
 .collectible:before{content:"";position:absolute;inset:4px;border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);border-radius:5px;pointer-events:none}
@@ -724,6 +730,7 @@ dialog:has(.logBook){width:min(560px,94vw)}
 <section id="baseDock" class="panel"><div id="baseTabs"></div><div id="baseHeading"></div><div id="baseList"></div></section></div>
 <footer><span id="hint">Hold the landscape or Space to keep swinging</span><span id="save">● Autosave on</span></footer></div>
 <dialog id="modal"></dialog><div hidden id="toast"></div>
+<div hidden id="cardTip" role="tooltip"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), put=(id,v)=>{if($(id).cache!==v){$(id).innerHTML=v;$(id).cache=v}};
@@ -3043,6 +3050,7 @@ function colonyAction(op){
  baseView();hud();save()
 }
 function land(){
+ hideCardTip();
  held=false;colonyMode=true;const c=base();c.started=true;plot=c.site*6+plot%6;
  document.body.classList.add('onPlanet');baseView();save();window.scrollTo(0,0)
 }
@@ -4589,7 +4597,7 @@ function card(i){
  if(s.hideMax&&max)return '';
  const art=collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
  const name=cardName(collection,i),source=cardSource(i);
- return '<button class="collectible '+(max?'gilded':rank?'':'unfound')+'" style="--tone:'+cardTone(i)+'" data-do="inspect'+i+'" title="'+source+'" aria-label="'+name+', '+rank+'/10. '+source+'">'+
+ return '<button class="collectible '+(max?'gilded':rank?'':'unfound')+'" style="--tone:'+cardTone(i)+'" data-do="inspect'+i+'" data-card="'+i+'" aria-label="'+name+', '+rank+'/10. '+source+'">'+
    '<span class="serial">'+String(i+1).padStart(2,'0')+'</span><div class="illustration">'+art+'</div><strong>'+name+'</strong>'+
    '<span class="rank">'+(max?'✦ MAX ':'')+rank+'/10</span><span class="pips">'+Array.from({length:10},(_,j)=>'<i class="'+(j<rank?'lit':'')+'"></i>').join('')+'</span></button>'
 }
@@ -4597,15 +4605,62 @@ function cardHead(){
  const ranks=cardGroups()[collection];
  return '<div class="tabs">'+collections.map((name,i)=>'<button data-do="album'+i+'" class="'+(collection===i?'selected':'')+'">'+name+'</button>').join('')+'</div><div class="title"><h2>'+collections[collection]+' cards</h2><span class="tag">'+ranks.filter(Boolean).length+' / '+ranks.length+'</span></div>'
 }
-function inspectCard(i){
- const travel=collection===0&&s.z!==i?button('visit'+i,i>furthest()?'Zone locked':'Travel to '+zones[i][0],false,i>furthest()):'';
- const rank=cardGroups()[collection][i];
- const stats=collection===0?[['XP',1],['Pickaxe damage',.01],['Credit income',.1]]:
+function cardStats(i){
+ return collection===0?[['XP',1],['Pickaxe damage',.01],['Credit income',.1]]:
    collection===1?petLabels[i].slice(0,1+s.evolved[i]).map(label=>[label,1]):
    collection===2&&i===1?[['5× dying star chance',.1],['Dying star yield',1]]:
    collection===2?[['Star yield',1],['Spawn speed',.05]]:
    i<2?[['All pet effects',.1]]:i===2?[['Pet level chance',.1]]:[['Pickaxe damage',.1]];
- const pct=n=>'+'+(n*cardScale()).toFixed(2)+'%';
+}
+const cardPercent=n=>'+'+(n*cardScale()).toFixed(2)+'%';
+const cardTip=$('cardTip');
+let previewCard=null;
+function hideCardTip(){
+ previewCard?.removeAttribute('aria-describedby');
+ previewCard=null;cardTip.hidden=true
+}
+function showCardTip(el){
+ if(!el||$('modal').open||!el.isConnected)return hideCardTip();
+ if(previewCard!==el)hideCardTip();
+ previewCard=el;
+ const i=Number(el.dataset.card),rank=cardGroups()[collection][i];
+ const rows=cardStats(i).map(([label,v])=>'<div><b>'+cardPercent(v*(rank||1))+'</b>'+label+'</div>').join('');
+ cardTip.style.setProperty('--tone',rank===10?'#ffdc70':cardTone(i));
+ put('cardTip','<header>'+cardName(collection,i)+'<b>'+(rank?'Rank '+rank+'/10':'At Rank 1')+'</b></header>'+rows+'<small>click me for more details!</small>');
+ el.setAttribute('aria-describedby','cardTip');cardTip.hidden=false;
+ const rect=el.getBoundingClientRect(),w=cardTip.offsetWidth,h=cardTip.offsetHeight;
+ let x=rect.left-w-10,y=rect.top+(rect.height-h)/2;
+ if(x<8){
+   x=rect.right+10;
+   if(x+w>innerWidth-8){
+     x=rect.left+(rect.width-w)/2;
+     y=rect.top>=h+18?rect.top-h-10:rect.bottom+10
+   }
+ }
+ cardTip.style.left=bound(x,8,innerWidth-w-8)+'px';
+ cardTip.style.top=bound(y,8,innerHeight-h-8)+'px'
+}
+const albumList=$('list');
+albumList.addEventListener('pointerover',e=>{
+ if(e.pointerType==='touch')return;
+ const card=e.target.closest('[data-card]');
+ if(card&&card!==previewCard)showCardTip(card)
+});
+albumList.addEventListener('pointerout',e=>{
+ if(previewCard&&!previewCard.contains(e.relatedTarget))hideCardTip()
+});
+albumList.addEventListener('focusin',e=>{
+ if(e.target.matches('[data-card]:focus-visible'))showCardTip(e.target)
+});
+albumList.addEventListener('focusout',hideCardTip);
+window.addEventListener('scroll',hideCardTip,true);
+window.addEventListener('resize',hideCardTip);
+window.addEventListener('blur',hideCardTip);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')hideCardTip()});
+function inspectCard(i){
+ const travel=collection===0&&s.z!==i?button('visit'+i,i>furthest()?'Zone locked':'Travel to '+zones[i][0],false,i>furthest()):'';
+ const rank=cardGroups()[collection][i];
+ const stats=cardStats(i),pct=cardPercent;
  const detail=stats.map(([label,v])=>'<div><span>'+label+'</span><b>'+pct(v)+'</b><b>'+pct(v*rank)+'</b></div>').join('');
  const art=collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
  const info=collection===2&&i===1?'A 5× catch multiplies the entire dying star reward.':collection===1?(s.evolved[i]?s.evolved[i]===2?'Stage II · All three effects active.':'Stage I · '+s.fusionCards[i]+'/10 New Cards for Stage II.':'Fuse at max pet level and rank 10 to unlock '+petLabels[i][1]+'.'):collection===3&&i===2?'Adds percentage points to pet level rolls.':collection===0?'Credit income increases ore sale prices.':'';
@@ -4705,6 +4760,7 @@ function render(){
  $('head').classList.toggle('workshop',tab===0||tab===2||tab===5||tab===9);$('head').classList.toggle('customizing',tab===6);$('head').classList.toggle('collecting',tab===4);put('head',tab===5?prestigeHead(right):tab===9?statsHead():tab===0?workshopHead(right):tab===2?starHead(right):tab===4?cardHead():tab===6?skinHead():'<h2>'+title+'</h2>'+right);
  if((tab===3||tab===4)&&!s.classic&&(recaps[tab]||mailFor(tab).length))html='<button class="receipt" data-do="recap">'+(mailFor(tab).length?'New updates · '+mailFor(tab).length:'Last recap')+'</button>'+html;
  let list=$('list'),pos=list.scrollTop;list.classList.toggle('permanentShop',tab===5&&prestigeTab>0);list.classList.toggle('petList',tab===3);put('list',html);list.scrollTop=pos;if(tab===3)showBuddies(performance.now());if(tab===6)showSkins(performance.now());paint();paintLoadout()
+ if(previewCard)showCardTip(previewCard);
  if(tab===2)updateStarCounters();
  if(tab===3&&$('modal').open&&$('modal').querySelector('.forgePrice')){
    const i=+$('forgeScene').dataset.pet,counts=[petLevel(i),fusionRank(i),s.petPoints],goals=[petCap(i),10,fusionCost[s.evolved[i]]];
@@ -4715,6 +4771,7 @@ function render(){
  }
 }
 function dialog(title,body,tone){
+ hideCardTip();
  const m=$('modal');m.classList.toggle('cardFace',!!tone);
  m.style.setProperty('--tone',tone||'#79f5ed');m.setAttribute('aria-label',title);
  m.innerHTML='<div class="title"><h2>'+title+'</h2></div>'+body;
