@@ -14,13 +14,27 @@ In **Pets**, turn on **Free roam** to let pets wander across the ground. Tap a p
 
 All tools deal damage at the end of the same swing interval, including the Bubbling Potion. Its flight and splash are visual effects.
 
+## Stage 1 pet evolution
+
+Learn **Pet Evolution** for 10 credits after one rank of Trailblazer. Each pet level, including the initial unlock, earns one Pet Point. Existing saves receive credit for their current levels. Successful rolls at the cap still roll for matching cards and Milk. Duplicate card drops at rank 10 still roll for Deck levels.
+
+In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 100 Pet Points. The fused card keeps its album rank and bonus. Evolution keeps all levels, halves future level odds and survives prestige. Choose Original or Titanium under Appearance at any time without affecting stats.
+
+| Pet | Base cap → Titanium | Base effect | Added at Stage 1 |
+| --- | --- | --- | --- |
+| Ore Golem | 200 → 300 | Sale price | Pickaxe damage |
+| Slime | 600 → 900 | XP | Prestige points |
+| Star | 500 → 750 | Star yield | Star spawn speed |
+| Deck of Cards | 300 → 450 | Card drop chance | Card effects |
+| Carton of Milk | 100 → 150 | Other pets' level chances | Pickaxe damage |
+
 ## Mining and pets
 
 - **Mining** drops the local ore, including during offline play. Normal nodes yield 2 ore in zones 1–4, 4 in zones 5–8, 6 in zones 9–12 and 8 in zones 13–14.
 - **Auction House** lets you sell raw ore or buy it for at least 15% above your current sell price, including all credit bonuses. Mine each mineral once per prestige to unlock buying it, even if you sell or refine your entire supply. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
 - **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets opens the colony.
 - **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** give 50% more ore. This upgrade resets on prestige.
-- **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
+- **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances. Titanium adds 0.10% pickaxe damage per level.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
 Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, Bone Reaper adds 5% XP, and Bubbling Potion removes 5% of the base respawn time.
@@ -29,7 +43,7 @@ Basic mining recipes use only unlocked minerals from the first eight zones. Cosm
 
 Tap an ore or bar in an upgrade cost to travel to the zone that drops the mineral. Bars still need to be crafted in the Refinery. Use ▲ and ▼ to move to the next or previous unlocked zone. Returning to an earlier zone pauses Auto Travel.
 
-In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All eleven skills cost 343 credits in total to master and survive prestige. Ascend follows Supernova and costs 10 credits per rank. It adds 10% prestige points per rank up to +200%, multiplying the existing reward before rounding. After Collector, learn **Trailblazer** for 5 credits per rank. Each rank reduces the original node requirement for every zone by 1%, up to 20%. The resulting requirement rounds down.
+In **Skills**, select a node to see its effect and requirements. Start with First strike and follow the three paths to Supernova. All twelve skills cost 353 credits in total to master and survive prestige. Ascend follows Supernova and costs 10 credits per rank. It adds 10% prestige points per rank up to +200%, multiplying the existing reward before rounding. After Collector, learn **Trailblazer** for 5 credits per rank. Each rank reduces the original node requirement for every zone by 1%, up to 20%. The resulting requirement rounds down.
 
 Learn **Supply line** after Broker for 8 credits. Turn on **Cover missing materials** in Mining Upgrades to use available materials first and pay 5× the Auction House buy price for the shortfall. A missing bar costs as much as five missing ore. The listed credit total includes this fee. This option starts off and never adds ore to your inventory or unlocks market purchases.
 
