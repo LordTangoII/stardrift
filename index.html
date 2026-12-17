@@ -3311,7 +3311,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release39","2026-12-17","Built-in changelog updates","Fixed [Settings,Cards] missing card previews and other recent update notes when GitHub history is unavailable."],
+["release40","2026-12-17","Card damage rebalance","Changed [Pets,Cards] Stage II Deck of Cards damage from +0.01% to +0.0001% per pet level per card rank (99% reduction).","Changed [Mining,Cards] Damage per Card Owned from +0.01% to +0.005% per upgrade level per card rank (50% reduction).","Changed [Pets] small Deck damage values to show up to four decimal places."],
+["55da41d","2026-12-17","Built-in changelog updates","Fixed [Settings,Cards] missing card previews and other recent update notes when GitHub history is unavailable."],
 ["ce52acd","2026-12-17","Card bonus previews","Added [Cards] a hover preview showing current bonuses or Rank 1 values for unowned cards.","Added [Cards] a click prompt under each bonus preview.","Added [Cards] keyboard previews with Escape to dismiss."],
 ["0bc727f","2026-12-17","Compact General Settings","Changed [Settings] Game & Guide to General Settings.","Removed [Settings] the gameplay guide from the settings popup.","Added [Settings] icons beside the three gameplay switches.","Changed [Settings] the save controls to sit side by side."],
 ["9843f53","2026-12-17","Googly eyes for the Slime icon","Fixed [Pets,Settings,Alerts] the Slime icon so both eyes stay open and look in opposite directions."],
@@ -3352,7 +3353,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.39';
+const bundledCount=flightLog.length,logCache='stardrift.history.40';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -3495,7 +3496,8 @@ const stagePower=i=>s.evolved[i]?petPower(i):0;
 const gleamPower=i=>s.evolved[i]===2?petPower(i):0;
 const tripleOreChance=()=>Math.min(1,gleamPower(0)*.0001);
 const xpReduction=()=>1-.999**gleamPower(1);
-const deckDamage=()=>gleamPower(3)*.0001*cardsOwned();
+const deckRankPercent=.0001,miningRankPercent=.005;
+const deckDamage=()=>gleamPower(3)*deckRankPercent*cardsOwned()/100;
 // Preserve previously earned levels for any future cap increases.
 const petLevel=i=>Math.min(s.pets[i],petCap(i));
 const petNames=['Ore Golem','Slime','Star','Deck of Cards','Carton of Milk'];
@@ -3503,12 +3505,12 @@ const petRates=[.0005,.0005,.001,.002,.20];
 // Only the innate chance slows with evolution. Milk never boosts itself.
 const petOdds=i=>Math.min(1,(1+.05*s.pu[9])*(petRates[i]*[1,.5,.2][s.evolved[i]]+(i===4?0:petPower(4)*.0005)+s.miscCards[2]*.001*cardScale()));
 const petUnlock=['Mine a node','Reach player level 2','Catch a shooting star','Find a card','20% on a pet level roll'];
-const petEffects=[[.20,.10,.01],[.10,.05,-.1],[.10,.01,.01],[.01,.01,.01],[.05,.10,.01]];
+const petEffects=[[.20,.10,.01],[.10,.05,-.1],[.10,.01,.01],[.01,.01,deckRankPercent],[.05,.10,.01]];
 const gleamDescriptions=[
  '+0.01% Triple Ore Chance per level, including coated nodes.',
  '−0.1% Remaining XP Required per level, compounded down to a minimum of 1 XP.',
  '+0.01% Dying Star Yield per level.',
- '+0.01% Pickaxe Damage per level per collected album rank.',
+ '+'+deckRankPercent+'% Pickaxe Damage per level per collected album rank.',
  '+0.01% Critical Damage per level.'
 ];
 const petColors=['#72e3ff','#84f691','#ffcf64','#d5a0ff','#9bdcff'];
@@ -3517,7 +3519,7 @@ const petLabels=[['Credits','Damage','Triple Ore'],['XP','Prestige','XP Required
 function petStatText(i,j,unit){
  let n=petEffects[i][j]*(unit?1:petLevel(i))*petBoost(i);
   if(j===2&&i===1)n=-100*(unit?1-.999**petBoost(i):1-need()/levelCost(s.lv));
- if(j===2&&i===3)n*=cardsOwned();
+ if(j===2&&i===3){n*=cardsOwned();if(n<.1)return '+'+(+n.toFixed(4))+'%'}
  return (n<0?'−':'+')+Math.abs(n).toFixed(2)+'%'
 }
 let showUnit=false;
@@ -3779,7 +3781,7 @@ function bonus(i){
 const precise=n=>Number(n.toFixed(8));
 const valueText=n=>n>=1000?fmt(n):String(+n.toFixed(4));
 const cardsOwned=()=>cardGroups().reduce((count,group)=>count+inventoryTotal(group),0);
-const cardDamage=()=>s.up[9]*cardsOwned()/10000;
+const cardDamage=()=>s.up[9]*cardsOwned()*miningRankPercent/100;
 function power(){return precise((1+deckDamage())*(1+s.up[7]/1000)*(1+cardDamage())*(1+s.colony.research[4]*.03)*skillBonus(0)*((1+.25*s.up[0]+.02*s.up[0]**2)*(1+.15*s.pu[0])*(1+s.su[2]*.05)*bonus(0))*(1+perk('damage'))*(1+.001*s.du[0])*(1+stagePower(0)*.001)*(1+stagePower(4)*.001))}
 const titaniumChance=()=>s.up[5]/1000+perk('titanium');
 const gleamOreChance=()=>s.su[9]/1000,gleamStarChance=()=>s.du[4]/1000;
@@ -4036,7 +4038,7 @@ const basic=[
 ['Pickaxe critical damage','bolt',28,1,100,()=>'+0.1% per rank · '+valueText(critDamage()*100)+'% on crit'],
 ['Pickaxe damage','pick',36,1,500,()=>'+0.1% per rank · +'+valueText(s.up[7]/10)+'% now'],
 ['Pickaxe attack speed','clock',32,1,50,()=>'+1% per rank · '+valueText(axeSpeed())+' swings/s'],
-['Damage per card owned','cards',80,1,10,()=>'+0.01% per card rank · '+cardsOwned()+' owned · +'+valueText(cardDamage()*100)+'%'],
+['Damage per card owned','cards',80,1,10,()=>'+'+miningRankPercent+'% per card rank · '+cardsOwned()+' owned · +'+valueText(cardDamage()*100)+'%'],
 ['XP gain','telemetry',20,1,500,()=>'+0.1% per rank · +'+valueText(s.up[10]/10)+'% now'],
 ['Prestige points','core',95,1,10,()=>'+1% per rank · +'+s.up[11]+'% this run'],
 ['Triple refinery craft','bar',65,1,10,()=>'+1% per rank · '+s.up[12]+'% to forge 3 bars instead of 1'],
