@@ -200,6 +200,7 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 #petBox #nextPet{display:flex;align-items:center;gap:6px;text-align:left}
 #petBox canvas{width:38px;height:38px}
 #nextPet span{display:grid;gap:2px}#nextPet small{color:#7dffe3;font:bold 11px Consolas,monospace}
+#nextPet .maxNotice{display:inline}
 #petBox #clearPets{border-left:1px solid #77629180;font-size:11px;color:#ead6ff}
 #clearPets b{display:block;color:#ffd56c;font:bold 15px Consolas}
 #field .petTouch{position:absolute;z-index:1;translate:-50% -50%;width:8%;min-width:24px;cursor:grab;touch-action:none;border:0;background:transparent;box-shadow:none;padding:0;transform:none}
@@ -429,6 +430,9 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .cardFace .detailStats{margin:0;padding:0 6px}.cardFace .detailStats div{padding:8px 0;font-size:12px;grid-template-columns:1fr 23% 23%}
 .cardSource{font-size:13px;margin:10px 0 4px;color:var(--tone)}.cardFace small{font-size:12px;color:#bbcbe6}.cardFace .price{margin-top:8px;width:100%}
 .event div div{color:#bfcae8;font:12px monospace;margin-top:4px}.event strong{white-space:nowrap}
+.maxNotice{font:800 11px Consolas,monospace;color:#ffe686;text-shadow:0 0 7px #ffc74575;white-space:nowrap}
+.maxNotice.finalCap{color:#95ffff;text-shadow:0 0 7px #54dfff80}
+#alerts .maxNotice{font-size:inherit}
 .progressRow,.readings,.progressHero{flex:none;border:1px solid #394c70;background:#141c38;border-radius:8px;padding:10px 13px;font-size:14px}
 .progressHero{background:linear-gradient(110deg,#19435c,#322759);font-size:12px}.progressHero b{display:block;color:#7dffde;font:bold 29px monospace}
 .progressRow{flex-wrap:wrap}.progressRow progress{width:100%;height:7px;accent-color:#62f6e2}.progressRow span,.readings b{color:#86f4da;font:700 13px monospace}
@@ -3380,6 +3384,10 @@ function badge(i){
  const count=mailFor(i).length;
  return s.classic||!count?'':'<span class="badge">'+(count>99?'99+':count)+'</span>'
 }
+function maxNotice(cards,id,level){
+ const final=!cards&&level===petCaps[id]*1.5;
+ return (cards?level===10:level===petCaps[id]||final)?'<span class="maxNotice'+(final?' finalCap':'')+'">(MAX!)</span>':''
+}
 function eventDetails(code,cards){
  if(!cards){
    const id=code%5,lv=Math.floor(code/5);
@@ -3404,7 +3412,7 @@ function showInbox(i,replay=false){
  }
  const rows=Array.from(grouped.values(),({code,first,last,count})=>{
    const [art,name,kind]=eventDetails(code,cards);
-   const range=(cards?'Rank ':'Level ')+(first-1)+' → '+last;
+   const range=(cards?'Rank ':'Level ')+(first-1)+' → '+last+' '+maxNotice(cards,code%5,last);
    return '<div class="event">'+art+'<div><small>'+(cards?kind:first===1?'Unlocked':'Pet')+'</small><b>'+name+'</b><div>'+range+'</div></div><strong>+'+count+'</strong></div>'
  }).join('');
  const title=cards?'Card recap':'Pet recap',html='<div class="events">'+rows+'</div><button class="receipt" data-do="close">Got it · '+mail.length+'</button>';
@@ -3414,12 +3422,16 @@ function showInbox(i,replay=false){
  mail.length=0;save();render()
 }
 function showMail(){
- const alerts=[4,3].filter(i=>mailFor(i).length).map(i=>'<button data-tab="'+i+'">'+icon(i===4?'cards':'pet1')+(i===4?'New cards!':'Pet updates!')+'<b>'+mailFor(i).length+'</b></button>').join('');
+ const alerts=[4,3].filter(i=>mailFor(i).length).map(i=>{
+   const cards=i===4,mail=mailFor(i);
+   const max=mail.some(code=>maxNotice(cards,code%5,cards?code%10+1:Math.floor(code/5)));
+   return '<button data-tab="'+i+'">'+icon(cards?'cards':'pet1')+(cards?'New cards!':'Pet updates!')+(max?'<span class="maxNotice">(MAX!)</span>':'')+'<b>'+mail.length+'</b></button>'
+ }).join('');
  put('alerts',s.classic?'':alerts);
  const code=s.petMail[0],box=$('petBox');box.hidden=!s.classic||!code;
  if(box.hidden)return;
  const i=code%5,lv=Math.floor(code/5);
- put('nextPet',icon('pet'+i)+'<span>'+petNames[i]+'<small>'+(lv===1?'Unlocked!':lv>=petCap(i)?'MAX '+petCap(i)+'/'+petCap(i):'Lv. '+lv+'/'+petCap(i))+' ›</small></span>');
+ put('nextPet',icon('pet'+i)+'<span>'+petNames[i]+'<small>'+(lv===1?'Unlocked!':'Lv. '+lv+'/'+(lv<=petCaps[i]?petCaps[i]:petCap(i))+' '+maxNotice(false,i,lv))+' ›</small></span>');
  put('clearPets','<b>'+s.petMail.length+'</b>Clear all');
  paint()
 }
@@ -3437,12 +3449,13 @@ function rollCard(group,i,offline=false){
  const ranks=cardGroups()[group];
  const odds=[cardChance(),.10,.01,miscOdds[i]][group];
  if(Math.random()>=odds&&!(group===0&&!ranks[i]&&s.counts[i]>=25))return;
+ const reachedMax=ranks[i]===9;
  if(ranks[i]<10){
    ranks[i]++;dirty=true;mailDirty=true;
    if(!s.classic)s.cardMail.push(group*1000+i*10+ranks[i]-1);
    if(!offline){
      playSound(8);
-     if(s.classic)toast(cardName(group,i)+' card • Rank '+ranks[i]+'/10');
+     if(s.classic&&!reachedMax)toast(cardName(group,i)+' card • Rank '+ranks[i]+'/10');
      const now=performance.now(),rare=Math.random()<.01;
      if(rare||!rareShuffle||now-reactions[3]>1500){rareShuffle=rare;reactions[3]=now}
    }
@@ -3452,6 +3465,7 @@ function rollCard(group,i,offline=false){
    rollingDeck=true;
    try{petEvent(3,offline)}finally{rollingDeck=false}
  }
+ if(s.classic&&!offline&&reachedMax)toast(cardName(group,i)+' card • Rank 10/10 (MAX!)');
 }
 function petBoost(i){
  return skillBonus(3)*(1+(.01*s.petCards[i]+.001*(s.miscCards[0]+s.miscCards[1]))*cardScale())
