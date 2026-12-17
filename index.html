@@ -511,6 +511,7 @@ dialog:has(.events) .title h2{font-size:19px;margin:0}
 .skyPages button{background:#0b142d;border:1px solid #3b4668;font-size:12px;padding:6px 1px;color:#bcc6e6;border-radius:5px}
 .skyPages button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#11152c)}
 .comet.prism canvas{filter:drop-shadow(0 0 4px #8aefff) drop-shadow(0 0 8px #cd67ff)}
+#ore.radOre{color:#ceff71;text-shadow:0 0 8px #68ff87}
 #ore.gleamOre:after{content:"✦";color:#fff8af;text-shadow:0 0 6px #ffbd43,0 0 12px #e989ff}
 .starReadout{flex:none}
 #planetary,.onPlanet main,.onPlanet footer{display:none}
@@ -568,6 +569,10 @@ dialog:has(.events) .title h2{font-size:19px;margin:0}
 #planetary #baseActions canvas{width:42px;height:42px;image-rendering:pixelated;margin:0}
 #baseTip{padding:10px;font-size:13px;min-height:38px}
 #baseDock{--hue:#7df8de}
+#planetary #baseTabs button:last-child{grid-column:1/-1;height:32px;color:#ffd09b;background:linear-gradient(110deg,#392440,#692e32,#2c2038);border-color:#965653}
+#baseDock[data-section="6"]{--hue:#ffb267}
+.impactPanel{display:flex;align-items:center;gap:12px;padding:12px;color:#ffcfaa;background:radial-gradient(circle at 10% 80%,#a14a29,#421f36 30%,#191b39);border:1px solid #a56147;border-radius:10px;font-size:13px}
+.impactPanel b{font-size:17px;color:#fff1c6}.impactPanel .icon{width:44px;height:44px;image-rendering:pixelated}
 #baseDock[data-section="1"]{--hue:#ffce83}#baseDock[data-section="2"]{--hue:#81cfff}#baseDock[data-section="3"]{--hue:#ffb8f5}#baseDock[data-section="4"]{--hue:#8bffe1}#baseDock[data-section="5"]{--hue:#d1abff}
 #baseTabs{padding:9px;gap:5px;background:#10162f}
 #planetary #baseTabs button{display:flex;align-items:center;justify-content:center;height:39px;padding:3px;background:#1d2949;font-size:13px;color:#c4ceec}
@@ -641,6 +646,16 @@ dialog:has(.events) .title h2{font-size:19px;margin:0}
 .tree{min-height:455px}
 .buddy.radiant{border-color:#f9b7ff;--tint:#ffe2a1!important}
 .buddy.radiant.master{--tint:#fff4a8!important;border-color:#fff1a6;background:linear-gradient(130deg,#3b3261,#265c80 32%,#66468a 60%,#794634);box-shadow:inset 0 0 16px #9dffff77,0 0 9px #ffcf6daa,0 0 3px 1px #c1fbff}
+.buddy.nuclear{border-color:#9ded83;box-shadow:inset 0 0 15px #6bf9ac26,0 0 8px #a5ff6238}
+.buddy.nuclear.master .petRank,.radCap{color:#ceff8b;text-shadow:0 0 8px #72ff54}
+.buddy.nuclear .petLine i{background:linear-gradient(90deg,#93bbff,#ffe882,#abff42)}
+.buddy .petStat{flex-wrap:nowrap;padding:0 4px}
+.buddy .petStat span{min-width:0;text-align:center;overflow-wrap:anywhere}
+.buddy .petStat .icon,.buddy .petStat b{flex-shrink:0}
+.buddy .petStat small{display:block;color:#a3bbdd;font-size:10px}
+.buddy .petStat b{white-space:nowrap}
+#modal .petPicker .forgeStyles{flex-wrap:wrap}
+#modal .petPicker .roamSwitch{min-width:105px}
 .radiant.master .petRank,.gleamCap{color:#ffef9e;text-shadow:0 0 9px #ffb032}
 .radiant.master .petLine i{background:linear-gradient(90deg,#8bffff,#ffaffa,#ffee88,#a7ffff);background-size:200%;animation:petGlint 3s linear infinite}
 @keyframes petGlint{to{background-position:200%}}
@@ -849,6 +864,11 @@ function sprite(c,type,color='#64eaff'){
    b(2,9,8,1,'#fff');return
  }
  // Frame zero keeps the original Slime's eyes open with both pupils pointing out.
+ if(type==='meteor'||type==='rad'){
+   c.width=c.height=40;const ctx=c.getContext('2d');
+   if(type==='meteor')meteorArt(ctx,20,21,300);else radIcon(ctx,20,20,17);
+   return
+ }
  if(type==='slimeIcon'){c.width=c.height=44;petArt(c.getContext('2d'),1,22,36,0,0);return}
  if(type.startsWith('pet')){c.width=c.height=54;petArt(c.getContext('2d'),Number(type.slice(3)),27,49,360);return}
  return gameIcon(c,type,color)
@@ -1748,6 +1768,113 @@ function strawberryCalf(c,t,bob,blink,u,pulse,ti){
    if(pulse>.01)for(let j=0;j<10;j++){let x=(j-5)*5*u,y=-40+36*u*u-(16+j%4*4)*pulse;o(x,y,2,3,'#86bfff');o(x,y-1,1,2,'white')}
    c.restore()
 }
+function radIcon(c,x,y,r){
+ c.save();c.translate(x,y);
+ oval(c,0,0,r,r,'#132b29');oval(c,0,0,r*.89,r*.89,'#cdff54');
+ c.fillStyle='#183135';
+ for(let j=0;j<3;j++){
+   c.rotate(2*Math.PI/3);c.beginPath();c.moveTo(0,0);c.arc(0,0,r*.78,-1.04,0);c.fill()
+ }
+ oval(c,0,0,r*.36,r*.36,'#d3ff61');oval(c,0,0,r*.21,r*.21,'#142334');c.restore()
+}
+function radiation(c,x,y,r,t){
+ glow(c,x,y,r*1.42,'#78ff4866');
+ c.save();c.translate(x,y);
+ for(let j=0;j<3;j++){
+   c.save();c.rotate(j*Math.PI/3+t*.00025);
+   c.strokeStyle=['#aeff5899','#52ffbf99','#f4ff8099'][j];c.lineWidth=r>35?1.5:1;
+   c.beginPath();c.ellipse(0,0,r,r*.44,0,0,Math.PI*2);c.stroke();
+   const a=t*.002+j*2.094;
+   glow(c,r*Math.cos(a),r*.44*Math.sin(a),r*.18,'#baff49ee');
+   shine(c,r*Math.cos(a),r*.44*Math.sin(a),r*.068,'#f3ffd8');c.restore()
+ }
+ for(let j=0;j<16;j++){
+   const u=(j*.618+t*.00051)%1;
+   rect(c,r*Math.sin(j*11+u*.5),r*(.92-1.94*u),1+j%2,1+j%3,j%2?'#c5ff73':'#73ffc1')
+ }
+ c.restore()
+}
+// Stage III silhouettes have independent palettes and share the regular reaction clock.
+function apexPet(c,id,t,bob,blink,u,pulse,ti){
+ const [b,o,p,l]=brush(c),k='#0b1029',ice='#edffff',gold=ti?'#d4fcff':'#ffdd73',shade=ti?'#556bad':'#703982',
+ jewel=ti?'#83eaff':['#72ffe2','#88ff90','#ff9874','#ec6fff','#ff89b4'][id];
+ function pair(fn){for(const side of [-1,1]){c.save();c.scale(side,1);fn();c.restore()}}
+ function gem(x,y,w,h,col){
+   p(k,x-w,y,x,y-h,x+w,y,x,y+h);p(col,x-w+1,y,x,y-h+2,x+w-1,y,x,y+h-1);
+   p('#ffffffad',x-w+2,y,x,y-h+3,x,y);p('#32216388',x,y,x+w-1,y,x,y+h-2)
+ }
+ function eyes(y){
+   pair(()=>{b(4,y,4,blink?1:6,k);if(!blink)b(4,y,2,2,ice);b(7,y+6,4,2,'#ff87a9')});
+   b(-2,y+5,4,2,k);b(-1,y+6,2,1,'#ff9996')
+ }
+ if(id===0){
+   const tone=s.radiated?'#b9ff49':s.gleaming?'#ffdf76':s.titanium||ti?'#bffaff':fragments[1];
+   pair(()=>{
+     b(2,-9,11,10,k);b(3,-8,9,7,shade);b(3,-5,8,2,ti?ice:'#9491ca');
+     gem(12,-31,6,14,tone);gem(19,-26,6,11,tone);
+     c.translate(0,bob);
+     p(k,12,-28,24,-24,27,-11,22,-4,13,-5,10,-18);
+     p(shade,13,-26,23,-23,25,-12,21,-6,14,-7,12,-17);
+     b(14,-21,10,3,gold);gem(19,-14,5,6,tone);
+     for(let j=0;j<3;j++)b(14+j*3,-9,2,3,'#b3c4e9')
+   });
+   c.translate(0,bob);gem(0,-36,8,12,tone);
+   p(k,-15,-28,-8,-36,8,-36,15,-28,12,-9,0,-3,-12,-9);
+   p(shade,-13,-27,-7,-34,7,-34,13,-27,10,-10,0,-5,-10,-10);
+   b(-11,-27,22,8,k);pair(()=>{b(3,-25,6,blink?1:4,tone);b(4,-25,4,1,ice)});
+   gem(0,-13,7,8,tone);shine(c,0,-15,3);
+   if(s.gleaming)prismArt(c,0,-13,4)
+ }else if(id===1){
+   pair(()=>{
+     for(let j=0;j<3;j++){
+       const x=17+j*3,y=-8-j*8+bob;
+       o(x,y,5,7,k);o(x,y,4,6,jewel);b(x-2,y-4,2,2,ice)
+     }
+   });
+   tideSlime(c,t,bob,blink,u,pulse,ti);
+   c.translate(0,bob-round(pulse*3));
+   pair(()=>{p(k,5,-27,13,-41,13,-34,21,-39,16,-24);p(gold,7,-27,12,-37,12,-32,19,-36,15,-25)});
+   o(0,-31,12,10,k);o(0,-31,11,9,jewel);o(0,-32,8,6,ice);
+   o(round(3*Math.sin(t*.003)),-32,4,5,shade);b(-2,-35,3,2,ice);
+   gem(0,-42,5,6,gold);pair(()=>gem(16,-23,4,5,gold))
+ }else if(id===2){
+   c.translate(0,-22+bob);
+   if(flights.length)glow(c,0,0,40,ti?'#bafaff':'#ffdf62');
+   pair(()=>{for(let j=0;j<4;j++){
+     const y=-8+5*j,x=27-j*2;
+     p(k,6,y,x,y-10+bob,x-2,y,7,y+7);p(j%2?gold:jewel,8,y+1,x-2,y-7+bob,x-3,y,8,y+5)
+   }});
+   for(let j=0;j<8;j++){
+     c.save();c.rotate(j*Math.PI/4);gem(0,-14,6,j%2?6:9,j%2?jewel:gold);c.restore()
+   }
+   o(0,0,14,14,k);o(0,0,13,13,jewel);o(0,-2,12,11,flights.length?ice:gold);eyes(-4);
+   for(let j=0;j<3;j++){const a=t*.002+j*2.094;shine(c,21*Math.cos(a),20*Math.sin(a),3,ice)}
+ }else if(id===3){
+   if(u>0&&u<.96&&!rareShuffle){riffle(c,u);return}
+   c.translate(0,bob);
+   pair(()=>{for(let j=0;j<3;j++){
+     c.save();c.translate(17+j*2,-28+j*8);c.rotate(.47+j*.17);
+     b(-6,-10,12,21,k);b(-5,-9,10,19,gold);b(-4,-8,8,17,shade);gem(0,0,4,6,jewel);c.restore()
+   }});
+   b(-14,-34,28,35,k);b(-12,-32,24,31,shade);
+   for(let j=0;j<3;j++)b(-11,-7+j*2,22,1,gold);
+   b(-12,-32,24,24,ti?ice:'#fff0cd');pair(()=>b(9,-29,2,4,shade));
+   p(ti?'#55c5ff':'#fc527f',-11,-21,-9,-26,-4,-27,0,-24,5,-27,10,-24,11,-21,0,-10);
+   eyes(-22);pair(()=>{p(k,0,-29,0,-47,8,-38,16,-45,12,-29);p(gold,0,-31,0,-44,8,-36,14,-42,11,-31)});
+   gem(0,-36,5,7,jewel);if(rareShuffle&&u>0&&u<1)luckyDraw(c,u,pulse)
+ }else{
+   pair(()=>{
+     p(k,7,-15,26,-34,25,-23,21,-15,24,-14,12,-6);
+     p(ice,9,-15,24,-30,22,-21,17,-14,21,-14,12,-8);
+     gem(20,-16,5,7,jewel)
+   });
+   strawberryCalf(c,t,bob,blink,u,pulse,ti);
+   c.translate(0,bob);
+   pair(()=>{p(k,6,-33,18,-40,20,-46,23,-37,14,-29);p(gold,8,-33,19,-39,20,-42,21,-37,14,-31)});
+   gem(0,-38,5,8,jewel);
+   b(-10,-11,20,3,shade);gem(0,-9,5,6,gold)
+ }
+}
 function petArt(c,id,x,y,t,look=s.petLook[id]){
  c.save();c.translate(Math.round(x),Math.round(y));
  const [b,o,p,l]=brush(c),outline='#0a0d28',blink=(t+id*1200)%4250<125;
@@ -1767,6 +1894,8 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
    glow(c,0,-18,28,'#7adfff65');
    for(let j=0;j<3;j++)shine(c,(j%2?1:-1)*(17+j*2),-5-((t*.011+j*14)%35),1.5+Math.sin(t*.006+j),'#ceffff')
  }
+ if((look&RAD)||(id===0&&s.radiated))radiation(c,0,-22,26,t);
+ if(look&APEX){apexPet(c,id,t,bob,blink,u,pulse,ti);c.restore();return}
  if(third&&id===4){strawberryCalf(c,t,bob,blink,u,pulse,ti);c.restore();return}
  if(id===1&&evolved){
    tideSlime(c,t,bob,blink,u,pulse,ti);
@@ -1795,7 +1924,7 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
    b(x+3,y+2,2,h-4,trim[4])
  }
  if(id===0){
- const gems=s.gleaming?['#fff9df','#ffe377','#b373ff']:s.titanium?['#ffffff','#cce4ff','#798cb0']:fragments;
+ const gems=s.radiated?['#f7ffe0','#b4ff49','#13c985']:s.gleaming?['#fff9df','#ffe377','#b373ff']:s.titanium?['#ffffff','#cce4ff','#798cb0']:fragments;
  // Split granite plates, crystal veins and a broad stone brow.
  const rock=(x,y,w,h)=>{
  p(outline,x,y+4,x+4,y,x+w-4,y,x+w,y+4,x+w,y+h-2,x+w-3,y+h,x+3,y+h,x,y+h-3);
@@ -2006,7 +2135,7 @@ function petArt(c,id,x,y,t,look=s.petLook[id]){
  c.restore()
 }
 const petStart=[48,94,398,445,349],petHeights=[40,28,35,36,40];
-const petHeight=i=>s.petLook[i]&ASCENDED?[46,45,44,47,46][i]:(s.petLook[i]&FORM)?[40,40,35,40,41][i]:petHeights[i];
+const petHeight=i=>s.petLook[i]&APEX?48:s.petLook[i]&ASCENDED?[46,45,44,47,46][i]:(s.petLook[i]&FORM)?[40,40,35,40,41][i]:petHeights[i];
 const walkers=petStart.map((x,i)=>({x,y:0,depth:0,vx:0,vy:0,air:false,dir:i%2?1:-1,wait:0,steps:0,hop:0,button:null}));
 const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 let groundSpan=24;
@@ -2173,6 +2302,7 @@ function draw(time){
  let k=s.rest?0:Math.max(0,1-(time-bump)/180),hit=s.rest?0:Math.sin(Math.max(0,1-(time-axeHit)/180)*1.57);
  if(s.rest)rubble(time);
  else{
+ if(s.radiated)glow(g,264,D-70,138,'#8cff42ad');
  if(s.gleaming)glow(g,265,D-78,125,'#f9b440c7');
  if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';glow(g,270,D-77,110,'#cdefffad')}
  g.drawImage(oreArt,164+round(3*k),D-151+round(2*k));
@@ -2194,6 +2324,7 @@ function draw(time){
      prismArt(g,263+88*Math.cos(t),D-80+38*Math.sin(t)-18*Math.cos(t),5+Math.sin(t*3))
    }
  }
+ if(s.radiated){radiation(g,264,D-78,86,time);radIcon(g,264,D-76,14)}
  }
  flyDebris(time);
  miner(151,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
@@ -2348,7 +2479,7 @@ function skinHead(){
 }
 // runNodes is cleared at prestige. counts remains the lifetime card history.
 const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
-const zoneGoal=i=>i<goals.length?Math.floor(goals[i]*(100-s.skills[9])/100):undefined;
+const zoneGoal=i=>i<goals.length?Math.max(1,Math.floor(goals[i]*(100-s.skills[9]-radPower(4)*.01)/100)):undefined;
 const zoneHP=i=>Math.round(10*1.58**i);
 function nodeHP(i,state=s){return +(zoneHP(i)*(1-state.du[1]*.002)).toFixed(4)}
 function respawnTime(state=s){return 1.5*(1-.005*state.pu[5]+perk('respawn',state))*(1-state.du[2]*.002)}
@@ -2367,7 +2498,8 @@ const skills=[
  {name:'Trailblazer',art:'planet',cost:5,max:20,parents:[6],x:83,y:58.400000000000006,bonus:'−1% nodes needed per rank to unlock each next zone. Rounded down.'},
  {name:'Ascend',art:'core',cost:10,max:20,parents:[7],x:50,y:75.2,bonus:'+10% prestige points per rank.'},
  {name:'Pet Evolution',art:'pet0',cost:10,parents:[9],x:83,y:75.2,bonus:'Unlock Stage I fusion for all five pets. Combine 10 matching cards and 100 Pet Points at max level in Pets.'},
- {name:'Gleaming Pets',art:'prism',cost:25,parents:[11],x:83,y:92,bonus:'Stage II · Fuse 10 new matching cards and 300 Pet Points at the Stage I cap. Unlock a third stat, form and Gleaming aura.'}
+ {name:'Gleaming Pets',art:'prism',cost:25,parents:[11],x:83,y:92,bonus:'Stage II · Fuse 10 new matching cards and 300 Pet Points at the Stage I cap. Unlock a third stat, form and Gleaming aura.'},
+ {name:'Radiated Pets',art:'rad',cost:50,parents:[12],x:50,y:92,bonus:'Stage III · At the Stage II cap, fuse 30 new matching cards and 500 Pet Points for a fourth effect, a new form, radiation and twice the level cap.'}
 ];
 const skillBonus=(i,n=.1)=>1+s.skills[i]*n;
 let selectedSkill=0;
@@ -2405,16 +2537,96 @@ const studies=[
 ];
 const resources=['Stone','Biomass','Research','Alloy','Credits','Habitat'],resArt=['gem','leaf','telemetry','bar','coin','star'];
 const plotsPerSite=6;
+// A saved slot is a landed meteor. Only the brief entry animation is transient.
+const meteorCaps=[20,30,20,6],meteorSlots=Array.from({length:12},(_,i)=>[42+85*(i%6),i<6?283:218]),
+ impactTime=meteorSlots.map(()=>-Infinity);
+const meteorCap=c=>6+c.meteorUp[3],meteorInterval=c=>10/(1+.1*c.meteorUp[0]),
+ meteorOdds=()=>Math.min(1,.20+radPower(2)*.00001),meteorYield=c=>1+.15*c.meteorUp[1],
+ meteorCost=(c,i)=>2+c.meteorUp[i]*(i===3?3:1),meteorCount=c=>inventoryTotal(c.landed);
+function advanceMeteors(c,seconds){
+ const interval=meteorInterval(c);
+ c.meteorTime+=seconds;
+ let rolls=Math.floor(c.meteorTime/interval);
+ c.meteorTime%=interval;
+ while(rolls-->0&&meteorCount(c)<meteorCap(c)){
+   if(Math.random()>=meteorOdds())continue;
+   let qty=Math.random()<c.meteorUp[2]*.025?2:1;
+   while(qty--&&meteorCount(c)<meteorCap(c)){
+     const slots=meteorSlots.map((_,i)=>i).filter(i=>i<meteorCap(c)&&!c.landed[i]);
+     const slot=slots[Math.floor(Math.random()*slots.length)];
+     c.landed[slot]=1;
+     impactTime[slot]=seconds<=2&&colonyMode&&!orbit?performance.now():-Infinity
+   }
+ }
+}
+function crackMeteor(c,i){
+ if(!c.landed[i]||performance.now()-impactTime[i]<650)return;
+ c.landed[i]=0;
+ const roll=n=>Math.floor((1+Math.floor(Math.random()*n))*meteorYield(c));
+ const loot=[roll(25)*stoneFactor(),roll(12),roll(8),roll(5)],shards=roll(4),credits=roll(20);
+ loot.forEach((v,j)=>c.stock[j]+=v);c.shards+=shards;s.credits+=credits;
+ const found=[];
+ species.forEach(([name],j)=>{if(Math.random()<.025){c.pets[j]++;found.push(name)}});
+ fieldNote='+'+shards+' meteor shards · '+loot.map((v,j)=>'+'+statRate(v)+' '+resources[j]).join(' · ')+' · +'+credits+' credits'+(found.length?' · Pets: '+found.join(', '):'');
+ playSound(8)
+}
+function meteorShop(c){
+ const n=meteorCount(c),max=meteorCap(c);
+ const upgrades=[
+ ['clock','Entry speed','+10% speed · Check every '+statRate(meteorInterval(c))+'s'],
+ ['gem','Impact yield','+15% resources and shards · '+statRate(meteorYield(c))+'× now'],
+ ['meteor','Twin meteors','+2.5% chance of a second impact · '+c.meteorUp[2]*2.5+'% now'],
+ ['planet','Landing capacity','+1 space · '+max+' meteors can wait']
+ ];
+ return '<div class="impactPanel">'+icon('meteor')+'<div><b>'+c.shards+' Meteor Shards</b><br>'+n+' / '+max+' landed · '+(n===max?'Full · tap a meteor':statRate(meteorOdds()*100)+'% chance every '+statRate(meteorInterval(c))+'s')+'</div></div>'+
+ note('Tap glowing rocks on the ground for shards, every stockpile resource and mining credits. Each planet pet has a separate 2.5% chance to join. Impacts wait for you, even offline.')+
+ upgrades.map(([art,title,desc],i)=>{
+   const lv=c.meteorUp[i],cap=meteorCaps[i],cost=meteorCost(c,i);
+   return baseRow(art,title+' · '+lv+'/'+cap,desc,actionBtn('meteorUp'+i,lv===cap?'MAX':cost+' shards',lv===cap||c.shards<cost))
+ }).join('')
+}
+function meteorArt(ctx,x,y,t){
+ const [b,o,p,l]=brush(ctx);
+ ctx.save();ctx.translate(x,y);
+ glow(ctx,0,0,22+2*Math.sin(t*.005),'#ff793da8');
+ p('#230e31',-14,-3,-8,-12,4,-14,13,-6,12,6,5,11,-9,10,-14,5);
+ p('#eb5233',-12,-3,-7,-10,4,-12,11,-5,10,5,4,9,-8,8);
+ p('#773e68',-11,-3,-6,-10,3,-11,0,-4,-6,1);
+ p('#43335e',-5,3,2,-3,10,-5,9,5,3,8,-7,7);
+ p('#ffeb76',-10,-2,-4,-3,3,-10,1,-4,8,-5,0,0,-3,7,-4,0);
+ b(-6,-9,4,2,'#ffbe93');b(4,1,3,3,'#261631');shine(ctx,-6,-5,2+Math.sin(t*.004),'#fff9c3');ctx.restore()
+}
+function drawMeteors(ctx,c,t){
+ c.landed.forEach((landed,i)=>{
+   if(!landed)return;
+   const [x,y]=meteorSlots[i],age=t-impactTime[i],f=bound(age/650,0,1),dx=x<256?1:-1;
+   if(f<1){
+     const xx=x+dx*(1-f)*155,yy=y-335*(1-f);
+     for(let j=1;j<=9;j++)glow(ctx,xx+dx*j*4,yy-j*9,17-j,'#ff71329e');
+     meteorArt(ctx,xx,yy,t);return
+   }
+   oval(ctx,x,y+5,22,9,'#1c1038');oval(ctx,x,y+4,19,7,'#ff8042');oval(ctx,x,y+3,17,6,'#4e2246');
+   meteorArt(ctx,x,y-4,t+i*223);
+   for(let j=0;j<5;j++){
+     const u=(t*.0008+j*.2)%1;
+     shine(ctx,x+Math.sin(j*7+i)*16,y-8-u*23,2*(1-u),'#ffe893')
+   }
+   if(age<1180)for(let j=0;j<14;j++){
+     const u=(age-650)/530;
+     shine(ctx,x+u*45*Math.cos(j*4),y-u*45*Math.abs(Math.sin(j*4)),4*(1-u),'#ffdf71')
+   }
+ })
+}
 function colonySeed(){
  const plots=sites.length*plotsPerSite;
- return {started:false,site:0,open:sites.map((_,i)=>Number(!i)),originalRanks:Array(plots).fill(0),stock:[0,0,0,0],life:sites.map(()=>0),type:Array(plots).fill(0),rank:Array(plots).fill(0),jobs:Array(plots).fill(0),staff:Array(plots).fill(0),bots:1,research:studies.map(()=>0),pets:species.map(()=>0),buddy:0,scans:0,signal:0,styles:[0,0,0],unlocked:baseThemes.map((_,i)=>Number(i===0)),cycles:0,essence:0,perks:[0,0,0]}
+ return {shards:0,landed:Array(12).fill(0),meteorTime:0,meteorUp:[0,0,0,0],started:false,site:0,open:sites.map((_,i)=>Number(!i)),originalRanks:Array(plots).fill(0),stock:[0,0,0,0],life:sites.map(()=>0),type:Array(plots).fill(0),rank:Array(plots).fill(0),jobs:Array(plots).fill(0),staff:Array(plots).fill(0),bots:1,research:studies.map(()=>0),pets:species.map(()=>0),buddy:0,scans:0,signal:0,styles:[0,0,0],unlocked:baseThemes.map((_,i)=>Number(i===0)),cycles:0,essence:0,perks:[0,0,0]}
 }
 function validColony(c){
  if(!c||!Object.entries(colonySeed()).every(([key,d])=>{
    const v=c[key],num=x=>Number.isFinite(x)&&x>=0&&x<1e100;
-   return Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(x=>num(x)&&(['stock','jobs','life'].includes(key)||Number.isSafeInteger(x))):typeof d==='boolean'?typeof v==='boolean':num(v)&& (key==='signal'||Number.isSafeInteger(v))
+   return Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(x=>num(x)&&(['stock','jobs','life'].includes(key)||Number.isSafeInteger(x))):typeof d==='boolean'?typeof v==='boolean':num(v)&& (key==='signal'||key==='meteorTime'||Number.isSafeInteger(v))
  }))return false;
- return c.open[0]===1&&c.open[c.site]===1&&c.open.every(n=>n<=1)&&c.buddy<species.length&&c.unlocked.every(n=>n<=1)&&c.styles.every(n=>c.unlocked[n])&&c.rank.every((n,i)=>n<=100&&c.type[i]<=facilities.length&&(!n||c.type[i])&&(!c.jobs[i]||c.type[i])&&c.staff[i]<=n)&&c.research.every(n=>n<=25)&&c.bots>=1&&inventoryTotal(c.staff)<=c.bots
+ return c.meteorTime<=10&&c.meteorUp.every((v,i)=>v<=meteorCaps[i])&&c.landed.every((v,i)=>!v||v===1&&i<meteorCap(c))&&c.open[0]===1&&c.open[c.site]===1&&c.open.every(n=>n<=1)&&c.buddy<species.length&&c.unlocked.every(n=>n<=1)&&c.styles.every(n=>c.unlocked[n])&&c.rank.every((n,i)=>n<=100&&c.type[i]<=facilities.length&&(!n||c.type[i])&&(!c.jobs[i]||c.type[i])&&c.staff[i]<=n)&&c.research.every(n=>n<=25)&&c.bots>=1&&inventoryTotal(c.staff)<=c.bots
 }
 let colonyMode=false,worldTab=0,plot=0,orbit=false,walker=254,walkTo=254,lastGather=0,fieldNote='',colonyRefresh=0;
 const base=()=>s.colony,totalRanks=c=>inventoryTotal(c.rank);
@@ -2434,7 +2646,7 @@ function production(c){
    if(!n)return;
    const site=Math.floor(i/6),def=facilities[c.type[i]-1],kind=def[5];if(kind<0)return;
    const local=(site===1&&kind===1||site===2&&kind===2)?2:(site===3&&kind===3||site===4&&kind===0)?3:1;
-   const amount=def[6]*(n+c.staff[i]*(1+c.research[0]*.15))*common*local*(1+c.life[site]/200)*[pet(0),pet(1),pet(3)*(1+.1*c.research[2]),pet(4),1,pet(5)*(1+.25*c.research[5])][kind];
+   const amount=def[6]*(n+c.staff[i]*(1+c.research[0]*.15))*common*local*(1+c.life[site]/200)*[pet(0)*stoneFactor(),pet(1),pet(3)*(1+.1*c.research[2]),pet(4),1,pet(5)*(1+.25*c.research[5])][kind];
    rates[kind]+=amount;contributions[i]=amount;
    if(kind===5)growth[site]+=amount
  });
@@ -2443,6 +2655,7 @@ function production(c){
 function advanceColony(seconds){
  const c=base();if(!c.started||!Number.isFinite(seconds)||seconds<=0)return;
  let remaining=Math.min(seconds,28800);
+ advanceMeteors(c,remaining);
  while(remaining>0){
    const active=c.jobs.filter(n=>n>0),p=production(c);
    const restoring=p.growth.some((v,j)=>v>0&&c.life[j]<100);
@@ -2466,7 +2679,7 @@ function buildCost(type,rank,original=false){
 }
 function buildTime(c,type,rank){return Math.ceil((1+type+rank*.5)/(1+.15*c.research[1]+.05*c.pets[6]+.2*c.perks[1]))}
 function scanCost(){return 2}
-const scanDelay=3,workerCost=c=>[3*c.bots,c.bots],gatherAmount=c=>4+c.research[3]*2;
+const scanDelay=3,workerCost=c=>[3*c.bots,c.bots],gatherAmount=c=>precise((4+c.research[3]*2)*stoneFactor());
 const facilityNotes=[
  'Produces 1 stone/s per rank for buildings and pet scans.',
  'Adds 5 power per rank. Low power slows the entire colony.',
@@ -2795,7 +3008,8 @@ function drawSettlement(time){
    const j=c.buddy,x=xx>458?xx-35:xx+35,y=259-Math.abs(Math.sin(t*3))*5;
    glow(ctx,x,y,21,species[j][2]+'99');alienArt(ctx,j,x,y,time)
  }
- for(let j=0;j<21;j++)pine(j*27,310+j%5,11+j*13%12)
+ for(let j=0;j<21;j++)pine(j*27,310+j%5,11+j*13%12);
+ drawMeteors(ctx,c,time)
 }
 // Colony field guide and ground followers use the same pixel sprites.
 function alienArt(ctx,id,x,y,time=0){
@@ -2886,7 +3100,7 @@ function paintColony(){
    cv.done=true
  }
 }
-const colonyTabs=['Build','Crew','Research','Wildlife','Atlas','Ascend'];
+const colonyTabs=['Build','Crew','Research','Wildlife','Atlas','Ascend','Meteors'];
 const sitePlots=[[75,158],[241,158],[402,158],[132,223],[291,223],[449,223]];
 const actionBtn=(act,title,disabled=false,cls='')=>'<button class="'+cls+'" data-col="'+act+'" '+(disabled?'disabled':'')+'>'+title+'</button>';
 function baseRow(art,name,desc,button=''){
@@ -2931,10 +3145,10 @@ function baseView(){
  put('routeBase',actionBtn('orbit',orbit?'Ground view':'Orbit view',!c.research[2]));
  const has=type=>c.type.includes(type);
  const hint=!has(1)?(c.stock[0]<2?'Gather stone once to get started.':'Build an Extractor to collect stone automatically.'):p.load>p.supply?'Power is low. Build a Solar array to speed up production.':!has(3)?'Pick a free plot and build a Greenhouse for biomass.':!has(4)?'Build a Laboratory to start earning research points.':!c.research[2]?'Spend 2 RP on Orbital survey to unlock the map.':!c.open[1]?'Open Atlas to settle Fern Delta for 10 RP.':'Tap a plot to manage it or tap the ground to walk.';
- put('baseTip',fieldNote||(orbit?'Choose a region to land. Locked regions cost research points.':hint));
- put('baseActions',actionBtn('gather',icon('pick')+'<span>Gather stone<small>Free · +'+gatherAmount(c)+' stone per tap</small></span>',false,'primary')+actionBtn('scan',basePortrait('pet',3)+'<span>Scan for a pet<small>'+(c.signal?'Ready in '+Math.ceil(c.signal)+'s':'Spend 2 stone · Find 1 pet')+'</small></span>',c.signal>0,'petScan'));
+ put('baseTip',fieldNote||(orbit?'Choose a region to land. Locked regions cost research points.':meteorCount(c)?'Tap the glowing meteors to crack them open for resources, shards and a chance at pets.':hint));
+ put('baseActions',actionBtn('gather',icon('pick')+'<span>Gather stone<small>Free · +'+statRate(gatherAmount(c))+' stone per tap</small></span>',false,'primary')+actionBtn('scan',basePortrait('pet',3)+'<span>Scan for a pet<small>'+(c.signal?'Ready in '+Math.ceil(c.signal)+'s':'Spend 2 stone · Find 1 pet')+'</small></span>',c.signal>0,'petScan'));
  $('baseDock').dataset.section=worldTab;
- put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,(i===3?basePortrait('pet',4):icon(['pick','bot','telemetry','','planet','core'][i]))+name,false,worldTab===i?'current':'')).join(''));
+ put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,(i===3?basePortrait('pet',4):icon(['pick','bot','telemetry','','planet','core','meteor'][i]))+name+(i===6?' · '+meteorCount(c)+'/'+meteorCap(c)+' landed':''),false,worldTab===i?'current':'')).join(''));
  const t=c.type[plot],lv=c.rank[plot],job=c.jobs[plot],d=facilities[t-1];
  let html='',heading=colonyTabs[worldTab];
  const buildBtn=type=>actionBtn('build'+type,lv?'Upgrade':'Build');
@@ -2967,12 +3181,13 @@ function baseView(){
      const [name,rarity,tone,odds,trait]=species[i],lv=c.pets[i];
      return '<article class="alienEntry" style="--alien:'+tone+'">'+basePortrait('pet',i)+'<div><small>'+rarity+' · '+odds+'% per scan</small><b>'+name+' <em>Lv '+lv+'</em></b><span>'+trait+' <strong>+'+lv*5+'%</strong></span><small>+5% per level</small></div>'+actionBtn('buddy'+i,lv?(c.buddy===i?'Following':'Follow'):'Undiscovered',!lv||c.buddy===i)+'</article>'
    }).join('')+note(c.scans>=30?'Transmission 03 · “You’re still here?”':c.scans>=12?'Transmission 02 · “Leave the lights on.”':c.scans>=3?'Transmission 01 · A relay older than your arrival.':'A faint signal echoes beneath the soil.')
+ }else if(worldTab===6){html=meteorShop(c)
  }else if(worldTab===4){
    html=note(!c.research[2]?'Unlock Orbital survey in Research for 2 RP to visit new regions.':'All regions produce together. A Biosphere restores habitat for up to +50% local production.')+
    sites.map(([name,area,cost,perk],i)=>baseRow(basePortrait('world',i),name+' · '+area,perk+'<br>Habitat '+Math.floor(c.life[i])+'% · +'+statRate(c.life[i]/2)+'% output',actionBtn('site'+i,c.open[i]?(i===c.site?'Here':'Land'):cost+' RP',!c.open[i]&&!c.research[2]))).join('')
  }else{
    html=baseRow('core','Cycle '+c.cycles+' · '+c.essence+' essence',Math.min(n,40)+'/40 building ranks · '+Math.floor(Math.max(...c.life))+'/100% habitat in one region. Build a Biosphere to restore it.',actionBtn('ascend','Ascend',!canAscend(c)))+
-   note('Gain +25% output per cycle and 1 essence per 40 building ranks. Reset structures, workers, stockpiles and habitats. Keep research, regions, pets and styles. Mining prestige never resets colonies.')+
+   note('Gain +25% output per cycle and 1 essence per 40 building ranks. Reset structures, workers, stockpiles and habitats. Keep research, regions, pets, meteors, shards, meteor upgrades and styles. Mining prestige never resets colonies.')+
    ['Production +20%','Construction speed +20%','Mining ore +10%'].map((v,i)=>baseRow('core',v,'Rank '+c.perks[i]+' · +'+c.perks[i]*[20,20,10][i]+'% now',actionBtn('perk'+i,'1 essence',!c.essence))).join('')
  }
  put('baseHeading',heading);put('baseList',html);paint();paintColony()
@@ -2990,7 +3205,12 @@ function colonyAction(op){
  const error=msg=>toast(msg);
  fieldNote='';
  switch(cmd){
- case 'tab':worldTab=i;break;
+ case 'tab':worldTab=i;if(i===6)orbit=false;break;
+ case 'impact':crackMeteor(c,i);break;
+ case 'meteorUp':{
+   const cost=meteorCost(c,i);if(c.meteorUp[i]>=meteorCaps[i]||c.shards<cost)return;
+   c.shards-=cost;c.meteorUp[i]++;playSound(11);break
+ }
  case 'orbit':if(!c.research[2])return;orbit=!orbit;if(orbit)worldTab=4;break;
  case 'plot':plot=c.site*6+i;worldTab=0;orbit=false;walkTo=sitePlots[i][0]-25;break;
  case 'gather':c.stock[0]+=gatherAmount(c);lastGather=performance.now();orbit=false;break;
@@ -3059,6 +3279,10 @@ $('planetary').onclick=e=>{
 };
 $('terrain').onclick=e=>{
  const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)*512/rect.width,y=(e.clientY-rect.top)*300/rect.height;
+ if(!orbit){
+   const slot=meteorSlots.findIndex(([px,py],j)=>base().landed[j]&&Math.hypot(px-x,py-4-y)<22);
+   if(slot!==-1)return colonyAction('impact'+slot)
+ }
  const i=(orbit?orbitPoints:sitePlots).findIndex(([px,py])=>Math.abs(px-x)<(orbit?34:55)&&Math.abs(py-y-(orbit?0:27))<(orbit?35:40));
  if(i>=0)colonyAction((orbit?'site':'plot')+i);
  else if(!orbit)walkTo=bound(x,32,480)
@@ -3235,7 +3459,7 @@ setInterval(()=>mixer?.update(),120);
 function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
-const key='stardrift.v1',start=()=>({colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0],gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -3244,8 +3468,10 @@ function migrate(a){
  // Legacy Triple Flare ranks also paid for XP. Preserve both effects.
  if(a.su.length===7)a.su.push(a.su[3],0,0);
  if(a.du.length===2)a.du.push(0,0,0);
- a.gleaming??=false;
+ a.gleaming??=false;a.radiated??=false;a.radCards??=defaults.radCards;
+ if(a.du.length===5)a.du.push(0);
  a.colony??=defaults.colony;
+ for(const key of ['landed','meteorUp','meteorTime','shards'])a.colony[key]??=defaults.colony[key];
  if(!Array.isArray(a.mix)||a.mix.length!==audioChannels.length||a.mix.some(v=>!Number.isInteger(v)||v<0||v>100))a.mix=defaultMix();
  // Old builds retain their original recycling value, including unfinished upgrades.
  if(!a.colony.originalRanks&&Array.isArray(a.colony.rank)&&Array.isArray(a.colony.jobs))
@@ -3261,6 +3487,7 @@ function migrate(a){
  if(a.skills.length===10)a.skills.push(0);
  if(a.skills.length===11)a.skills.push(0);
  if(a.skills.length===12)a.skills.push(0);
+ if(a.skills.length===13)a.skills.push(0);
  a.fusionCards??=defaults.fusionCards;
  if(a.starCards.length===1)a.starCards.push(0);
  a.supply=!!(a.skills[8]&&a.supply===true);
@@ -3311,7 +3538,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release40","2026-12-17","Card damage rebalance","Changed [Pets,Cards] Stage II Deck of Cards damage from +0.01% to +0.0001% per pet level per card rank (99% reduction).","Changed [Mining,Cards] Damage per Card Owned from +0.01% to +0.005% per upgrade level per card rank (50% reduction).","Changed [Pets] small Deck damage values to show up to four decimal places."],
+["release41","2026-12-17","Radiated pets, ores and planetary meteors","Changed [Pets,Cards] pet labels to name each effect and show the Deck’s per-card rate in Per Level and rank count in Total.","Added [Stars,Mining] Radiated Ore to the Dying Star Shop for +0.10% chance per rank, up to 10%.","Added [Mining] 5× ore from Radiated nodes, stacking with Titanium and Gleaming for 18.75× ore.","Added [Mining,Pets] green particle orbits on Radiated ore and matching Ore Golem crystals.","Added [Skills] Radiated Pets after Gleaming Pets for 50 credits.","Added [Pets,Cards] Stage III fusion at the Stage II cap with 30 fresh matching cards and 500 Pet Points per pet.","Added [Pets] double the Stage II level cap and 0.1× its base level chance at Stage III.","Added [Pets] five new Stage III forms and an independent Radiated switch that stacks with Titanium and Gleaming.","Added [Alerts,Cards] Stage III card recaps up to 30/30.","Added [Alerts,Pets] Radiated max-level highlights.","Added [Pets,Planets] +0.1% stone income per Stage III Ore Golem level.","Added [Pets,Mining] +0.001% double mining XP chance per Stage III Slime level.","Added [Pets,Planets] +0.001% meteor chance per Stage III Star level.","Added [Pets,Cards] 2× card power for the Stage III Deck of Cards, rising to 2.5× at max level.","Added [Pets,Zones] −0.01% zone clear requirements per Stage III Carton of Milk level.","Added [Planets] clickable meteor impacts on the surface with a base 20% chance every 10 seconds.","Added [Planets] offline meteor arrivals after your first landing, with six spaces by default.","Added [Planets] Meteor Shards, stone, biomass, research, alloy and mining credits from impacts.","Added [Planets] an independent 2.5% chance for each wildlife species per meteor opened.","Added [Planets] permanent shard upgrades for spawn speed, yield, twin impacts and capacity up to 12.","Added [Stats] meteor readings, Radiated bonuses and updated completion goals."],
+["f938636","2026-12-17","Card damage rebalance","Changed [Pets,Cards] Stage II Deck of Cards damage from +0.01% to +0.0001% per pet level per card rank (99% reduction).","Changed [Mining,Cards] Damage per Card Owned from +0.01% to +0.005% per upgrade level per card rank (50% reduction).","Changed [Pets] small Deck damage values to show up to four decimal places."],
 ["55da41d","2026-12-17","Built-in changelog updates","Fixed [Settings,Cards] missing card previews and other recent update notes when GitHub history is unavailable."],
 ["ce52acd","2026-12-17","Card bonus previews","Added [Cards] a hover preview showing current bonuses or Rank 1 values for unowned cards.","Added [Cards] a click prompt under each bonus preview.","Added [Cards] keyboard previews with Escape to dismiss."],
 ["0bc727f","2026-12-17","Compact General Settings","Changed [Settings] Game & Guide to General Settings.","Removed [Settings] the gameplay guide from the settings popup.","Added [Settings] icons beside the three gameplay switches.","Changed [Settings] the save controls to sit side by side."],
@@ -3353,7 +3581,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.40';
+const bundledCount=flightLog.length,logCache='stardrift.history.41';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -3488,12 +3716,15 @@ function critRoll(roll=Math.random()){
 const expectedHit=()=>power()*critDamage()**Math.floor(crit())*(1+precise(crit()%1)*(critDamage()-1));
 const oreMultiplier=()=>(1+s.colony.perks[2]*.1)*(1+perk('ore'))*skillBonus(1)*(1+s.pu[8]*.05);
 const petCaps=[200,600,500,300,100];
-const roman=['','I','II'],capFactor=[1,1.5,3],fusionCost=[100,300];
+const roman=['','I','II','III'],capFactor=[1,1.5,3,6],fusionCost=[100,300,500],fusionGoal=[10,10,30];
 const petCap=(i,stage=s.evolved[i])=>petCaps[i]*capFactor[stage];
-const fusionRank=i=>s.evolved[i]?s.fusionCards[i]:s.petCards[i];
-const canFuse=i=>s.evolved[i]<2&&s.skills[11+s.evolved[i]]&&s.pets[i]>=petCap(i)&&fusionRank(i)===10&&s.petPoints>=fusionCost[s.evolved[i]];
+const fusionRank=i=>s.evolved[i]>=2?s.radCards[i]:s.evolved[i]?s.fusionCards[i]:s.petCards[i];
+const canFuse=i=>s.evolved[i]<3&&s.skills[11+s.evolved[i]]&&s.pets[i]>=petCap(i)&&fusionRank(i)===fusionGoal[s.evolved[i]]&&s.petPoints>=fusionCost[s.evolved[i]];
 const stagePower=i=>s.evolved[i]?petPower(i):0;
-const gleamPower=i=>s.evolved[i]===2?petPower(i):0;
+const gleamPower=i=>s.evolved[i]>=2?petPower(i):0;
+const radPower=i=>s.evolved[i]===3?petPower(i):0;
+const stoneFactor=()=>1+radPower(0)*.001, doubleXP=()=>radPower(1)*.00001;
+const deckFactor=()=>s.evolved[3]===3?(petLevel(3)>=petCap(3)?2.5:2):1;
 const tripleOreChance=()=>Math.min(1,gleamPower(0)*.0001);
 const xpReduction=()=>1-.999**gleamPower(1);
 const deckRankPercent=.0001,miningRankPercent=.005;
@@ -3503,7 +3734,7 @@ const petLevel=i=>Math.min(s.pets[i],petCap(i));
 const petNames=['Ore Golem','Slime','Star','Deck of Cards','Carton of Milk'];
 const petRates=[.0005,.0005,.001,.002,.20];
 // Only the innate chance slows with evolution. Milk never boosts itself.
-const petOdds=i=>Math.min(1,(1+.05*s.pu[9])*(petRates[i]*[1,.5,.2][s.evolved[i]]+(i===4?0:petPower(4)*.0005)+s.miscCards[2]*.001*cardScale()));
+const petOdds=i=>Math.min(1,(1+.05*s.pu[9])*(petRates[i]*[1,.5,.2,.02][s.evolved[i]]+(i===4?0:petPower(4)*.0005)+s.miscCards[2]*.001*cardScale()));
 const petUnlock=['Mine a node','Reach player level 2','Catch a shooting star','Find a card','20% on a pet level roll'];
 const petEffects=[[.20,.10,.01],[.10,.05,-.1],[.10,.01,.01],[.01,.01,deckRankPercent],[.05,.10,.01]];
 const gleamDescriptions=[
@@ -3514,27 +3745,36 @@ const gleamDescriptions=[
  '+0.01% Critical Damage per level.'
 ];
 const petColors=['#72e3ff','#84f691','#ffcf64','#d5a0ff','#9bdcff'];
-const petSymbols=[['coin','pick','gem'],['bolt','core','telemetry'],['star','star','dying'],['cards','cards','pick'],['bolt','pick','bolt']];
-const petLabels=[['Credits','Damage','Triple Ore'],['XP','Prestige','XP Required'],['Star Yield','Spawn Speed','Dying Yield'],['Card Odds','Card Power','Card Damage'],['Level Odds','Damage','Crit Damage']];
+const radDescriptions=[
+ '+0.1% Planet Stone Income per level from buildings, gathering and meteors.',
+ '+0.001% Double XP Chance per level when mining.',
+ '+0.001% Meteor Chance per level on each Planets spawn check.',
+ '2× Card Power immediately. Becomes 2.5× at Stage III max level.',
+ '−0.01% Zone Clear Requirement per level. At least one node is required.'
+];
+const petSymbols=[['coin','pick','gem','planet'],['bolt','core','telemetry','bolt'],['star','star','dying','meteor'],['cards','cards','pick','cards'],['bolt','pick','bolt','planet']];
+const petLabels=[['Ore Sell Price','Pickaxe DMG','Triple Ore Chance','Planet Stone Income'],['Mining XP','Prestige Points','XP Needed to Level','Double XP Chance'],['Star Yield','Star Spawn Speed','Dying Star Yield','Meteor Chance'],['Mineral Card Chance','Card Power','Pickaxe DMG per Card','Card Power Multiplier'],['Pet Level Chance','Pickaxe DMG','Critical Damage','Zone Clear Requirement']];
 function petStatText(i,j,unit){
- let n=petEffects[i][j]*(unit?1:petLevel(i))*petBoost(i);
+ if(j===3&&i===3)return deckFactor()+'×';
+ let n=(j===3?[.1,.001,.001,0,-.01][i]:petEffects[i][j])*(unit?1:petLevel(i))*petBoost(i);
   if(j===2&&i===1)n=-100*(unit?1-.999**petBoost(i):1-need()/levelCost(s.lv));
- if(j===2&&i===3){n*=cardsOwned();if(n<.1)return '+'+(+n.toFixed(4))+'%'}
+ if(j===2&&i===3&&!unit)n*=cardsOwned();
+ if(Math.abs(n)<.1)return (n<0?'−':'+')+(+Math.abs(n).toFixed(4))+'%'
  return (n<0?'−':'+')+Math.abs(n).toFixed(2)+'%'
 }
 let showUnit=false;
 function petEntry(i){
  const lv=petLevel(i),max=petCap(i),full=lv===max,unit=showUnit||!lv,stage=s.evolved[i],ready=canFuse(i);
- if(s.hideMax&&stage===2&&full)return '';
- const stats=petLabels[i].slice(0,1+stage).map((label,j)=>'<div class="petStat" title="'+(j===2?gleamDescriptions[i]:label)+'">'+icon(petSymbols[i][j])+'<span>'+label+'</span><b>'+petStatText(i,j,unit)+'</b></div>').join('');
- const action=['Node','Player Level','Star','Card Drop','Pet Level Roll'][i];
+ if(s.hideMax&&stage===3&&full)return '';
+ const stats=petLabels[i].slice(0,1+stage).map((label,j)=>'<div class="petStat" title="'+(j===3?radDescriptions[i]:j===2?gleamDescriptions[i]:label)+'">'+icon(petSymbols[i][j])+'<span>'+(i===3&&j===2&&!unit?label+'<small>× '+cardsOwned()+' ranks</small>':label)+'</span><b>'+petStatText(i,j,unit)+'</b></div>').join('');
+ const action=['Node Mined','Player Level','Star Caught','Card Roll Won','Pet Level Roll'][i];
  const odds=+(petOdds(i)*100).toFixed(4)+'%';
- const prompt=stage===2?'✦ Appearance':(ready?'✦ Evolve ':'Stage ')+roman[stage+1]+' · '+fusionRank(i)+'/10';
- return '<article class="buddy '+(stage===2?'alloy radiant ':stage?'alloy ':'')+(full?'master':lv?'':'dormant')+'" style="--tint:'+petColors[i]+'">'+
+ const prompt=stage===3?'✦ Appearance':(ready?'✦ Evolve ':'Stage ')+roman[stage+1]+' · '+fusionRank(i)+'/'+fusionGoal[stage];
+ return '<article class="buddy '+(stage===3?'alloy radiant nuclear ':stage===2?'alloy radiant ':stage?'alloy ':'')+(full?'master':lv?'':'dormant')+'" style="--tint:'+petColors[i]+'">'+
  '<div class="habitat"><canvas data-buddy="'+i+'" width="106" height="56"></canvas></div>'+
  '<h3>'+petNames[i]+'</h3><div class="petRank">'+(stage?roman[stage]+' · ':'')+(full?'MAX ':'Lv ')+lv+'/'+max+'</div><div class="petLine"><i style="width:'+100*lv/max+'%"></i></div>'+
- stats+'<div class="petOdds">'+(!lv?petUnlock[i]:full&&stage===2?'✦ Stage II Max':'<strong>'+odds+'</strong> / '+action)+'</div>'+
- (stage===1?'<button class="petAction" data-do="appearance'+i+'">Appearance</button>':'')+'<button class="petAction '+(ready?'ready':'')+'" data-do="evoView'+i+'">'+prompt+'</button></article>'
+ stats+'<div class="petOdds">'+(!lv?petUnlock[i]:full&&stage===3?'☢ Stage III Max':'<strong>'+odds+'</strong> / '+action)+'</div>'+
+ (stage>0&&stage<3?'<button class="petAction" data-do="appearance'+i+'">Appearance</button>':'')+'<button class="petAction '+(ready?'ready':'')+'" data-do="evoView'+i+'">'+prompt+'</button></article>'
 }
 function roamSwitch(){
  return '<button class="roamSwitch" data-do="roam" aria-pressed="'+s.roam+'"><i></i>Free roam · '+(s.roam?'On':'Off')+'</button>'
@@ -3568,30 +3808,31 @@ function showBuddies(time){
 }
 let fusionStart=null;
 // Keep shape and metallic finish independent in each saved appearance.
-const FORM=1,FINISH=2,ASCENDED=4,AURA=8,SHAPES=FORM|ASCENDED;
-const validPetLook=(look,stage)=>Number.isInteger(look)&&look>=0&&look<=[0,3,15][stage]&&(look&SHAPES)!==SHAPES;
-const petStageNames=['Original','Stage I','Stage II'];
+const FORM=1,FINISH=2,ASCENDED=4,AURA=8,APEX=16,RAD=32,SHAPES=FORM|ASCENDED|APEX;
+const newLook=(i,target)=>target===3?APEX|RAD|(s.petLook[i]&(FINISH|AURA)):target===2?ASCENDED|AURA|(s.petLook[i]&FINISH):FORM;
+const validPetLook=(look,stage)=>Number.isInteger(look)&&look>=0&&look<=[0,3,15,63][stage]&&[0,FORM,ASCENDED,APEX].includes(look&SHAPES);
+const petStageNames=['Original','Stage I','Stage II','Stage III'];
 function formPicker(i,look,stage){
- const forms=[0,FORM,ASCENDED].slice(0,stage+1).map((v,j)=>'<button data-do="petSkin'+i+'-'+v+'" class="'+((look&SHAPES)===v?'selected':'')+'" aria-pressed="'+((look&SHAPES)===v)+'">'+petStageNames[j]+'</button>').join('');
+ const forms=[0,FORM,ASCENDED,APEX].slice(0,stage+1).map((v,j)=>'<button data-do="petSkin'+i+'-'+v+'" class="'+((look&SHAPES)===v?'selected':'')+'" aria-pressed="'+((look&SHAPES)===v)+'">'+petStageNames[j]+'</button>').join('');
  const toggle=(key,label,bit)=>'<button class="roamSwitch" data-do="'+key+i+'" aria-pressed="'+!!(look&bit)+'"><i></i>'+label+' '+(look&bit?'On':'Off')+'</button>';
- return '<div class="petPicker"><div class="forgeStyles">'+forms+'</div><div class="forgeStyles">'+toggle('metalPet','Titanium',FINISH)+(stage===2?toggle('auraPet','Gleaming',AURA):'')+'</div></div>'
+ return '<div class="petPicker"><div class="forgeStyles">'+forms+'</div><div class="forgeStyles">'+toggle('metalPet','Titanium',FINISH)+(stage>=2?toggle('auraPet','Gleaming',AURA):'')+(stage===3?toggle('radPet','Radiated',RAD):'')+'</div></div>'
 }
 function evolutionView(i,reveal=false,preview,appearance=false){
- const stage=s.evolved[i],editing=appearance||reveal||stage===2,target=editing?stage:stage+1;
- const look=editing?s.petLook[i]:preview??(target===2?ASCENDED|AURA|(s.petLook[i]&FINISH):FORM);
- const cost=fusionCost[target-1],second=target===2;
+ const stage=s.evolved[i],editing=appearance||reveal||stage===3,target=editing?stage:stage+1;
+ const look=editing?s.petLook[i]:preview??newLook(i,target);
+ const cost=fusionCost[target-1],goal=fusionGoal[target-1],second=target===2,third=target===3;
  fusionStart=reveal?performance.now():null;
  const requirement=(art,label,n,goal)=>'<div class="'+(n>=goal?'met':'')+'">'+icon(art)+label+'<b>'+n+' / '+goal+'</b></div>';
  const scene='<canvas class="forgeScene" id="forgeScene" data-edit="'+Number(editing)+'" data-form="'+look+'" data-pet="'+i+'" width="212" height="92"></canvas>';
- const desc=second?gleamDescriptions[i]:'+'+petEffects[i][1].toFixed(2)+'% '+petLabels[i][1]+' per level.';
+ const desc=third?radDescriptions[i]:second?gleamDescriptions[i]:'+'+petEffects[i][1].toFixed(2)+'% '+petLabels[i][1]+' per level.';
  const picker=formPicker(i,look,target);
- const hint=editing?'Cosmetic Only · All Stats Stay Active':'Preview · '+petCap(i,target-1)+' → '+petCap(i,target)+' Max Level · '+(second?'0.4':'0.5')+'× Base Odds';
+ const hint=editing?'Cosmetic Only · All Stats Stay Active':'Preview · '+petCap(i,target-1)+' → '+petCap(i,target)+' Max Level · '+(third?'0.1':second?'0.4':'0.5')+'× Previous Base Odds';
  const intro='<div class="forgeInfo"><b>'+desc+'</b><br>'+hint+'</div>';
- const controls=editing?'<div class="forgeInfo"><b id="revealText">'+(reveal?'Fusing 10 cards + '+cost+' points…':'Appearance')+'</b></div>'+picker:
-   picker+'<div class="forgePrice">'+requirement('pet'+i,'Pet Level',petLevel(i),petCap(i))+requirement('cards',second?'New Matching Cards':'Matching Cards',fusionRank(i),10)+requirement('bolt','Pet Points',s.petPoints,cost)+'</div>'+
-   '<div class="forgeInfo">10% per successful level roll, even at max. '+(second?'Only new cards earned after Stage I count.':'Your album keeps its rank 10 bonus.')+'</div>'+
-   (!s.skills[11+stage]?button('evoSkill','Unlock in Skills → '+skills[11+stage].name):'<button class="price forgeButton" data-do="fusePet'+i+'" '+(canFuse(i)?'':'disabled')+'>Fuse 10 Cards · '+cost+' Points</button>');
- dialog(petNames[i]+' · '+petStageNames[target],scene+intro+controls,second?'#ffdd92':'#9deaff');
+ const controls=editing?'<div class="forgeInfo"><b id="revealText">'+(reveal?'Fusing '+goal+' cards + '+cost+' points…':'Appearance')+'</b></div>'+picker:
+   picker+'<div class="forgePrice">'+requirement('pet'+i,'Pet Level',petLevel(i),petCap(i))+requirement('cards',target>1?'New Matching Cards':'Matching Cards',fusionRank(i),goal)+requirement('bolt','Pet Points',s.petPoints,cost)+'</div>'+
+   '<div class="forgeInfo">10% per successful level roll, even at max. '+(target>1?'Only new cards earned after Stage '+roman[stage]+' count.':'Your album keeps its rank 10 bonus.')+'</div>'+
+   (!s.skills[11+stage]?button('evoSkill','Unlock in Skills → '+skills[11+stage].name):'<button class="price forgeButton" data-do="fusePet'+i+'" '+(canFuse(i)?'':'disabled')+'>Fuse '+goal+' Cards · '+cost+' Points</button>');
+ dialog(petNames[i]+' · '+petStageNames[target],scene+intro+controls,third?'#b7ff78':second?'#ffdd92':'#9deaff');
  paint();drawFusion(performance.now());
  if(reveal){
    const picker=$('modal').querySelector('.petPicker');
@@ -3605,7 +3846,7 @@ function fusePet(i){
  if(!canFuse(i))return evolutionView(i);
  s.petPoints-=fusionCost[s.evolved[i]];
  s.evolved[i]++;
- s.petLook[i]=s.evolved[i]===2?ASCENDED|AURA|(s.petLook[i]&FINISH):FORM;
+ s.petLook[i]=newLook(i,s.evolved[i]);
  if(i===1&&s.evolved[i]===2)applyPlayerLevels();
  save();render();playSound(8);evolutionView(i,true)
 }
@@ -3620,17 +3861,18 @@ function enlargedPet(c,i,x,y,t,style){
 function drawFusion(t){
  const cv=$('forgeScene'),i=+cv.dataset.pet,c=cv.getContext('2d');
  const f=fusionStart===null?2:Math.max(0,(t-fusionStart)/1000),burst=f-1.14;
- const ti=burst>=0?Number(cv.dataset.form):s.evolved[i]===2?FORM:0;
+ const ti=burst>=0?Number(cv.dataset.form):s.evolved[i]===3?ASCENDED:s.evolved[i]===2?FORM:0;
  c.imageSmoothingEnabled=false;
  rect(c,0,0,212,92,'#070e26');
- glow(c,106,46,68,(ti&AURA)?'#ffb93c94':(ti&FINISH)?'#769aff84':petColors[i]+'66');
+ glow(c,106,46,68,(ti&RAD)?'#99ff6c99':(ti&AURA)?'#ffb93c94':(ti&FINISH)?'#769aff84':petColors[i]+'66');
  for(let j=0;j<55;j++)shine(c,(j*67)%212,(j*17)%92,.75+.45*Math.sin(t*.004+j),'#bcefff');
  const ring=(n,color)=>{c.beginPath();c.ellipse(106,78,n,n*.17,0,0,2*Math.PI);c.strokeStyle=color;c.stroke()};
  ring(56,'#4c669e');ring(46,'#8afaff');
  enlargedPet(c,i,106,77,t,ti);
  if(burst<0){
-   for(let j=0;j<10;j++){
-     const a=j*.62832+f*3,u=1-bound((f-j*.045)/.65,0,1)**2;
+   const count=fusionGoal[s.evolved[i]-1];
+   for(let j=0;j<count;j++){
+     const a=j*2*Math.PI/count+f*3,u=1-bound((f-j*.45/count)/.65,0,1)**2;
      if(u<=0)continue;
      c.save();c.translate(106+83*u*Math.cos(a),46+34*u*Math.sin(a));c.rotate(a+1.57);
      rect(c,-7,-10,14,20,'#fff5a1');rect(c,-6,-9,12,18,'#282456');
@@ -3673,26 +3915,35 @@ function badge(i){
  const count=mailFor(i).length;
  return s.classic||!count?'':'<span class="badge">'+(count>99?'99+':count)+'</span>'
 }
-function maxNotice(cards,id,level){
+// Preserve legacy rank codes. Stage III reserves 30 consecutive codes per pet.
+function decodeCard(code){
+ const group=Math.floor(code/1000),cap=group===5?30:10;
+ return {group,cap,id:Math.floor(code%1000/cap),level:code%1000%cap+1}
+}
+function validCardMail(a,code){
+ const {group,id,level}=decodeCard(code);
+ return Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards,a.fusionCards,a.radCards][group]?.[id]>=level
+}
+function maxNotice(cards,id,level,cap=10){
  const final=!cards&&level===petCap(id,1);
- return (cards?level===10:level===petCaps[id]||final||level===petCap(id,2))?'<span class="maxNotice'+(final?' finalCap':!cards&&level===petCap(id,2)?' gleamCap':'')+'">(MAX!)</span>':''
+ return (cards?level===cap:level===petCaps[id]||final||level===petCap(id,2)||level===petCap(id,3))?'<span class="maxNotice'+(!cards&&level===petCap(id,3)?' radCap':final?' finalCap':!cards&&level===petCap(id,2)?' gleamCap':'')+'">(MAX!)</span>':''
 }
 function rewardRow({code,first,last,count},cards){
  const group=cards?Math.floor(code/1000):1;
- const id=cards?Math.floor(code%1000/10):code%5;
- const album=group===4?1:group;
+ const id=cards?decodeCard(code).id:code%5;
+ const album=group>=4?1:group;
  const name=cards?cardName(album,id):petNames[id];
- const stage=cards?0:last<=petCaps[id]?0:last<=petCap(id,1)?1:2;
- const cap=cards?10:petCap(id,stage);
+ const stage=cards?0:last<=petCaps[id]?0:last<=petCap(id,1)?1:last<=petCap(id,2)?2:3;
+ const cap=cards?decodeCard(code).cap:petCap(id,stage);
  const tint=cardTone(id,album);
- const kind=cards?(group===4?'Stage II Fusion Card':collections[group]+' Card'):
+ const kind=cards?(group===5?'Stage III Fusion Card':group===4?'Stage II Fusion Card':collections[group]+' Card'):
    first===1?'Pet Unlocked':stage?'Stage '+roman[stage]+' Pet':'Pet Level Up';
  const art=!cards?icon('pet'+id):album===0?specimen(id):
    '<canvas width="90" height="90" data-art="portrait" data-i="'+id+'" data-album="'+album+'"></canvas>';
  return '<div class="event '+(cards?'rewardCard':'rewardPet')+'" style="--reward:'+tint+'">'+
    '<div class="rewardArt">'+art+'</div><div class="rewardInfo"><small>'+kind+'</small>'+
    '<div class="rewardName"><b>'+name+'</b><strong>+'+count+'</strong></div>'+
-   '<div class="rewardRange">'+(cards?'Rank ':'Lv. ')+(first-1)+' <i>→</i> <b>'+last+' / '+cap+'</b>'+maxNotice(cards,id,last)+'</div>'+
+   '<div class="rewardRange">'+(cards?'Rank ':'Lv. ')+(first-1)+' <i>→</i> <b>'+last+' / '+cap+'</b>'+maxNotice(cards,id,last,cap)+'</div>'+
    '<span class="rewardMeter"><i style="width:'+100*last/cap+'%"></i></span></div></div>'
 }
 const recaps={};
@@ -3702,8 +3953,9 @@ function showInbox(i,replay=false){
  if(s.classic||!mail.length)return;
  const grouped=new Map();
  for(const code of mail){
-   const id=cards?Math.floor(code/10):code%5;
-   const level=cards?code%10+1:Math.floor(code/5);
+   const card=cards&&decodeCard(code);
+   const id=cards?card.group*100+card.id:code%5;
+   const level=cards?card.level:Math.floor(code/5);
    if(!grouped.has(id))grouped.set(id,{code,first:level,count:0});
    const entry=grouped.get(id);
    entry.last=level;entry.count++
@@ -3725,7 +3977,7 @@ function showMail(){
  const code=s.petMail[0],box=$('petBox');box.hidden=!s.classic||!code;
  if(box.hidden)return;
  const i=code%5,lv=Math.floor(code/5);
- put('nextPet',icon('pet'+i)+'<span>'+petNames[i]+'<small>'+(lv===1?'Unlocked!':'Lv. '+lv+'/'+(lv<=petCaps[i]?petCaps[i]:lv<=petCap(i,1)?petCap(i,1):petCap(i,2))+' '+maxNotice(false,i,lv))+' ›</small></span>');
+ put('nextPet',icon('pet'+i)+'<span>'+petNames[i]+'<small>'+(lv===1?'Unlocked!':'Lv. '+lv+'/'+(lv<=petCaps[i]?petCaps[i]:lv<=petCap(i,1)?petCap(i,1):lv<=petCap(i,2)?petCap(i,2):petCap(i,3))+' '+maxNotice(false,i,lv))+' ›</small></span>');
  put('clearPets','<b>'+s.petMail.length+'</b>Clear all');
  paint()
 }
@@ -3740,17 +3992,18 @@ const miscOdds=[.10,.15,.05,.01];
 const cardGroups=()=>[s.cards,s.petCards,s.starCards,s.miscCards];
 const cardName=(group,i)=>[zones[i]?.[2],petNames[i],i?'Dying Star':'Shooting Star',miscNames[i]][group];
 function rollCard(group,i,offline=false){
- const second=group===1&&s.evolved[i]===1;
- const ranks=second?s.fusionCards:cardGroups()[group];
+ const second=group===1&&s.evolved[i]===1,third=group===1&&s.evolved[i]===2;
+ const ranks=third?s.radCards:second?s.fusionCards:cardGroups()[group],cap=third?30:10;
+ const prefix=third?'Stage III · ':second?'Stage II · ':'';
  const odds=[cardChance(),.10,.01,miscOdds[i]][group];
  if(Math.random()>=odds&&!(group===0&&!ranks[i]&&s.counts[i]>=25))return;
- const reachedMax=ranks[i]===9;
- if(ranks[i]<10){
+ const reachedMax=ranks[i]===cap-1;
+ if(ranks[i]<cap){
    ranks[i]++;dirty=true;mailDirty=true;
-   if(!s.classic)s.cardMail.push((second?4:group)*1000+i*10+ranks[i]-1);
+   if(!s.classic)s.cardMail.push((third?5:second?4:group)*1000+i*cap+ranks[i]-1);
    if(!offline){
      playSound(8);
-     if(s.classic&&!reachedMax)toast((second?'Stage II · ':'')+cardName(group,i)+' card • Rank '+ranks[i]+'/10');
+     if(s.classic&&!reachedMax)toast(prefix+cardName(group,i)+' card • Rank '+ranks[i]+'/'+cap);
      const now=performance.now(),rare=Math.random()<.01;
      if(rare||!rareShuffle||now-reactions[3]>1500){rareShuffle=rare;reactions[3]=now}
    }
@@ -3760,7 +4013,7 @@ function rollCard(group,i,offline=false){
    rollingDeck=true;
    try{petEvent(3,offline)}finally{rollingDeck=false}
  }
- if(s.classic&&!offline&&reachedMax)toast((second?'Stage II · ':'')+cardName(group,i)+' card • Rank 10/10 (MAX!)');
+ if(s.classic&&!offline&&reachedMax)toast(prefix+cardName(group,i)+' card • Rank '+cap+'/'+cap+' (MAX!)');
 }
 function petBoost(i){
  return skillBonus(3)*(1+(.01*s.petCards[i]+.001*(s.miscCards[0]+s.miscCards[1]))*cardScale())
@@ -3770,7 +4023,7 @@ function cardScale(){
  // Solve the Deck's own card bonus without recursive calls.
  if(!s.evolved[3])return 1;
  const base=skillBonus(3)*petLevel(3)*.0001,extra=.01*s.petCards[3]+.001*(s.miscCards[0]+s.miscCards[1]);
- return (1+base)/(1-base*extra)
+ return deckFactor()*(1+base)/(1-deckFactor()*base*extra)
 }
 function cardChance(){return Math.min(1,.045+.001*s.pu[10]+s.skills[6]*.005+petPower(3)*.0001)}
 function bonus(i){
@@ -3784,12 +4037,13 @@ const cardsOwned=()=>cardGroups().reduce((count,group)=>count+inventoryTotal(gro
 const cardDamage=()=>s.up[9]*cardsOwned()*miningRankPercent/100;
 function power(){return precise((1+deckDamage())*(1+s.up[7]/1000)*(1+cardDamage())*(1+s.colony.research[4]*.03)*skillBonus(0)*((1+.25*s.up[0]+.02*s.up[0]**2)*(1+.15*s.pu[0])*(1+s.su[2]*.05)*bonus(0))*(1+perk('damage'))*(1+.001*s.du[0])*(1+stagePower(0)*.001)*(1+stagePower(4)*.001))}
 const titaniumChance=()=>s.up[5]/1000+perk('titanium');
+const radChance=()=>s.du[5]/1000;
 const gleamOreChance=()=>s.su[9]/1000,gleamStarChance=()=>s.du[4]/1000;
 function spawnOre(){
  s.hp=health();s.titanium=titaniumChance()>0&&Math.random()<titaniumChance();
- s.gleaming=gleamOreChance()>0&&Math.random()<gleamOreChance()
+ s.gleaming=gleamOreChance()>0&&Math.random()<gleamOreChance();s.radiated=radChance()>0&&Math.random()<radChance()
 }
-const oreYield=(z,coated=false,gleaming=false)=>(2+2*Math.floor(z/4))*(coated?1.5:1)*(gleaming?2.5:1);
+const oreYield=(z,coated=false,gleaming=false,radiated=false)=>(2+2*Math.floor(z/4))*(coated?1.5:1)*(gleaming?2.5:1)*(radiated?5:1);
 function sellPrice(z){
  const base=4*1.45**z*(1+.12*s.up[2])*(1+.15*s.pu[1])*(1+s.su[2]*.05)*bonus(1);
  return precise(skillBonus(4,.15)*base*(1+perk('sale'))*(1+petPower(0)*.002)/oreYield(z))
@@ -3807,13 +4061,14 @@ function applyPlayerLevels(offline=false){
 }
 function destroy(offline=false){
  // Carry fractional ore forward so even a 5% bonus pays out on small nodes.
- const tripled=s.evolved[0]===2&&Math.random()<tripleOreChance();
- const z=s.z,raw=precise(oreYield(z,s.titanium,s.gleaming)*oreMultiplier()*(tripled?3:1)+s.oreCarry[z]),reward=Math.floor(raw);
+ const tripled=s.evolved[0]>=2&&Math.random()<tripleOreChance();
+ const z=s.z,raw=precise(oreYield(z,s.titanium,s.gleaming,s.radiated)*oreMultiplier()*(tripled?3:1)+s.oreCarry[z]),reward=Math.floor(raw);
  s.oreCarry[z]=precise(raw-reward);
  s.ores[z]+=reward;s.counts[z]++;s.runNodes[z]++;
  if(!offline&&s.runNodes[z]===zoneGoal(z))toast(zones[z+1][0]+' unlocked!');
- s.xp=precise(s.xp+experience());
- if(!offline)float((tripled?'3× ':'')+(s.gleaming?'✦ ':'')+(s.titanium?'Ti +':'+')+reward+' '+zones[z][2],hues[z]);
+ const doubled=doubleXP()>0&&Math.random()<doubleXP();
+ s.xp=precise(s.xp+experience()*(doubled?2:1));
+ if(!offline)float((doubled?'2× XP · ':'')+(tripled?'3× ':'')+(s.radiated?'☢ ':'')+(s.gleaming?'✦ ':'')+(s.titanium?'Ti +':'+')+reward+' '+zones[z][2],hues[z]);
  petEvent(0,offline);
  rollCard(0,z,offline);
  applyPlayerLevels(offline);
@@ -4063,10 +4318,11 @@ const dyingShop=[
  ['Gravity collapse','gem',1,1.038,100,()=>'−0.20% node health per level • −'+(s.du[1]/5).toFixed(2)+'% now'],
  ['Rapid formation','clock',1,1.035,100,()=>'−0.20% node respawn time per rank • −'+(s.du[2]/5).toFixed(1)+'% now'],
  ['Ember bloom','dying',1,1.065,50,()=>'+10% dying star yield per rank • +'+s.du[3]*10+'% now'],
- ['Gleaming star','prism',2,1.04,100,()=>'+0.10% chance per rank • '+(s.du[4]/10).toFixed(1)+'% now<br>Gleaming catches yield 50× dying stars']
+ ['Gleaming star','prism',2,1.04,100,()=>'+0.10% chance per rank • '+(s.du[4]/10).toFixed(1)+'% now<br>Gleaming catches yield 50× dying stars'],
+ ['Radiated ore','rad',3,1.04,100,()=>'+0.10% chance per rank · '+(s.du[5]/10).toFixed(1)+'% now<br>+400% ore (5×) · stacks with Titanium and Gleaming']
 ];
 let skyTab=0;
-const skyPage=[0,0],skyGroups=[[[0,1,3,4,5,6],[2,7,8,9]],[[3,4],[0,1,2]]];
+const skyPage=[0,0],skyGroups=[[[0,1,3,4,5,6],[2,7,8,9]],[[3,4],[0,1,2,5]]];
 function starHead(right){
  const tabs=['Shooting Stars','Dying Stars','Blackhole'].map((name,i)=>'<button data-do="skyTab'+i+'" class="'+(skyTab===i?'selected':'')+'" '+(i===2?'disabled':'')+'>'+(i===2?'🔒 ':'')+name+'</button>').join('');
  const sub=(skyTab?['Dying Star Upgrades','Dying Star Shop']:['Star Upgrades','Star Shop']).map((name,i)=>'<button data-do="skyPage'+i+'" aria-pressed="'+(skyPage[skyTab]===i)+'">'+name+'</button>').join('');
@@ -4405,6 +4661,7 @@ function hud(){
  $('prevZone').title=s.z?'Previous · '+zones[s.z-1][0]:'First zone';
 for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=id==='pp'?points(s.pp):s[id]>=1000?fmt(s[id]):String(+s[id].toFixed(2));el.title=el.querySelector('small').textContent+' · '+(id==='pp'?points(s.pp):valueText(s[id]))}
  $('ore').classList.toggle('titanium',s.titanium&&!s.rest);
+ $('ore').classList.toggle('radOre',s.radiated&&!s.rest);
  $('ore').classList.toggle('gleamOre',s.gleaming&&!s.rest);
 $('health').textContent=s.rest?'Respawn '+(Math.ceil(s.rest*10)/10).toFixed(1)+'s':valueText(s.hp)+' / '+valueText(health())+' HP';
 $('hp').style.width=(s.rest?100*(1-s.rest/respawnTime()):100*s.hp/health())+'%';
@@ -4413,7 +4670,7 @@ put('target',routeText());$('goal').max=zoneGoal(s.z)||1;$('goal').value=zoneGoa
 $('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+valueText(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
 const cycle=Math.ceil(health()/expectedHit())/rate()+respawnTime();
 const statText=v=>v>=1000?fmt(v):String(+v.toFixed(3));
-put('dmg',statText(power()));put('income',rate()?statText(oreYield(s.z)*(1+titaniumChance()/2)*(1+1.5*gleamOreChance())*oreMultiplier()*(1+2*tripleOreChance())/cycle):'0');
+put('dmg',statText(power()));put('income',rate()?statText(oreYield(s.z)*(1+titaniumChance()/2)*(1+1.5*gleamOreChance())*(1+4*radChance())*oreMultiplier()*(1+2*tripleOreChance())/cycle):'0');
 put('frequency',s.up[16]?statText(60/starTime()*(1+2*triple()/100)):'Locked');
 put('hits',statText(rate()));
 if(s.up[16])put('hint','Next wave in '+Math.max(0,starTime()-s.clock).toFixed(1)+'s  •  '+triple()+'% triple chance')
@@ -4614,7 +4871,7 @@ function cardHead(){
 }
 function cardStats(i){
  return collection===0?[['XP',1],['Pickaxe damage',.01],['Credit income',.1]]:
-   collection===1?petLabels[i].slice(0,1+s.evolved[i]).map(label=>[label,1]):
+   collection===1?petLabels[i].slice(0,Math.min(i===3?3:4,1+s.evolved[i])).map(label=>[label,1]):
    collection===2&&i===1?[['5× dying star chance',.1],['Dying star yield',1]]:
    collection===2?[['Star yield',1],['Spawn speed',.05]]:
    i<2?[['All pet effects',.1]]:i===2?[['Pet level chance',.1]]:[['Pickaxe damage',.1]];
@@ -4670,7 +4927,7 @@ function inspectCard(i){
  const stats=cardStats(i),pct=cardPercent;
  const detail=stats.map(([label,v])=>'<div><span>'+label+'</span><b>'+pct(v)+'</b><b>'+pct(v*rank)+'</b></div>').join('');
  const art=collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
- const info=collection===2&&i===1?'A 5× catch multiplies the entire dying star reward.':collection===1?(s.evolved[i]?s.evolved[i]===2?'Stage II · All three effects active.':'Stage I · '+s.fusionCards[i]+'/10 New Cards for Stage II.':'Fuse at max pet level and rank 10 to unlock '+petLabels[i][1]+'.'):collection===3&&i===2?'Adds percentage points to pet level rolls.':collection===0?'Credit income increases ore sale prices.':'';
+ const info=collection===2&&i===1?'A 5× catch multiplies the entire dying star reward.':collection===1?(s.evolved[i]?s.evolved[i]===3?'Stage III · All four effects active.':s.evolved[i]===2?'Stage II · '+s.radCards[i]+'/30 New Cards for Stage III.':'Stage I · '+s.fusionCards[i]+'/10 New Cards for Stage II.':'Fuse at max pet level and rank 10 to unlock '+petLabels[i][1]+'.'):collection===3&&i===2?'Adds percentage points to pet level rolls.':collection===0?'Credit income increases ore sale prices.':'';
  const pips=Array.from({length:10},(_,j)=>'<i class="'+(j<rank?'lit':'')+'"></i>').join('');
  dialog(cardName(collection,i),'<div class="cardWindow">'+art+'</div><div class="cardBand">'+collections[collection]+' · '+String(i+1).padStart(2,'0')+'<strong>Rank '+rank+' / 10</strong></div><div class="rankLine">'+pips+'</div><div class="detailStats"><div><span>Effect</span><span>Per rank</span><span>Current</span></div>'+detail+'</div><div class="cardSource">'+cardSource(i)+'</div><small>'+info+(s.evolved[3]?' Includes Deck of Cards effects.':'')+'</small>'+travel,rank===10?'#ffdc70':cardTone(i));
  paint()
@@ -4691,11 +4948,12 @@ function completion(){
  group('Prestige',s.pu,shopCaps(prestigeShop));
  group('Shooting stars',s.su,shopCaps(stellar));
  group('Dying stars',s.du,shopCaps(dyingShop));
- group('Pet levels',s.pets,petCaps.map(n=>n*3));
- group('Pet evolutions',s.evolved,petCaps.map(()=>2));
+ group('Pet levels',s.pets,petCaps.map(n=>n*6));
+ group('Pet evolutions',s.evolved,petCaps.map(()=>3));
  cardGroups().forEach((levels,i)=>group(collections[i]+' cards',levels,levels.map(()=>10)));
  const looks=outfits.flatMap((items,k)=>items.slice(1).map((_,i)=>Number(owned(k,i+1))));
  group('Cosmetics',looks,looks.map(()=>1));
+ group('Meteor upgrades',base().meteorUp,meteorCaps);
  group('Planet research',base().research,studies.map(()=>25));
  group('Planet regions',base().open.slice(1),sites.slice(1).map(()=>1));
  group('Colony cosmetics',base().unlocked.slice(1),baseThemes.slice(1).map(()=>1));
@@ -4716,11 +4974,12 @@ function statsPanel(){
    const groups=completion(),total=groups.reduce((n,g)=>n+g[2],0),done=groups.reduce((n,g)=>n+g[1],0);
    return '<div class="progressHero"><b>'+pct(done/total)+'</b> '+done+' / '+total+' permanent ranks & unlocks</div>'+groups.map(([label,n,max])=>'<div class="progressRow">'+statIcon(label)+'<b>'+label+'</b><span>'+n+' / '+max+'</span><progress max="'+max+'" value="'+n+'"></progress></div>').join('')+note('Each permanent rank or cosmetic unlock counts once. Temporary gear and zone progress are excluded.')
  }
- if(statsTab===2)return block('Expeditions',[['Highest level',s.highest],['Prestiges',s.runs],['Nodes mined',inventoryTotal(s.counts)],['Stars caught',s.caught],['Cards collected',inventoryTotal(cardGroups().flat())],['Pet levels',inventoryTotal(s.pets)],['Pet Points',s.petPoints],['Evolved Pets',s.evolved.filter(Boolean).length],['Gleaming Pets',s.evolved.filter(n=>n===2).length]])+block('Nodes mined by zone',zones.map(([place],i)=>[place,s.counts[i]]));
+ if(statsTab===2)return block('Expeditions',[['Highest level',s.highest],['Prestiges',s.runs],['Nodes mined',inventoryTotal(s.counts)],['Stars caught',s.caught],['Cards collected',inventoryTotal(cardGroups().flat())],['Pet levels',inventoryTotal(s.pets)],['Pet Points',s.petPoints],['Evolved Pets',s.evolved.filter(Boolean).length],['Gleaming Pets',s.evolved.filter(n=>n>=2).length],['Radiated Pets',s.evolved.filter(n=>n===3).length]])+block('Nodes mined by zone',zones.map(([place],i)=>[place,s.counts[i]]));
  return block('Mining · '+zones[s.z][0],[
- ['Pickaxe damage',valueText(power())],['Critical chance',pct(crit())],['Critical damage',mul(critDamage())],['Pickaxe swings / second',valueText(axeSpeed())],['Drone hits / second',droneSpeed()],['Damage from cards',pct(cardDamage())],['Triple Ore Chance',pct(tripleOreChance())],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple craft',pct(s.up[12]/100)],['Double sale',pct(s.up[13]/100)],['Node health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Titanium chance',pct(titaniumChance())],['Gleaming ore',pct(gleamOreChance())],['Ore multiplier',mul(oreMultiplier())],['Sale multiplier',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per ore',valueText(sellPrice(s.z))+' cr'],['XP / node',valueText(experience())],['Zone requirement',pct(1-s.skills[9]/100)]])+
+ ['Pickaxe damage',valueText(power())],['Critical chance',pct(crit())],['Critical damage',mul(critDamage())],['Pickaxe swings / second',valueText(axeSpeed())],['Drone hits / second',droneSpeed()],['Damage from cards',pct(cardDamage())],['Triple Ore Chance',pct(tripleOreChance())],['Radiated Ore Chance',pct(radChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(s.skills[9]/100+radPower(4)*.0001)],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple craft',pct(s.up[12]/100)],['Double sale',pct(s.up[13]/100)],['Node health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Titanium chance',pct(titaniumChance())],['Gleaming ore',pct(gleamOreChance())],['Ore multiplier',mul(oreMultiplier())],['Sale multiplier',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per ore',valueText(sellPrice(s.z))+' cr'],['XP / node',valueText(experience())],['Zone requirement',pct(1-s.skills[9]/100)]])+
  block('Stars',[['Wave interval',valueText(starTime())+' s'],['Spawn speed',mul(33/starTime())],['Stars / min (no Starfall)',valueText(60/starTime()*(1+2*triple()/100))],['Stardust gain',mul(starYield())],['Triple flare',triple()+'%'],['Dying star chance',pct(s.su[5]*.001)],['Dying star yield',mul(dyingYield())],['5× chance',pct(quintChance())],['Gleaming dying star',pct(gleamStarChance())],['Starfall',pct(s.su[6]*.001)]])+
  block('Prestige & cards',[['Prestige points now',gain()],['Prestige multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005))],['Mineral drop chance',pct(cardChance())],['Card effects',mul(cardScale())]])+
+ block('Planets',[['Stone multiplier from Golem',mul(stoneFactor())],['Meteor chance per check',pct(meteorOdds())],['Meteor check interval',valueText(meteorInterval(base()))+' s'],['Meteor yield',mul(meteorYield(base()))],['Meteors landed',meteorCount(base())+' / '+meteorCap(base())],['Meteor Shards',fmt(base().shards)]])+
  block('Pet level odds per trigger',petNames.map((name,i)=>[name,pct(petOdds(i))]))
 }
 function render(){
@@ -4761,7 +5020,7 @@ function render(){
  html=prestigePanel()
  }
  if(s.hideMax&&!(tab===0&&workshop)&&[0,3,4].includes(tab)){
-   const done=tab===3?s.pets.every((n,i)=>s.evolved[i]===2&&n>=petCap(i)):tab===4?cardGroups()[collection].every(n=>n>=10):miningPages[miningPage].every(i=>s.up[i]>=miningCap(i));
+   const done=tab===3?s.pets.every((n,i)=>s.evolved[i]===3&&n>=petCap(i)):tab===4?cardGroups()[collection].every(n=>n>=10):miningPages[miningPage].every(i=>s.up[i]>=miningCap(i));
    if(done)html+='<button data-do="hideMax">All maxed · Show completed items</button>'
  }
  $('head').classList.toggle('workshop',tab===0||tab===2||tab===5||tab===9);$('head').classList.toggle('customizing',tab===6);$('head').classList.toggle('collecting',tab===4);put('head',tab===5?prestigeHead(right):tab===9?statsHead():tab===0?workshopHead(right):tab===2?starHead(right):tab===4?cardHead():tab===6?skinHead():'<h2>'+title+'</h2>'+right);
@@ -4770,7 +5029,7 @@ function render(){
  if(previewCard)showCardTip(previewCard);
  if(tab===2)updateStarCounters();
  if(tab===3&&$('modal').open&&$('modal').querySelector('.forgePrice')){
-   const i=+$('forgeScene').dataset.pet,counts=[petLevel(i),fusionRank(i),s.petPoints],goals=[petCap(i),10,fusionCost[s.evolved[i]]];
+   const i=+$('forgeScene').dataset.pet,counts=[petLevel(i),fusionRank(i),s.petPoints],goals=[petCap(i),fusionGoal[s.evolved[i]],fusionCost[s.evolved[i]]];
    $('modal').querySelectorAll('.forgePrice div').forEach((el,j)=>{
      el.classList.toggle('met',counts[j]>=goals[j]);el.querySelector('b').textContent=counts[j]+' / '+goals[j]
    });
@@ -4791,7 +5050,7 @@ $('modal').addEventListener('click',e=>{
 });
 function prestige(){
  if(!gain())return;
- let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=false;
+ let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;
  $('modal').close();tab=5;prestigeTab=1;bulk=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
@@ -4800,7 +5059,7 @@ function generalSettings(){
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
  paint();
  $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=300&&a.cardMail.every(code=>Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards,a.fusionCards][Math.floor(code/1000)]?.[Math.floor(code%1000/10)]>code%10):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]===2&&(v!==10||!a.skills[12])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
+if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
@@ -4810,12 +5069,12 @@ if(a.startsWith('evoView'))return evolutionView(i);
 if(a.startsWith('appearance')&&s.evolved[i])return evolutionView(i,false,null,true);
 if(a==='evoSkill'){$('modal').close();selectedSkill=11+s.evolved[+$("forgeScene").dataset.pet];switchTab(1);$('list').scrollTop=$('list').scrollHeight;return}
 if(a.startsWith('fusePet'))return fusePet(i);
-if(a.startsWith('petSkin')||a.startsWith('metalPet')||a.startsWith('auraPet')){
+if(a.startsWith('petSkin')||a.startsWith('metalPet')||a.startsWith('auraPet')||a.startsWith('radPet')){
  const scene=$('forgeScene');
  if(!scene||+scene.dataset.pet!==i)return;
  const current=+scene.dataset.form;
  const editing=scene.dataset.edit==='1';
- const look=a.startsWith('metalPet')?current^FINISH:a.startsWith('auraPet')?current^AURA:(current&~SHAPES)|Number(a.split('-')[1]);
+ const look=a.startsWith('metalPet')?current^FINISH:a.startsWith('auraPet')?current^AURA:a.startsWith('radPet')?current^RAD:(current&~SHAPES)|Number(a.split('-')[1]);
  if(!validPetLook(look,editing?s.evolved[i]:s.evolved[i]+1))return;
  if(editing){s.petLook[i]=look;save();render()}
  return evolutionView(i,false,look,editing)
