@@ -25,7 +25,7 @@ async function check(){
   assert.equal(log.length,records.length);
   log.forEach(([id,date,title,...notes],i)=>{
     const record = records[i];
-    if(id==='release34')assert.equal(record.commit.message.split('\n')[0],title);
+    if(id==='release'+(records.length-i))assert.equal(record.commit.message.split('\n')[0],title);
     else assert(record.sha.startsWith(id));
     assert.equal(date,record.commit.author.date);
     assert(title && notes.length);
