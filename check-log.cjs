@@ -1,0 +1,35 @@
+// Exercise the game's history loader against the local branch before publishing.
+const { execFileSync } = require('node:child_process');
+const { readFileSync } = require('node:fs');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const html = readFileSync(__dirname + '/index.html', 'utf8');
+const source = html.slice(html.indexOf('const flightLog='), html.indexOf('function mixerPanel()'));
+const history = execFileSync('git', ['log', '--format=%H%x00%as%x00%B%x00'], {
+  cwd: __dirname, encoding: 'utf8'
+}).trim().split('\0');
+const records = [];
+for (let i = 0; i + 2 < history.length; i += 3) {
+  const [sha,date,message] = history.slice(i,i+3).map(s=>s.trim());
+  records.push({sha,commit:{author:{date},message}});
+}
+const context = vm.createContext({
+  document:{querySelector:()=>null},
+  fetch:async url=>{
+    const offset = (Number(new URL(url).searchParams.get('page'))-1)*100;
+    return {ok:true,json:async()=>records.slice(offset,offset+100)};
+  }
+});
+async function check(){
+  const log = await vm.runInContext(source+'\nsyncLog().then(()=>flightLog)',context);
+  assert.equal(log.length,records.length);
+  log.forEach(([id,date,category,title],i)=>{
+    const record = records[i];
+    if(id==='release27')assert.equal(records[i+1].sha.slice(0,7),'cefdcf9');
+    else assert(record.sha.startsWith(id));
+    assert.equal(date,record.commit.author.date);
+    assert(category && title);
+  });
+  console.log('Verified '+log.length+' changelog entries against git history.');
+}
+check().catch(error=>{console.error(error);process.exitCode=1});

@@ -6,19 +6,19 @@ Mine crystals across fourteen destinations in Solar System 1, catch shooting sta
 
 ## Getting started
 
-Hold the landscape or the spacebar to mine. Toggle the drone with **Auto**. Each broken deposit takes 1.5 seconds to respawn. **Node regeneration** cuts this wait by 0.5% per level, down to 0.75 seconds at level 100. Mine 20 nodes at Luna Ridge to unlock Cinder Belt, then use **Zones** in the upper-right corner to travel. The progress bar below the scene shows each destination's goal.
+Hold the landscape or the spacebar to mine. The pickaxe starts at two swings per second. Unlock Auto Pickaxe for 100 credits in Mining → Permanent and toggle it with **Auto**. Drone ranks add 0.25 independent hits per second each. Each broken deposit takes 1.5 seconds to respawn. **Node regeneration** cuts this wait by 0.5% per level, down to 0.75 seconds at level 100. Mine 20 nodes at Luna Ridge to unlock Cinder Belt, then use **Zones** in the upper-right corner to travel. The progress bar below the scene shows each destination's goal.
 
 Prestiging resets credits, ore, bars, mining gear, level and zone progress. Keep automation, star progress, prestige upgrades, cards, pets and cosmetics.
 
 In **Pets**, turn on **Free roam** to let pets wander across the ground. Tap a pet for hearts, drag it into place, or flick it to throw it. Pets can gently bump and walk past one another.
 
-All tools deal damage immediately, including the Bubbling Potion. Its flight and splash are visual effects.
+All tools deal damage at the end of the same swing interval, including the Bubbling Potion. Its flight and splash are visual effects.
 
 ## Mining and pets
 
 - **Mining** drops the local ore, including during offline play. Normal nodes yield 2 ore in zones 1–4, 4 in zones 5–8, 6 in zones 9–12 and 8 in zones 13–14.
-- **Auction House** lets you sell raw ore or buy it for 15% above your current sell price, including all credit bonuses. Mine each mineral once per prestige to unlock buying it, even if you sell or refine your entire supply. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
-- **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets is reserved for a future feature.
+- **Auction House** lets you sell raw ore or buy it for at least 15% above your current sell price, including all credit bonuses. Mine each mineral once per prestige to unlock buying it, even if you sell or refine your entire supply. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
+- **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets opens the colony.
 - **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** give 50% more ore. This upgrade resets on prestige.
 - **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances and 0.10% pickaxe damage, up to level 100.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
@@ -37,7 +37,7 @@ In **Cosmetics → Astronaut**, select **Change style** on either werewolf. The 
 
 ## Stars
 
-Shooting stars unlock at player level 3. Use stardust to upgrade **Dying Star Chance** to 20% and **Starfall Chance** to 5%. A red dying star awards its own currency. Each Starfall releases 20 extra stars in sequence, including possible dying stars. The tenth linked Starfall starts a 30-second cooldown on triggering more. Star Magnet can catch both kinds.
+Unlock Stars in Mining → Permanent for 10,000 credits. Older saves that reached level 3 keep access. Use stardust to upgrade **Dying Star Chance** to 20% and **Starfall Chance** to 5%. A red dying star awards its own currency. Each Starfall releases 20 extra stars in sequence, including possible dying stars. The tenth linked Starfall starts a 30-second cooldown on triggering more. Star Magnet can catch both kinds.
 
 In **Dying Stars**, spend that currency on up to 10% extra damage and 20% lower node health. Both upgrades and the balance persist through prestige. Blackhole is reserved for later.
 
@@ -109,6 +109,18 @@ Use the play buttons to preview each effect. Set a slider to zero to mute that c
 
 **Planets → Build → Buy all** starts one upgrade per affordable building in the current region. The preview shows how many upgrades can start and their combined material cost. Plots are checked in number order. Empty plots, busy plots and rank 100 buildings are skipped. Each upgrade uses its normal timer. Skipping a timer with a mining credit remains separate.
 
-**Mining → Buy All** buys one level per affordable gear and drone upgrade in display order each round. The selector sets the round limit (×1, ×10 or Max). The preview includes any 5× material coverage at current prices. Auto travel stays separate.
+**Mining → Buy All** buys one level per affordable upgrade on the selected mining tab in display order each round. The selector sets the round limit (×1, ×10 or Max). The preview includes any 5× material coverage at current prices. Permanent upgrades include the drone, Auto Pickaxe, Auto Travel and Stars.
 
 **Refinery → Craft All** converts every complete set of five matching ore into a bar. **Auction House → Sell** has separate Sell All actions for ore and bars. A bar sells for the price of five matching ore. These actions use the full inventory regardless of the individual row quantity selector.
+
+## Mining ranks
+
+Each owned card rank counts toward Damage per card. Mining upgrade caps adds one rank to the other Pickaxe and Other upgrades per level. Permanent ranks and the cap upgrade itself stay fixed. Prestige pays out the current run's point multiplier before clearing temporary ranks.
+
+Triple refinery craft and Double sale roll per craft and per unit sold, including bulk transactions. The Auction House raises its purchase markup when the expected return from refining and reselling would reach the normal purchase price.
+
+## Settings → Changelog
+
+The first 27 updates are bundled. Opening the changelog on GitHub Pages also loads newer public main-branch commits from GitHub and caches them on the device. The bundled entries and any cached updates remain readable when the API is unavailable.
+
+For future updates, write a short player-facing commit title and use lines beginning with `- ` in the commit body for additional notes. Each commit gets an entry even for a one-line fix. Run `node check-log.cjs` before pushing to verify the bundled history and how newer commits appear.
