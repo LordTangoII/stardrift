@@ -18,9 +18,9 @@ All tools deal damage at the end of the same swing interval, including the Bubbl
 
 Learn **Pet Evolution** for 10 credits after one rank of Trailblazer. Each pet level, including the initial unlock, earns one Pet Point. Existing saves receive credit for their current levels. Successful rolls at the cap still roll for matching cards and Milk. Duplicate card drops at rank 10 still roll for Deck levels.
 
-In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 100 Pet Points. The fused card keeps its album rank and bonus. Evolution keeps all levels, halves future level odds and survives prestige. The two-column roster lets you preview looks before fusion. Select Appearance to switch between Original, Titanium and Evolved without affecting stats. Ore Golem retains its existing Original and Titanium forms. The other four companions also have larger Stage 1 forms. Existing selections are preserved.
+In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 100 Pet Points. The fused card keeps its album rank and bonus. Evolution keeps all levels, halves future level odds and survives prestige. The two-column roster lets you preview looks before fusion. Under Appearance choose Original or Evolved, then toggle Titanium independently for either form. All four looks keep the same Stage 1 stats. Old Titanium selections become Evolved with Titanium on. Old Evolved selections use the revised Evolved form with Titanium off.
 
-| Pet | Base cap → Titanium | Base effect | Added at Stage 1 |
+| Pet | Base cap → Stage 1 | Base effect | Added at Stage 1 |
 | --- | --- | --- | --- |
 | Ore Golem | 200 → 300 | Sale price | Pickaxe damage |
 | Slime | 600 → 900 | XP | Prestige points |
@@ -34,7 +34,7 @@ In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 10
 - **Auction House** lets you sell raw ore or buy it for at least 15% above your current sell price, including all credit bonuses. Mine each mineral once per prestige to unlock buying it, even if you sell or refine your entire supply. In **Refinery**, craft 5 matching ore into 1 bar. Use ×1, ×10 or Max to select a batch size. Save materials for higher-level upgrades.
 - **Auto travel** sits below Auto on the play screen and costs 425 credits to unlock permanently. Use **Zones** to travel manually. Planets opens the colony.
 - **Titanium coating** adds 0.10 percentage points per level to the chance that a new node is coated. At level 200 the chance is 20%. Silver nodes marked **Ti** give 50% more ore. This upgrade resets on prestige.
-- **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances. Titanium adds 0.10% pickaxe damage per level.
+- **Carton of Milk** has a 20% chance to unlock or gain a level when another pet unlocks or succeeds on a level roll. Capped pets still roll. Each Milk level adds 0.05 percentage points to the other pets' level chances. Stage 1 adds 0.10% pickaxe damage per level.
 - In Settings, **Hide maxed upgrades** filters Mining, Stars, Pets, Cards and Prestige. Auto travel stays accessible when its upgrade is hidden.
 
 Basic mining recipes use only unlocked minerals from the first eight zones. Cosmetic bonuses apply as soon as you unlock a skin and stack even when unequipped. The game carries fractional ore forward for each mineral. Black Cat adds 10 percentage points to the coating chance, Bone Reaper adds 5% XP, and Bubbling Potion removes 5% of the base respawn time.
