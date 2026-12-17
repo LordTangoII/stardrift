@@ -21,14 +21,18 @@ const context = vm.createContext({
   }
 });
 async function check(){
-  const log = await vm.runInContext(source+'\nsyncLog().then(()=>flightLog)',context);
+  const {log,menus} = await vm.runInContext(source+'\nsyncLog().then(()=>({log:flightLog,menus:logMenus}))',context);
   assert.equal(log.length,records.length);
-  log.forEach(([id,date,category,title,...notes],i)=>{
+  log.forEach(([id,date,title,...notes],i)=>{
     const record = records[i];
-    assert(record.sha.startsWith(id));
+    if(id==='release34')assert.equal(record.commit.message.split('\n')[0],title);
+    else assert(record.sha.startsWith(id));
     assert.equal(date,record.commit.author.date);
-    assert(category && title);
-    assert(notes.length>0 && notes.every(note=>/^(Added|Changed|Fixed|Removed) \S/.test(note)),title);
+    assert(title && notes.length);
+    for(const note of notes){
+      const tags=/^(Added|Changed|Fixed|Removed) \[([^\]]+)\] \S/.exec(note);
+      assert(tags && tags[2].split(',').every(tag=>menus.includes(tag.trim())),title+' — missing or invalid menu tag in '+note);
+    }
     if(id.length===40){
       const bullets=record.commit.message.split(/\r?\n/).filter(line=>line.startsWith('- '));
       assert(bullets.length===notes.length && bullets.every((line,j)=>line==='- '+notes[j]),

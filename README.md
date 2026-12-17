@@ -139,6 +139,8 @@ Triple refinery craft and Double sale roll per craft and per unit sold, includin
 
 ## Settings → Changelog
 
-The first 32 updates are bundled. Opening the changelog on GitHub Pages also loads newer public main-branch commits from GitHub and caches them on the device. The bundled entries and any cached updates remain readable when the API is unavailable.
+The first 34 updates are bundled. Opening the changelog on GitHub Pages also loads newer public main-branch commits from GitHub and caches them on the device. The bundled entries and any cached updates remain readable when the API is unavailable.
 
-Write a short player-facing commit title. Give each change its own bullet in the commit body, including separate bullets for unrelated fixes. Start each line with `- Added` (green), `- Changed` or `- Fixed` (yellow), or `- Removed` (red). Run `node check-log.cjs` before pushing to check the history and note format.
+Use **Menus** to select one or more areas. Select any combination of Added (green), Changed (yellow), Fixed (orange) and Removed (red). A line must match both filter groups when both are active. Reset clears all selections.
+
+Write a short player-facing commit title. Give each change its own bullet in the commit body, including separate bullets for unrelated fixes. Include the affected menus in brackets after the type, as in `- Fixed [Pets] the Star glow.` or `- Added [Cards,Pets] a new companion card.` The first menu provides the default icon. Run `node check-log.cjs` before pushing to check the history and tags.

@@ -619,8 +619,19 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 @media(max-width:365px){#modal .forgeStyles button{font-size:11px}#modal .forgeStyles .roamSwitch{flex:1.85}}
 .minePages{grid-template-columns:repeat(3,1fr);--accent:#76ffe3;margin:6px 0 0}
 .settingsTabs button{font-size:12px;padding:9px 2px}
-.logFilters{display:flex;gap:4px;margin-bottom:10px}
-.logFilters button{flex:1;padding:7px 2px;font-size:12px}
+.logTools{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:8px}
+.logTools small{color:#bed0ee;font:12px Consolas,monospace}
+.logTools button,.logFilters button{font-size:12px;padding:7px 10px;border:1px solid #414c70;background:#101a35;border-radius:6px;justify-content:center}
+.logTools button[aria-expanded=true],.logFilters button[aria-pressed=true]{background:#203e54;border-color:#7affee;color:#8cfff2}
+.logFilters:not([hidden]){display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
+.logTools button,.logFilters button{margin:0}
+.logFilters button{display:flex;align-items:center;min-width:0;gap:5px;padding:6px 1px}
+.logFilters .icon,.logBook .icon{width:21px;height:21px;image-rendering:pixelated}
+.logFilters.logTypes button{color:var(--type)}
+.logFilters.logTypes button[aria-pressed=true]{border-color:currentColor;background:color-mix(in srgb,currentColor 18%,#081027);box-shadow:inset 0 -2px currentColor}
+.logTypes .added{--type:#82efac}.logTypes .changed{--type:#ffdd77}.logTypes .fixed{--type:#ff9b57}.logTypes .removed{--type:#ff9096}
+#logMenus:not([hidden])~.logBook{max-height:clamp(140px,calc(85vh - 405px),50vh)}
+@media(max-width:490px){#logMenus button{flex-direction:column;font-size:11px;gap:2px}.logTypes button{font-size:11px}.logTools button{padding:6px}.logTools small{font-size:11px}}
 .logBook{max-height:50vh;overflow:auto;display:grid;gap:9px;overscroll-behavior:contain}
 .logBook article{background:linear-gradient(110deg,#163249,#111932);border:1px solid #40587d;border-left:3px solid #73e8da;border-radius:8px;padding:12px}
 .logBook article:first-child{background:linear-gradient(110deg,#392957,#142542);border-color:#a88bee}
@@ -628,14 +639,16 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .logBook h3{margin:5px 0;color:#fff;font-size:16px}
 dialog:has(.logBook){width:min(560px,94vw)}
 .logBook ul{margin:8px 0 0;padding:0;list-style:none}
-.logBook li{display:grid;grid-template-columns:76px 1fr;gap:9px;align-items:baseline;padding:8px 0;font:500 14px/1.45 system-ui}
+.logBook li{display:grid;grid-template-columns:21px 76px 1fr;gap:9px;align-items:start;padding:8px 0;font:500 14px/1.45 system-ui}
 .logBook li+li{border-top:1px solid #9bb2fa21}
 .logBook li span{overflow-wrap:anywhere}
 .logBook li strong{font:700 12px/1.6 Consolas,monospace;letter-spacing:.25px;text-align:center;text-transform:uppercase;border-radius:4px;background:color-mix(in srgb,currentColor 11%,transparent);border:1px solid color-mix(in srgb,currentColor 30%,transparent)}
 .logBook .added{color:#82efac}
 .logBook .changed{color:#ffdd77}
+.logBook .fixed{color:#ff9b57}
 .logBook .removed{color:#ff9096}
-@media(max-width:460px){.logBook li{font-size:13px;grid-template-columns:62px 1fr;gap:7px}.logBook li strong{font-size:11px}.logBook article{padding:10px}}
+@media(max-width:460px){.logBook li{font-size:13px;grid-template-columns:21px 62px 1fr;gap:7px}.logBook li strong{font-size:11px}.logBook article{padding:10px}}
+@media(max-width:380px){.logBook li span{grid-column:1/-1}.logBook li{row-gap:4px}.logFilters:not([hidden]){gap:3px}#logMenus button{font-size:10px}}
 .mixHead{display:flex;align-items:center;justify-content:space-between;gap:6px;background:radial-gradient(ellipse at left,#482e6c,#10162e);border:1px solid #6e639f;border-radius:9px;padding:11px}
 .mixHead b{color:#f3dbff;font-size:15px}.mixHead small{display:block;color:#9fd0fd;margin-top:3px}
 .mixRow{display:grid;align-items:center;grid-template-columns:22px 1fr 40px 32px;gap:2px 8px;padding:7px 0;border-bottom:1px solid #354464;font-size:14px}
@@ -681,6 +694,11 @@ function gameIcon(canvas,type,color){
  let ink='#0e1131',shade='#48508d',metal='#b8cef5',ice='#5af7ef',white='#fffbeb',gold='#ffcb54',violet='#aa78ff';
  let b=(...p)=>rect(c,...p),o=(...p)=>oval(c,...p),l=(...p)=>line(c,...p),p=(...v)=>poly(c,...v);
  switch(type){
+ case 'bell':
+ o(16,5,3,4,gold);o(16,26,4,4,gold);
+ p(ink,2,26,5,20,6,9,12,4,20,4,26,9,27,20,30,26);
+ p('#ff9740',4,24,8,19,8,10,12,6,20,6,24,10,24,19,28,24);
+ b(9,11,13,10,gold);b(11,8,8,4,gold);b(11,11,3,7,white);b(5,22,22,2,'#fff39b');break;
  case 'clock':
  o(15,17,14,14,ink);o(15,17,12,12,'#65e8ff');o(15,17,10,10,'#2d2c64');
  l(15,17,15,9,'white',2);l(15,17,21,20,'#ffa5fd',2);starArt(c,24,8,7);break;
@@ -3214,42 +3232,52 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['Game & guide','Sound','Changelog'].map((name,i)=>'<button data-do="'+['manual','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["845ded4","2026-12-17","Collection","Gleaming pets","Added Stage II evolution through the Gleaming Pets skill.","Added a second set of 10 matching cards to collect after Stage I.","Added a third appearance for each pet.","Added a Gleaming aura that stacks with Titanium.","Added Triple Ore Chance to Ore Golem.","Added an XP requirement reduction to Slime.","Added Dying Star Yield to Star.","Added damage per collected card rank to Deck of Cards.","Added Critical Damage to Carton of Milk.","Fixed evolution penalties reducing Milk’s level-up bonus.","Fixed the Titanium Star turning yellow during shooting-star waves.","Changed pet stage numbers to Roman numerals.","Changed stat labels to title case."],
-["14775f6","2026-12-17","Collection","Max-level alerts","Added a (MAX!) label when a card reaches rank 10.","Added a (MAX!) label when a pet reaches its level cap.","Changed Stage I max-level labels to cyan."],
-["3207d52","2026-12-17","Collection","Titanium finishes","Added a Titanium switch for both pet forms.","Changed Star’s evolved form to a ringed star.","Changed Deck’s evolved form to a winged ace.","Changed Milk’s evolved form to a carton with a straw.","Removed Strawberry Calf from Stage I to save it for a later evolution.","Fixed the Star’s ring drawing too thick during mining."],
-["27cc081","2026-12-17","Collection","Larger pet forms","Changed the pet roster back to two columns.","Added appearance previews before fusion.","Added Tide Slime as a larger Slime form.","Added Solar Flare as a larger Star form.","Added King of Hearts as a crowned Deck form.","Added Strawberry Calf as a new Milk form."],
-["726e6d6","2026-12-17","Collection","Titanium pets","Added Stage I fusion through the Pet Evolution skill.","Added one Pet Point per pet level, including previously earned levels.","Added Titanium appearances that can be switched without losing stats.","Changed each pet’s second stat to unlock at Stage I.","Changed Stage I level caps to 150% of the original caps.","Changed Stage I leveling odds to half the original rate.","Changed the roster to show three pets per row."],
-["e729c3c","2026-12-16","Mining","Mining overhaul","Changed mining upgrades to use Pickaxe, Other and Permanent tabs.","Changed Buy All to affect only the selected mining tab.","Changed the starting pickaxe speed to two swings per second.","Added a pickaxe attack speed upgrade.","Added a critical damage upgrade.","Added a percentage damage upgrade.","Added extra damage per card rank.","Added an XP upgrade.","Added a prestige point upgrade.","Added an upgrade to raise temporary mining caps.","Added a chance to craft triple bars.","Added a chance to earn double sale proceeds.","Changed ore purchase prices to prevent unlimited resale profits.","Changed Auto Pickaxe to a 100-credit permanent unlock.","Changed Stars to a 10,000-credit unlock for new players.","Added the changelog to Settings."],
-["cefdcf9","2026-12-16","Mining","Bulk purchases","Added Buy All for buildings in the current colony region.","Added Buy All for mining upgrades.","Added Craft All to the Refinery.","Added separate Sell All controls for ore and bars."],
-["5ba8995","2026-12-16","Worlds","Light Between Orbits","Added an original space soundtrack.","Added ambience that changes with the active menu.","Changed mining hits to softer taps.","Added quiet interface clicks.","Added a sound mixer in Settings."],
-["2b9d983","2026-12-16","Worlds","Alien field guide","Changed colony costs to speed up early progression.","Changed Gather to show which resources it produces.","Changed Scan to explain how to discover pets.","Added eight illustrated alien companions."],
-["e52b811","2026-12-16","Worlds","Colony architecture","Changed building designs to make them easier to spot.","Changed crew bot designs.","Changed shuttle artwork.","Added colony theme previews."],
-["e4a922c","2026-12-16","Worlds","Planets arrive","Added settlements with construction and production.","Added orbital travel.","Added wildlife encounters.","Added colony ascension."],
-["924e414","2026-12-16","Mining","Gleaming discoveries","Changed star shops to separate currency upgrades from other bonuses.","Added Gleaming ore that stacks with Titanium.","Added rare Gleaming Dying Stars with 50× yield.","Changed Triple Flare’s XP ranks into Stellar Insight ranks."],
-["ed2435a","2026-12-16","Mining","Prestige checklist","Changed both prestige screens to show separate lists of lost and retained progress."],
-["657503d","2026-12-16","Mining","Prestige core","Changed the Prestige menu to separate core upgrades from specializations.","Added critical hits that can crit again above 100% chance.","Changed the werewolf outfits.","Fixed star counters shifting the layout during Starfall."],
-["fdd329f","2026-12-16","Collection","Collection recaps","Changed notifications to group repeated rewards.","Changed card details to show stats on the card itself.","Removed repeated “bonus” labels from card details.","Added alternate werewolf looks.","Added the Ascend skill for more prestige points.","Added permanent completion tracking."],
-["4996e65","2026-12-16","Mining","Trailblazer","Added 20 Trailblazer ranks to reduce zone clear requirements."],
-["99ef151","2026-12-16","Mining","Compact recipes","Changed Supply Line costs to use clickable material icons and quantities."],
-["f11fa8a","2026-12-16","Collection","Dying Star card","Added a Dying Star card that improves yield and quintuple catches.","Added Supply Line to cover missing materials at five times their purchase price."],
-["e736ce2","2026-12-16","Mining","Auction orders","Added ore purchases for minerals discovered during the current run.","Changed Bone Reaper’s perk from faster node respawns to extra XP."],
-["a4869c9","2026-12-16","Mining","Skill paths","Added permanent skill paths.","Added travel shortcuts to material costs.","Added three Moonfang outfit styles."],
-["1363cfc","2026-12-16","Mining","Starfall","Added Dying Stars and their upgrade currency.","Added Starfall chains that release waves of stars.","Added reward inboxes for cards and pets.","Changed early mining recipes to use accessible materials.","Changed cosmetic bonuses to give each skin its own perks."],
-["78e1aa2","2026-12-16","Mining","Ore economy","Changed mining rewards from credits to ore.","Added bar crafting in the Refinery.","Added ore sales in the Auction House.","Added mixed material costs for upgrades.","Added card details with drop odds and rank effects.","Added a shuffle animation to Deck of Cards.","Changed Auto Travel to a playfield control."],
-["0cbdfe9","2026-12-16","Collection","Four card albums","Added Mineral, Pet, Star and Misc card collections.","Changed the navigation button order.","Changed shooting stars to follow gentler curved paths.","Fixed blurry potion artwork.","Fixed inconsistent pet throws."],
-["ea7113f","2026-12-16","Collection","Milk and titanium","Added Carton of Milk as a fifth pet.","Added pet reactions to gameplay events.","Added Titanium ore with higher yield.","Changed shooting stars to follow curved paths.","Changed node fragments to fade as they fall.","Added Hide Maxed Upgrades in Settings."],
-["86783a1","2026-12-16","Worlds","Idle Star Slopper","Changed the game’s name from Stardrift to Idle Star Slopper.","Added momentum when throwing pets.","Changed roaming pets to move up and down on the ground.","Added moving scenery.","Fixed potion attacks landing more slowly than other tools."],
-["d6f40fa","2026-12-16","Worlds","Solar System 1","Added four final zones to Solar System 1.","Changed mining damage to slow early growth.","Changed how many credits players earn early on.","Changed mining and star prices to match the new economy.","Added a prestige upgrade for faster node respawns."],
-["13417e6","2026-12-16","Worlds","Eden Reach fix","Fixed a startup crash caused by the zone tracker at Eden Reach."],
-["ee0fccb","2026-12-16","Mining","Zone expeditions","Added node clear goals for each zone.","Added a delay before broken nodes respawn.","Changed the zone map to a compact numbered list.","Removed the Mine button.","Added live mining stats below the playfield.","Changed prestige to reset credits."],
-["f3579d5","2026-12-15","Collection","Pet playground","Added free roaming for pets.","Added pet dragging and dropping.","Added hearts when petting companions.","Added level caps for each pet.","Changed the roster to use illustrated pet panels."],
-["daf4003","2026-12-15","Collection","First companions","Added four companions to the mining field.","Added event-based pet leveling.","Added a saved queue of pet notifications."],
-["4e3cb0f","2026-12-15","Collection","Moonfang and Coven","Changed the werewolf designs.","Changed the witch’s outfit.","Changed the black cat’s appearance.","Fixed the Abyss drone appearing over the Scout.","Changed the potion to explode on the node."],
-["0292a65","2026-12-15","Mining","Stardrift launches","Added space mining across multiple zones.","Added prestige progression.","Added shooting stars.","Added collectible cards.","Added cosmetic skins."]
+["release34","2026-12-17","Changelog filters and menu icons","Changed [Settings] Fixed labels and text from yellow to orange.","Added [Settings] menu icons beside each change.","Added [Settings] filters for individual menus and change types.","Added [Settings] a matching change count and a Reset button.","Removed [Settings] the four broad changelog tabs."],
+["0708586","2026-12-17","A clearer changelog","Added [Settings] color labels for additions, changes, fixes and removals.","Changed [Settings] older entries to give each fix its own line.","Changed [Settings] the layout to make long notes easier to read on phones."],
+["845ded4","2026-12-17","Gleaming pets","Added [Pets,Skills] Stage II evolution through the Gleaming Pets skill.","Added [Pets,Cards] a second set of 10 matching cards to collect after Stage I.","Added [Pets] a third appearance for each pet.","Added [Pets] a Gleaming aura that stacks with Titanium.","Added [Pets,Mining] Triple Ore Chance to Ore Golem.","Added [Pets,Mining] an XP requirement reduction to Slime.","Added [Pets,Stars] Dying Star Yield to Star.","Added [Pets,Cards] damage per collected card rank to Deck of Cards.","Added [Pets,Mining] Critical Damage to Carton of Milk.","Fixed [Pets] evolution penalties reducing Milk’s level-up bonus.","Fixed [Pets] the Titanium Star turning yellow during shooting-star waves.","Changed [Pets] pet stage numbers to Roman numerals.","Changed [Stats] stat labels to title case."],
+["14775f6","2026-12-17","Max-level alerts","Added [Cards,Alerts] a (MAX!) label when a card reaches rank 10.","Added [Pets,Alerts] a (MAX!) label when a pet reaches its level cap.","Changed [Pets,Alerts] Stage I max-level labels to cyan."],
+["3207d52","2026-12-17","Titanium finishes","Added [Pets] a Titanium switch for both pet forms.","Changed [Pets] Star’s evolved form to a ringed star.","Changed [Pets] Deck’s evolved form to a winged ace.","Changed [Pets] Milk’s evolved form to a carton with a straw.","Removed [Pets] Strawberry Calf from Stage I to save it for a later evolution.","Fixed [Pets] the Star’s ring drawing too thick during mining."],
+["27cc081","2026-12-17","Larger pet forms","Changed [Pets] the pet roster back to two columns.","Added [Pets] appearance previews before fusion.","Added [Pets] Tide Slime as a larger Slime form.","Added [Pets] Solar Flare as a larger Star form.","Added [Pets] King of Hearts as a crowned Deck form.","Added [Pets] Strawberry Calf as a new Milk form."],
+["726e6d6","2026-12-17","Titanium pets","Added [Pets,Skills] Stage I fusion through the Pet Evolution skill.","Added [Pets] one Pet Point per pet level, including previously earned levels.","Added [Pets] Titanium appearances that can be switched without losing stats.","Changed [Pets] each pet’s second stat to unlock at Stage I.","Changed [Pets] Stage I level caps to 150% of the original caps.","Changed [Pets] Stage I leveling odds to half the original rate.","Changed [Pets] the roster to show three pets per row."],
+["e729c3c","2026-12-16","Mining overhaul","Changed [Mining] mining upgrades to use Pickaxe, Other and Permanent tabs.","Changed [Mining] Buy All to affect only the selected mining tab.","Changed [Mining] the starting pickaxe speed to two swings per second.","Added [Mining] a pickaxe attack speed upgrade.","Added [Mining] a critical damage upgrade.","Added [Mining] a percentage damage upgrade.","Added [Mining,Cards] extra damage per card rank.","Added [Mining] an XP upgrade.","Added [Mining,Prestige] a prestige point upgrade.","Added [Mining] an upgrade to raise temporary mining caps.","Added [Refinery,Mining] a chance to craft triple bars.","Added [Auction,Mining] a chance to earn double sale proceeds.","Changed [Auction,Mining] ore purchase prices to prevent unlimited resale profits.","Changed [Mining] Auto Pickaxe to a 100-credit permanent unlock.","Changed [Stars,Mining] Stars to a 10,000-credit unlock for new players.","Added [Settings] the changelog to Settings."],
+["cefdcf9","2026-12-16","Bulk purchases","Added [Planets] Buy All for buildings in the current colony region.","Added [Mining] Buy All for mining upgrades.","Added [Refinery,Mining] Craft All to the Refinery.","Added [Auction,Mining] separate Sell All controls for ore and bars."],
+["5ba8995","2026-12-16","Light Between Orbits","Added [Sound,Settings] an original space soundtrack.","Added [Sound,Settings] ambience that changes with the active menu.","Changed [Sound,Mining] mining hits to softer taps.","Added [Sound,Settings] quiet interface clicks.","Added [Sound,Settings] a sound mixer in Settings."],
+["2b9d983","2026-12-16","Alien field guide","Changed [Planets] colony costs to speed up early progression.","Changed [Planets] Gather to show which resources it produces.","Changed [Planets] Scan to explain how to discover pets.","Added [Planets] eight illustrated alien companions."],
+["e52b811","2026-12-16","Colony architecture","Changed [Planets] building designs to make them easier to spot.","Changed [Planets] crew bot designs.","Changed [Planets] shuttle artwork.","Added [Planets] colony theme previews."],
+["e4a922c","2026-12-16","Planets arrive","Added [Planets] settlements with construction and production.","Added [Planets] orbital travel.","Added [Planets] wildlife encounters.","Added [Planets] colony ascension."],
+["924e414","2026-12-16","Gleaming discoveries","Changed [Stars] star shops to separate currency upgrades from other bonuses.","Added [Stars,Mining] Gleaming ore that stacks with Titanium.","Added [Stars] rare Gleaming Dying Stars with 50× yield.","Changed [Stars] Triple Flare’s XP ranks into Stellar Insight ranks."],
+["ed2435a","2026-12-16","Prestige checklist","Changed [Prestige] both prestige screens to show separate lists of lost and retained progress."],
+["657503d","2026-12-16","Prestige core","Changed [Prestige] the Prestige menu to separate core upgrades from specializations.","Added [Mining,Prestige] critical hits that can crit again above 100% chance.","Changed [Cosmetics] the werewolf outfits.","Fixed [Stars] star counters shifting the layout during Starfall."],
+["fdd329f","2026-12-16","Collection recaps","Changed [Alerts,Pets,Cards] notifications to group repeated rewards.","Changed [Cards] card details to show stats on the card itself.","Removed [Cards] repeated “bonus” labels from card details.","Added [Cosmetics] alternate werewolf looks.","Added [Skills,Prestige] the Ascend skill for more prestige points.","Added [Stats] permanent completion tracking."],
+["4996e65","2026-12-16","Trailblazer","Added [Skills,Zones] 20 Trailblazer ranks to reduce zone clear requirements."],
+["99ef151","2026-12-16","Compact recipes","Changed [Skills,Mining] Supply Line costs to use clickable material icons and quantities."],
+["f11fa8a","2026-12-16","Dying Star card","Added [Cards,Stars] a Dying Star card that improves yield and quintuple catches.","Added [Skills,Mining] Supply Line to cover missing materials at five times their purchase price."],
+["e736ce2","2026-12-16","Auction orders","Added [Auction,Mining] ore purchases for minerals discovered during the current run.","Changed [Cosmetics] Bone Reaper’s perk from faster node respawns to extra XP."],
+["a4869c9","2026-12-16","Skill paths","Added [Skills] permanent skill paths.","Added [Mining,Zones] travel shortcuts to material costs.","Added [Cosmetics] three Moonfang outfit styles."],
+["1363cfc","2026-12-16","Starfall","Added [Stars] Dying Stars and their upgrade currency.","Added [Stars] Starfall chains that release waves of stars.","Added [Alerts,Cards,Pets] reward inboxes for cards and pets.","Changed [Mining] early mining recipes to use accessible materials.","Changed [Cosmetics] cosmetic bonuses to give each skin its own perks."],
+["78e1aa2","2026-12-16","Ore economy","Changed [Mining] mining rewards from credits to ore.","Added [Refinery,Mining] bar crafting in the Refinery.","Added [Auction,Mining] ore sales in the Auction House.","Added [Mining] mixed material costs for upgrades.","Added [Cards] card details with drop odds and rank effects.","Added [Pets,Cards] a shuffle animation to Deck of Cards.","Changed [Mining] Auto Travel to a playfield control."],
+["0cbdfe9","2026-12-16","Four card albums","Added [Cards] Mineral, Pet, Star and Misc card collections.","Changed [General] the navigation button order.","Changed [Stars] shooting stars to follow gentler curved paths.","Fixed [Cosmetics] blurry potion artwork.","Fixed [Pets] inconsistent pet throws."],
+["ea7113f","2026-12-16","Milk and titanium","Added [Pets] Carton of Milk as a fifth pet.","Added [Pets] pet reactions to gameplay events.","Added [Mining] Titanium ore with higher yield.","Changed [Stars] shooting stars to follow curved paths.","Changed [Mining] node fragments to fade as they fall.","Added [Settings] Hide Maxed Upgrades in Settings."],
+["86783a1","2026-12-16","Idle Star Slopper","Changed [General] the game’s name from Stardrift to Idle Star Slopper.","Added [Pets] momentum when throwing pets.","Changed [Pets] roaming pets to move up and down on the ground.","Added [Zones] moving scenery.","Fixed [Cosmetics,Mining] potion attacks landing more slowly than other tools."],
+["d6f40fa","2026-12-16","Solar System 1","Added [Zones] four final zones to Solar System 1.","Changed [Mining] mining damage to slow early growth.","Changed [Mining] how many credits players earn early on.","Changed [Mining,Stars] mining and star prices to match the new economy.","Added [Prestige,Mining] a prestige upgrade for faster node respawns."],
+["13417e6","2026-12-16","Eden Reach fix","Fixed [Zones] a startup crash caused by the zone tracker at Eden Reach."],
+["ee0fccb","2026-12-16","Zone expeditions","Added [Zones] node clear goals for each zone.","Added [Mining] a delay before broken nodes respawn.","Changed [Zones] the zone map to a compact numbered list.","Removed [Mining] the Mine button.","Added [Stats,Mining] live mining stats below the playfield.","Changed [Prestige] prestige to reset credits."],
+["f3579d5","2026-12-15","Pet playground","Added [Pets] free roaming for pets.","Added [Pets] pet dragging and dropping.","Added [Pets] hearts when petting companions.","Added [Pets] level caps for each pet.","Changed [Pets] the roster to use illustrated pet panels."],
+["daf4003","2026-12-15","First companions","Added [Pets] four companions to the mining field.","Added [Pets] event-based pet leveling.","Added [Pets,Alerts] a saved queue of pet notifications."],
+["4e3cb0f","2026-12-15","Moonfang and Coven","Changed [Cosmetics] the werewolf designs.","Changed [Cosmetics] the witch’s outfit.","Changed [Cosmetics] the black cat’s appearance.","Fixed [Cosmetics] the Abyss drone appearing over the Scout.","Changed [Cosmetics] the potion to explode on the node."],
+["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
-let logPage=0,logRequest;
-const bundledCount=flightLog.length,latestBundled=flightLog[0][0],logCache='stardrift.history.'+latestBundled;
-const noteKinds={Added:'added',Changed:'changed',Fixed:'changed',Removed:'removed'};
+let logRequest;
+const bundledCount=flightLog.length,logCache='stardrift.history.34';
+const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
+const logIcons={Mining:'pick',Cards:'cards',Pets:'pet1',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
+const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
+const activeMenus=new Set(),activeTypes=new Set();
+function parseNote(note){
+ const match=/^(Added|Changed|Fixed|Removed) (?:\[([^\]]+)\] )?(.+)$/.exec(note);
+ const menus=(match?.[2]||'').split(',').map(m=>m.trim()).filter(m=>logMenus.includes(m));
+ return {label:match?.[1]||'Changed',menus:menus.length?menus:['General'],words:match?.[3]||note}
+}
 function releaseNotes(title,body){
  const lines=body.filter(line=>/^-\s+/.test(line)).map(line=>line.slice(2).trim());
  return (lines.length?lines:[title]).flatMap(line=>line.split(/(?<=[.!?])\s+(?=[A-Z])/)).map(note=>{
@@ -3258,31 +3286,58 @@ function releaseNotes(title,body){
    return label+' '+note.replace(/^(add|change|fix|remove|delete|introduce|launch)\s+/i,'')
  })
 }
-const logCategories=['All','Mining','Collection','Worlds'];
 function logPanel(){
- dialog('Settings',settingsTabs(2)+'<div class="logFilters">'+logCategories.map((name,i)=>'<button data-do="logPage'+i+'" class="'+(logPage===i?'selected':'')+'">'+name+'</button>').join('')+'</div><div class="logBook" aria-label="Update history"></div>');
+ const types=logTypes.map((label,i)=>'<button class="'+noteKinds[label]+'" data-do="logType'+i+'" aria-pressed="false">'+label+'</button>').join('');
+ const menus=logMenus.map((name,i)=>'<button data-do="logMenu'+i+'" aria-pressed="false">'+icon(logIcons[name])+name+'</button>').join('');
+ dialog('Settings',settingsTabs(2)+'<div class="logTools"><button data-do="logToggle" aria-expanded="false" aria-controls="logMenus">Menus ▾</button><small id="logCount" aria-live="polite"></small><button data-do="logReset">Reset</button></div><div class="logFilters" id="logMenus" hidden>'+menus+'</div><div class="logFilters logTypes">'+types+'</div><div class="logBook" aria-label="Update history"></div>');
  drawLog()
+}
+function filterLog(action,i){
+ const tray=$('logMenus');
+ if(action==='logToggle'){
+   tray.hidden=!tray.hidden;
+   $('modal').querySelector('[data-do="logToggle"]').setAttribute('aria-expanded',!tray.hidden)
+ }else if(action==='logReset'){
+   activeTypes.clear();activeMenus.clear()
+ }else{
+   const type=action.startsWith('logType'),options=type?activeTypes:activeMenus,key=(type?logTypes:logMenus)[i];
+   if(options.has(key))options.delete(key);else options.add(key)
+ }
+ drawLog();$('modal').querySelector('.logBook').scrollTop=0
 }
 function drawLog(){
  const book=document.querySelector('.logBook');
  if(!book)return;
  const cards=[];
- for(const [index,[id,date,category,title,...notes]] of flightLog.entries()){
-   if(logPage&&category!==logCategories[logPage])continue;
+ let count=0;
+ for(const [index,[id,date,title,...notes]] of flightLog.entries()){
+   const entries=notes.map(parseNote).filter(({label,menus})=>
+     (!activeTypes.size||activeTypes.has(label))&&(!activeMenus.size||menus.some(m=>activeMenus.has(m))));
+   if(!entries.length)continue;
    const card=document.createElement('article');
    const add=(tag,content,parent=card)=>{const node=document.createElement(tag);node.textContent=content;parent.append(node);return node};
-   add('small','#'+(flightLog.length-index)+'  /  '+date+'  ·  '+category);
+   add('small','#'+(flightLog.length-index)+'  /  '+date);
    add('h3',title);
    const list=add('ul','');
-   for(const note of notes){
-     const [label,...words]=note.split(' ');
+   for(const {label,menus,words} of entries){
      const item=add('li','',list);
-     item.className=noteKinds[label]||'changed';
-     add('strong',label,item);add('span',words.join(' '),item)
+     item.className=noteKinds[label];
+     const name=menus.find(m=>activeMenus.has(m))||menus[0];
+     const art=add('canvas','',item);
+     art.className='icon';art.dataset.art=logIcons[name];art.width=art.height=18;
+     art.title=menus.join(' · ');art.setAttribute('aria-label',art.title);
+     add('strong',label,item);add('span',words,item);count++
    }
    cards.push(card)
  }
- book.replaceChildren(...cards)
+ book.replaceChildren(...cards);
+ if(!count)book.textContent='No changes match these filters. Try another menu or reset.';
+ $('logCount').textContent=count+' change'+(count===1?'':'s');
+ const control=book.closest('dialog');
+ control.querySelector('[data-do="logReset"]').disabled=!activeTypes.size&&!activeMenus.size;
+ control.querySelector('[data-do="logToggle"]').textContent=(activeMenus.size===1?[...activeMenus][0]:'Menus'+(activeMenus.size?' ('+activeMenus.size+')':''))+($('logMenus').hidden?' ▾':' ▴');
+ control.querySelectorAll('.logFilters button').forEach(b=>b.setAttribute('aria-pressed',activeTypes.has(b.textContent)||activeMenus.has(b.textContent)));
+ paint()
 }
 // Built-in notes work offline. On Pages, include every subsequent main commit,
 // even if its author omitted hand-written notes. Never interpret commit text as HTML.
@@ -3293,20 +3348,21 @@ async function syncLog(){
    if(!response.ok)throw Error('History unavailable');
    const batch=await response.json();
    for(const {sha,commit} of batch){
-     if(sha.startsWith(latestBundled)){
+     if(sha.startsWith(flightLog[flightLog.length-bundledCount+1][0])){
+       // This build includes its own notes before its commit hash exists.
+       if(newer.at(-1)?.[2]===flightLog[flightLog.length-bundledCount][2])newer.pop();
        flightLog.splice(0,flightLog.length-bundledCount,...newer);
        try{localStorage.setItem(logCache,JSON.stringify(newer))}catch{}
        drawLog();return
      }
      const [title,...body]=commit.message.split(/\r?\n/);
-     const category=/planet|colony|zone|music|sound|world/i.test(title)?'Worlds':/pet|card|skin|cosmetic|compan/i.test(title)?'Collection':'Mining';
-     newer.push([sha,commit.author.date.slice(0,10),category,title,...releaseNotes(title,body)])
+     newer.push([sha,commit.author.date.slice(0,10),title,...releaseNotes(title,body)])
    }
    if(batch.length<100)return
  }
 }
 function openLog(){
- logPage=0;logPanel();
+ activeMenus.clear();activeTypes.clear();logPanel();
  if(location.hostname!=='lordtangoii.github.io'||logRequest)return;
  try{
    const cached=JSON.parse(localStorage.getItem(logCache));
@@ -4622,7 +4678,7 @@ if(a.startsWith('petSkin')||a.startsWith('metalPet')||a.startsWith('auraPet')){
 }
 if(a==='manual')return guide();
 if(a==='logTab')return openLog();
-if(a.startsWith('logPage')){logPage=i;return logPanel()}
+if(/^log(Menu|Type|Toggle|Reset)/.test(a))return filterLog(a,i);
 if(a==='audioTab')return mixerPanel();
 if(a==='resetMix'){s.mix=defaultMix();mixer?.apply();save();return mixerPanel()}
 if(b.dataset.preview!==undefined){
