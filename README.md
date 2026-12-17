@@ -18,7 +18,7 @@ All tools deal damage at the end of the same swing interval, including the Bubbl
 
 Learn **Pet Evolution** for 10 credits after one rank of Trailblazer. Each pet level, including the initial unlock, earns one Pet Point. Existing saves receive credit for their current levels. Successful rolls at the cap still roll for matching cards and Milk. Duplicate card drops at rank 10 still roll for Deck levels.
 
-In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 100 Pet Points. The fused card keeps its album rank and bonus. Evolution keeps all levels, halves future level odds and survives prestige. Choose Original or Titanium under Appearance at any time without affecting stats.
+In Pets, select Stage 1 at the base cap and fuse ten matching card ranks with 100 Pet Points. The fused card keeps its album rank and bonus. Evolution keeps all levels, halves future level odds and survives prestige. The two-column roster lets you preview looks before fusion. Select Appearance to switch between Original, Titanium and Evolved without affecting stats. Ore Golem retains its existing Original and Titanium forms. The other four companions also have larger Stage 1 forms. Existing selections are preserved.
 
 | Pet | Base cap → Titanium | Base effect | Added at Stage 1 |
 | --- | --- | --- | --- |
