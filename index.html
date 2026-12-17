@@ -165,14 +165,19 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .card .art canvas{width:100%;border-radius:6px}
 #nav button[data-tab="6"]{font-size:clamp(10px,.84vw,13px);letter-spacing:-.3px}
 #head.customizing{display:block;padding:12px 14px 9px}
-#head.customizing .tabs{margin-top:10px;gap:3px;display:grid;grid-template-columns:1.22fr 1fr 1fr}
+#head.customizing .tabs{margin-top:10px;gap:3px;display:grid;grid-template-columns:1.24fr 1fr 1fr .94fr}
 #head.customizing .tabs button{padding:7px 1px;font-size:13px}
-#head.customizing .tabs small{color:#94f9e6;font:11px Consolas,monospace}
+#head.customizing .tabs small{display:block;margin-top:3px;color:#94f9e6;font:11px Consolas,monospace}
 .perks{background:linear-gradient(115deg,#1e3050,#242044);padding:11px 13px;border-radius:8px;border:1px solid #445984}
 .perks b,.skinart small,.wearing{font:700 11px Consolas,monospace;letter-spacing:1px;text-transform:uppercase}
 .perks b{color:var(--mint)}.perks div{display:flex;justify-content:space-between;font:bold 13px Consolas,monospace;margin:6px 0;color:#e3eaff}
 .perks p,.skin p{font-size:12px;line-height:1.35}
 .closet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.buddyCloset:has(> :only-child){grid-template-columns:minmax(0,288px);justify-content:center}
+.buddyCloset .skinart{aspect-ratio:152/112}
+.buddyCloset .skinart canvas{image-rendering:pixelated}
+.buddyCloset .skin .price{gap:6px}
+.buddyCloset .skin .price small{color:var(--mint)}
 .skin{position:relative;border:1px solid color-mix(in srgb,var(--accent) 52%,#18213e);border-radius:9px;box-shadow:inset 0 0 0 3px #0b1029,0 4px 0 #090b1c;overflow:hidden;text-align:center;background:linear-gradient(15deg,#101630,color-mix(in srgb,var(--accent) 13%,#101531))}
 .skinart{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:152/140;background:#0a1124}
 .skinart canvas{width:100%;height:100%;display:block}
@@ -2454,14 +2459,22 @@ function groundPets(time){
 }
 // The curled calico rests on row 48. Keep the sprite on a whole-pixel grid.
 const catCanvas=$('calico'),catCtx=catCanvas.getContext('2d'),stillCat=matchMedia('(prefers-reduced-motion: reduce)');
-let catFrame=-1;
-function drawCalico(time){
+// The header and the wardrobe use the same 88×72 artwork. Slot zero leaves the ledge empty.
+const buddies=[null,{name:'Calico',art:drawCalico,alt:'A sleeping calico curled up on the edge of the mining screen',accent:'#ffc18a'}];
+let catFrame=-1,shownBuddy=-1;
+function drawBuddy(time){
  const t=stillCat.matches?0:Math.floor(time/90);
- if(catFrame===t)return;
- catFrame=t;
- const c=catCtx,[b,o,p,l]=brush(c),ink='#211b34',fur='#fff2d9',light='#fffbed',shade='#e6bca9',dusk='#ae7980',
+ if(shownBuddy!==s.buddy){
+   shownBuddy=s.buddy;catFrame=-1;
+   catCanvas.hidden=!shownBuddy;
+   catCanvas.setAttribute('aria-label',buddies[shownBuddy]?.alt||'')
+ }
+ if(!shownBuddy||catFrame===t)return;
+ catFrame=t;catCtx.clearRect(0,0,88,72);buddies[shownBuddy].art(catCtx,t)
+}
+function drawCalico(c,t){
+ const [b,o,p,l]=brush(c),ink='#211b34',fur='#fff2d9',light='#fffbed',shade='#e6bca9',dusk='#ae7980',
    black='#40394e',slate='#60576c',ginger='#ef8947',apricot='#ffb565',rust='#bb5140',rose='#fc9791';
- c.clearRect(0,0,88,72);
  o(46,48,37,3,'#06081c90');
  // Rounded back and folded hind leg. Only the rib cage rises during a breath.
  const breath=round(Math.sin(t*.145));
@@ -2535,7 +2548,7 @@ function drawCalico(time){
  l(37,36,46,34,'#dab4a1');l(37,38,45,39,'#b7827c')
 }
 function draw(time){
- drawCalico(time);
+ drawBuddy(time);
  if(colonyMode){drawSettlement(time);requestAnimationFrame(draw);return}
  if(tab===5&&!prestigeTab)drawCore(time);
  if(tab===3&&time-lastPreview>60){lastPreview=time;showBuddies(time)}
@@ -2606,17 +2619,35 @@ let category=0;
 function owned(k,i){return i===0||Boolean(s.wardrobe[k]&(1<<i))}
 function collected(k){let n=0;for(let i=1;i<outfits[k].length;i++)if(owned(k,i))n++;return n}
 function validLooks(a){
- return a.wardrobe.every((m,k)=>Number.isInteger(m)&&m>=0&&m%2===0&&m<(1<<outfits[k].length))&&a.look.every((i,k)=>Number.isInteger(i)&&i>=0&&i<outfits[k].length&&(i===0||Boolean(a.wardrobe[k]&(1<<i))))
+ return Number.isInteger(a.buddy)&&a.buddy>=0&&a.buddy<buddies.length&&a.wardrobe.every((m,k)=>Number.isInteger(m)&&m>=0&&m%2===0&&m<(1<<outfits[k].length))&&a.look.every((i,k)=>Number.isInteger(i)&&i>=0&&i<outfits[k].length&&(i===0||Boolean(a.wardrobe[k]&(1<<i))))
 }
 function wear(i){
- if(tab!==6||!outfits[category][i])return;
+ if(tab!==6)return;
+ if(category===3){
+   if(!buddies[i])return;
+   s.buddy=s.buddy===i?0:i;
+   drawBuddy(performance.now());playSound(9);render();save();return
+ }
+ if(!outfits[category][i])return;
  if(!owned(category,i)){
  if(s.credits<1)return toast('Sell ore in Mining → Auction House');
  const previous=respawnTime();s.credits=precise(s.credits-1);s.wardrobe[category]|=1<<i;if(s.rest)s.rest=s.rest/previous*respawnTime();playSound(9);toast(outfits[category][i]+' unlocked • '+perkText(perks[category][i]))
  }else playSound(9);
  s.look[category]=i;render();save()
 }
+function buddyCloset(){
+ const cards=buddies.map((v,i)=>{
+   if(!v)return '';
+   const on=s.buddy===i;
+   return '<article class="skin '+(on?'worn':'unlocked')+'" style="--accent:'+v.accent+'">'+
+   '<div class="skinart"><small>Buddy</small><canvas data-companion="'+i+'" width="152" height="112" role="img" aria-label="'+v.alt+'"></canvas></div>'+
+   '<h3>'+v.name+'</h3><p>'+(on?'✓ Equipped':'Available')+'</p>'+
+   '<button class="price" data-do="wear'+i+'" aria-label="'+(on?'Unequip ':'Equip ')+v.name+'">'+(on?'Unequip':'Equip')+'</button></article>'
+ }).join('');
+ return '<div class="perks"><b>Mining buddy</b><p>Choose a companion to sit above your mining screen. Buddies are cosmetic only.</p></div><div class="closet buddyCloset">'+cards+'</div>'
+}
 function dressingRoom(){
+ if(category===3)return buddyCloset();
  const k=category;
  const totals=Object.fromEntries(Object.keys(perkNames).filter(stat=>perk(stat)).map(stat=>[stat,round(perk(stat)*100)]));
  let html='<div class="perks"><b>Permanent bonuses</b><p>'+perkText(totals)+'</p><p>1 credit unlocks and equips. All bonuses stack, even when unequipped.</p></div><div class="closet">';
@@ -2692,6 +2723,17 @@ function backdrop(theme){
  return studio[theme]=el
 }
 function showSkins(time){
+ if(category===3){
+   for(const el of document.querySelectorAll('[data-companion]')){
+     const c=el.getContext('2d'),v=buddies[+el.dataset.companion],t=stillCat.matches?0:Math.floor(time/90);
+     if(el.frame===t)continue;
+     el.frame=t;c.drawImage(backdrop(0),0,0);
+     glow(c,76,57,60,v.accent+'47');
+     rect(c,0,75,152,37,'#10132b');rect(c,0,75,152,2,'#7184bc');rect(c,0,77,152,4,'#232e51');
+     c.save();c.translate(32,27);v.art(c,t);c.restore()
+   }
+   return
+ }
  for(const el of document.querySelectorAll('[data-skin]')){
  let i=Number(el.dataset.skin),c=el.getContext('2d'),theme=category===0&&i?Math.max(1,i-1):i;
  c.imageSmoothingEnabled=false;c.drawImage(backdrop(theme),0,0);
@@ -2718,7 +2760,7 @@ function showSkins(time){
 }
 function skinHead(){
  let total=collected(0)+collected(1)+collected(2);
- return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">'+total+' / 16 unlocked</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe'].map((n,k)=>'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+collected(k)+'/'+(outfits[k].length-1)+'</small></button>').join('')+'</div>'
+ return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe','Buddy'].map((n,k)=>'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+(k===3?buddies.length-1:collected(k))+'/'+(k===3?buddies.length-1:outfits[k].length-1)+'</small></button>').join('')+'</div>'
 }
 // runNodes is cleared at prestige. counts remains the lifetime card history.
 const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
@@ -3716,7 +3758,7 @@ setInterval(()=>mixer?.update(),120);
 function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
-const key='stardrift.v1',start=()=>({colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({buddy:1,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -3769,6 +3811,7 @@ function migrate(a){
    const earned=[a.counts.some(Boolean),a.highest>=2,a.caught>0,a.cards.some(Boolean)];
    earned.forEach((done,i)=>{if(done&&!a.pets[i]){a.pets[i]=1;a.petMail.push(4+i)}})
  }
+ a.buddy??=1;
  if(a.wardrobe===undefined){a.wardrobe=[0,0,0];a.look=[0,0,0]}
  if(a.pp===undefined){a.pp=4*a.cores;delete a.cores;a.pu=start().pu;a.converted=a.pp;a.clock=0}
  if(a.economy===undefined){
@@ -3807,7 +3850,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release45","2026-12-17","A catnap on the mining screen","Changed [General] the calico to a higher-resolution sleeping pose with tucked paws, shaded fur and a curled, dangling tail.","Changed [General] the calico’s idle animation to slow breathing, an occasional ear twitch and a gentle tail sway."],
+["release46","2026-12-17","Mining buddies","Added [Cosmetics] a Buddy tab with an animated preview of the sleeping Calico.","Added [Cosmetics] Equip and Unequip controls that remember your choice across sessions.","Changed [Cosmetics] the header to show gear unlocks separately from buddies."],
+["42443f1","2026-12-17","A catnap on the mining screen","Changed [General] the calico to a higher-resolution sleeping pose with tucked paws, shaded fur and a curled, dangling tail.","Changed [General] the calico’s idle animation to slow breathing, an occasional ear twitch and a gentle tail sway."],
 ["4bc5461","2026-12-17","A calico companion","Added [General] a pixel-art calico between the level bar and credits, with its tail hanging over the mining screen.","Added [General] gentle blinking and tail sways that pause with reduced motion enabled.","Changed [General] header spacing to fit the calico on desktop and mobile."],
 ["db89817","2026-12-17","Meteors on every planet","Changed [Planets] each unlocked planet to hold 6 meteors, or up to 12 with shared capacity upgrades.","Added [Planets] independent meteor arrivals on unlocked planets while away and offline.","Added [Planets] meteor counts in the Atlas for each unlocked planet.","Changed [Stats] meteor counts to show each unlocked planet separately.","Changed [Planets] existing saves to keep waiting meteors on the last visited planet."],
 ["7e603c8","2026-12-17","Stage III pet designs and walking effects","Changed [Pets] Stage III forms to retain Stage II proportions and movement.","Changed [Pets] Ore Golem crystals to larger clusters with magma seams on the gauntlets.","Added [Pets] animated flames above the Ore Golem shoulder plates.","Changed [Pets] Slime companions to bouncing droplets with tiny faces.","Added [Pets] two little slimes hopping at ground level.","Added [Pets] a planet and moon orbiting the Stage III Star.","Added [Pets] a soft crown gem glow to the Stage II Deck design at Stage III.","Added [Pets] stacks of poker chips beside the Deck.","Changed [Pets] Carton of Milk horns to curl and its bell to flare.","Added [Pets] fading milk drips when the Stage III calf walks.","Changed [Pets] the milk level-up splash to thin streams and falling droplets.","Added [Pets] drifting smoke and embers to the walking Stage III Ore Golem.","Added [Pets] a fading trail of slime to the walking Stage III Slime.","Added [Pets] a short shooting star trail to the walking Stage III Star.","Added [Pets] tumbling poker chips behind the walking Stage III Deck.","Added [Pets] a swishing tail to the Stage III calf.","Fixed [Pets] Ore Golem smoke and embers disappearing behind its shoulder crystals."],
@@ -3854,7 +3898,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.45';
+const bundledCount=flightLog.length,logCache='stardrift.history.46';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
