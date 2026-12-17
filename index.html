@@ -728,10 +728,48 @@ dialog:has(.logBook){width:min(560px,94vw)}
 #list .bulkUpgrade{flex:none;margin:0;overflow-wrap:anywhere}
 #list .bulkUpgrade .price{flex:none;width:92px;max-width:none;font-size:13px}
 #list .bulkUpgrade .price:disabled{background:#26334c;box-shadow:none;color:#a8b5ce}
+header .level{margin-right:0}
+#perch{position:relative;align-self:flex-end;flex:1 0 74px;pointer-events:none;z-index:2}
+#calico{position:absolute;left:50%;transform:translateX(-50%);bottom:-28px;width:80px;height:92px;image-rendering:pixelated}
+.onPlanet #perch{visibility:hidden}
+@media(min-width:911px){
+ #perch{flex:0 0 74px;margin-right:auto}
+ header .level{width:min(16.5vw,310px)}
+}
+@media(min-width:911px) and (max-width:1350px){
+ header .wallet{min-width:0;padding:5px 7px;column-gap:6px}
+ header .brand{margin-right:0}
+ header .brand #word{width:18vw}
+ header .level{width:17vw}
+}
+@media(min-width:911px) and (max-width:1050px){
+ header #logo{display:none}
+ header .brand #word{width:16vw}
+ header .level{width:17vw}
+ #perch{flex-basis:56px}
+ #calico{width:60px;height:auto;bottom:-21px}
+ header .wallet span{font-size:15px}
+}
+@media(min-width:1700px){#perch{flex-grow:1;max-width:clamp(100px,calc(100vw - 1600px),380px)}}
+@media(max-width:910px){
+ #perch{flex-basis:44px}
+ #calico{width:56px;height:auto;bottom:-20px}
+}
+@media(max-width:620px){
+ #perch{flex:1 0 38px}
+ header .level{flex:1 1 120px;min-width:0}
+ #calico{width:44px;bottom:-16px}
+}
+@media(max-width:390px){
+ header .wrap{gap:3px}
+ header .wallet{padding:3px;gap:2px}
+ header .level{padding:0 2px}
+ #calico{width:40px;bottom:-15px}
+}
 </style></head><body>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
-</div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
+</div><div id="perch"><canvas id="calico" width="40" height="46" role="img" aria-label="A calico cat perched on the mining screen"></canvas></div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
 <button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings"></button></div></header>
 <div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="alerts" aria-live="polite"></aside><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div class="systemLabel">Solar System 1</div><div id="zone" class="tag"></div><h1 id="place"></h1></div><div class="zoneSteps"><button id="nextZone" aria-label="Next zone">▲</button><button id="prevZone" aria-label="Previous zone">▼</button></div><button class="flex" id="map">Zones ›</button><button id="auto" aria-label="Toggle auto mining"></button><button id="travel" aria-label="Auto travel"></button>
 <div class="hp"><div class="flex between"><div id="ore" class="flex"></div><span id="health"></span></div><div class="track"><div class="fill" id="hp"></div></div></div></div>
@@ -2414,7 +2452,56 @@ function groundPets(time){
  rect(g,x-4,y-4,2,2,'#ffe2e6');g.globalAlpha=1
  }
 }
+// Decorative header companion. The paws meet the playfield rim at row 32.
+const catCanvas=$('calico'),catCtx=catCanvas.getContext('2d'),stillCat=matchMedia('(prefers-reduced-motion: reduce)');
+let catFrame=-1;
+function drawCalico(time){
+ const t=stillCat.matches?0:Math.floor(time/100);
+ if(catFrame===t)return;
+ catFrame=t;
+ const c=catCtx,[b,o,p,l]=brush(c),ink='#0a0c24',cream='#fff4dc',shade='#e3b8aa',ginger='#fa913e',rust='#c45832',coal='#3a354e',pink='#ff8f99';
+ c.clearRect(0,0,40,46);
+ // A striped tail with a cream tip, draped over the frame.
+ const swing=Math.sin(t*.16);
+ function tail(j){return 10-round(Math.sin(j*.19)*3+swing*j*.19)}
+ for(let j=0;j<15;j++)o(tail(j),25+j,3,3,ink);
+ for(let j=0;j<15;j++){
+   const x=tail(j),y=25+j;
+   o(x,y,2,2,j<5?ginger:j<9?coal:j<11?ginger:j<12?rust:cream);
+   b(x+2,y,1,1,j<12?'#703c42':shade)
+ }
+ // Tucked haunches and white bib.
+ o(22,25,12,8,ink);o(22,25,11,7,ginger);o(15,26,4,5,coal);
+ o(27,26,5,5,rust);o(22,25,7,7,shade);o(22,24,6,6,cream);
+ b(16,21,13,3,ink);b(17,22,11,1,'#45d5c8');b(20,22,4,4,ink);b(21,23,2,2,'#ffca4f');
+ for(const x of [17,26]){
+   b(x-3,26,7,7,ink);b(x-2,26,5,6,cream);
+   o(x,31,4,3,ink);o(x,31,3,2,cream);b(x-1,32,1,1,shade);b(x+1,32,1,1,shade)
+ }
+ c.save();c.translate(0,Math.sin(t*.13)>.6?-1:0);
+ // Ear tufts, asymmetrical mask and a white blaze.
+ p(ink,9,14,9,3,11,1,18,6,25,6,32,1,34,2,34,13,36,17,32,21,26,23,17,23,11,21,7,17);
+ p(cream,10,14,10,3,17,7,26,7,33,3,33,14,35,17,31,20,26,22,17,22,12,20,8,17);
+ p(ginger,10,13,10,3,17,7,21,7,18,13,14,17,9,16);
+ p(coal,23,7,26,7,33,3,33,14,35,17,29,18,25,15);
+ p('#595273',25,8,32,4,32,6,26,10);
+ p(pink,11,5,15,9,11,11);p(pink,32,5,28,9,32,11);
+ b(15,8,2,3,rust);b(18,7,1,3,rust);
+ for(const x of [16,27]){
+   if(t%48===33)b(x-2,15,5,1,ink);
+   else{b(x-2,12,5,5,ink);b(x-1,11,3,1,ink);b(x-1,16,3,1,'#4ea9a1');b(x-1,12,2,2,'#fff')}
+   b(x-2,18,4,1,pink)
+ }
+ b(20,16,4,1,'#bc6465');b(21,17,2,1,'#bc6465');
+ b(19,18,2,1,ink);b(23,18,2,1,ink);b(21,18,2,2,ink);b(21,19,2,1,pink);
+ for(const d of [-1,1]){
+   const x=d<0?5:31;
+   b(x,16,7,1,'#c89e99');b(x+1,19,5,1,'#c89e99')
+ }
+ c.restore()
+}
 function draw(time){
+ drawCalico(time);
  if(colonyMode){drawSettlement(time);requestAnimationFrame(draw);return}
  if(tab===5&&!prestigeTab)drawCore(time);
  if(tab===3&&time-lastPreview>60){lastPreview=time;showBuddies(time)}
@@ -3686,7 +3773,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release43","2026-12-17","Meteors on every planet","Changed [Planets] each unlocked planet to hold 6 meteors, or up to 12 with shared capacity upgrades.","Added [Planets] independent meteor arrivals on unlocked planets while away and offline.","Added [Planets] meteor counts in the Atlas for each unlocked planet.","Changed [Stats] meteor counts to show each unlocked planet separately.","Changed [Planets] existing saves to keep waiting meteors on the last visited planet."],
+["release44","2026-12-17","A calico companion","Added [General] a pixel-art calico between the level bar and credits, with its tail hanging over the mining screen.","Added [General] gentle blinking and tail sways that pause with reduced motion enabled.","Changed [General] header spacing to fit the calico on desktop and mobile."],
+["db89817","2026-12-17","Meteors on every planet","Changed [Planets] each unlocked planet to hold 6 meteors, or up to 12 with shared capacity upgrades.","Added [Planets] independent meteor arrivals on unlocked planets while away and offline.","Added [Planets] meteor counts in the Atlas for each unlocked planet.","Changed [Stats] meteor counts to show each unlocked planet separately.","Changed [Planets] existing saves to keep waiting meteors on the last visited planet."],
 ["7e603c8","2026-12-17","Stage III pet designs and walking effects","Changed [Pets] Stage III forms to retain Stage II proportions and movement.","Changed [Pets] Ore Golem crystals to larger clusters with magma seams on the gauntlets.","Added [Pets] animated flames above the Ore Golem shoulder plates.","Changed [Pets] Slime companions to bouncing droplets with tiny faces.","Added [Pets] two little slimes hopping at ground level.","Added [Pets] a planet and moon orbiting the Stage III Star.","Added [Pets] a soft crown gem glow to the Stage II Deck design at Stage III.","Added [Pets] stacks of poker chips beside the Deck.","Changed [Pets] Carton of Milk horns to curl and its bell to flare.","Added [Pets] fading milk drips when the Stage III calf walks.","Changed [Pets] the milk level-up splash to thin streams and falling droplets.","Added [Pets] drifting smoke and embers to the walking Stage III Ore Golem.","Added [Pets] a fading trail of slime to the walking Stage III Slime.","Added [Pets] a short shooting star trail to the walking Stage III Star.","Added [Pets] tumbling poker chips behind the walking Stage III Deck.","Added [Pets] a swishing tail to the Stage III calf.","Fixed [Pets] Ore Golem smoke and embers disappearing behind its shoulder crystals."],
 ["63a8a53","2026-12-17","Radiated pets, ores and planetary meteors","Changed [Pets,Cards] pet labels to name each effect and show the Deck’s per-card rate in Per Level and rank count in Total.","Added [Stars,Mining] Radiated Ore to the Dying Star Shop for +0.10% chance per rank, up to 10%.","Added [Mining] 5× ore from Radiated nodes, stacking with Titanium and Gleaming for 18.75× ore.","Added [Mining,Pets] green particle orbits on Radiated ore and matching Ore Golem crystals.","Added [Skills] Radiated Pets after Gleaming Pets for 50 credits.","Added [Pets,Cards] Stage III fusion at the Stage II cap with 30 fresh matching cards and 500 Pet Points per pet.","Added [Pets] double the Stage II level cap and 0.1× its base level chance at Stage III.","Added [Pets] five new Stage III forms and an independent Radiated switch that stacks with Titanium and Gleaming.","Added [Alerts,Cards] Stage III card recaps up to 30/30.","Added [Alerts,Pets] Radiated max-level highlights.","Added [Pets,Planets] +0.1% stone income per Stage III Ore Golem level.","Added [Pets,Mining] +0.001% double mining XP chance per Stage III Slime level.","Added [Pets,Planets] +0.001% meteor chance per Stage III Star level.","Added [Pets,Cards] 2× card power for the Stage III Deck of Cards, rising to 2.5× at max level.","Added [Pets,Zones] −0.01% zone clear requirements per Stage III Carton of Milk level.","Added [Planets] clickable meteor impacts on the surface with a base 20% chance every 10 seconds.","Added [Planets] offline meteor arrivals after your first landing, with six spaces by default.","Added [Planets] Meteor Shards, stone, biomass, research, alloy and mining credits from impacts.","Added [Planets] an independent 2.5% chance for each wildlife species per meteor opened.","Added [Planets] permanent shard upgrades for spawn speed, yield, twin impacts and capacity up to 12.","Added [Stats] meteor readings, Radiated bonuses and updated completion goals."],
 ["f938636","2026-12-17","Card damage rebalance","Changed [Pets,Cards] Stage II Deck of Cards damage from +0.01% to +0.0001% per pet level per card rank (99% reduction).","Changed [Mining,Cards] Damage per Card Owned from +0.01% to +0.005% per upgrade level per card rank (50% reduction).","Changed [Pets] small Deck damage values to show up to four decimal places."],
@@ -3731,7 +3819,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.43';
+const bundledCount=flightLog.length,logCache='stardrift.history.44';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
