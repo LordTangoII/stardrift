@@ -652,6 +652,15 @@ dialog:has(.events) .title h2{font-size:19px;margin:0}
 @media(max-width:365px){#modal .forgeStyles button{font-size:11px}#modal .forgeStyles .roamSwitch{flex:1.85}}
 .minePages{grid-template-columns:repeat(3,1fr);--accent:#76ffe3;margin:6px 0 0}
 .settingsTabs button{font-size:12px;padding:9px 2px}
+.settingsTabs button:first-child{flex:1.45}
+.generalOptions{display:grid;gap:7px}
+.generalOptions button,.saveActions button{margin:0;border-radius:7px}
+.generalOptions button{font:700 13px system-ui;white-space:normal;text-align:left;padding:10px;gap:9px}
+.generalOptions .icon{width:22px;height:22px}
+.generalOptions i{margin-left:auto;flex:none}
+.saveActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #394566}
+.saveActions button{font-size:13px;padding:10px 2px;justify-content:center}
+@media(max-width:440px){.settingsTabs button{margin:0;font-size:11px}.settingsTabs{gap:3px}}
 .logTools{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:8px}
 .logTools small{color:#bed0ee;font:12px Consolas,monospace}
 .logTools button,.logFilters button{font-size:12px;padding:7px 10px;border:1px solid #414c70;background:#101a35;border-radius:6px;justify-content:center}
@@ -702,7 +711,7 @@ dialog:has(.logBook){width:min(560px,94vw)}
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
-<button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings and guide"></button></div></header>
+<button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings"></button></div></header>
 <div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="alerts" aria-live="polite"></aside><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div class="systemLabel">Solar System 1</div><div id="zone" class="tag"></div><h1 id="place"></h1></div><div class="zoneSteps"><button id="nextZone" aria-label="Next zone">▲</button><button id="prevZone" aria-label="Previous zone">▼</button></div><button class="flex" id="map">Zones ›</button><button id="auto" aria-label="Toggle auto mining"></button><button id="travel" aria-label="Auto travel"></button>
 <div class="hp"><div class="flex between"><div id="ore" class="flex"></div><span id="health"></span></div><div class="track"><div class="fill" id="hp"></div></div></div></div>
 <div id="route"><span id="target"></span><progress id="goal" aria-label="Next zone progress"></progress></div>
@@ -3291,7 +3300,7 @@ let tab=0,bulk=1,toastTimer,audio,queuedSwing=false,held=false,manual=0,elapsed=
 const fmt=n=>n<1000?String(Math.floor(n)):n<1e18?(n/1000**Math.floor(Math.log10(n)/3)).toFixed(2).replace(/\.?0+$/,'')+['','K','M','B','T','Qa','Qi'][Math.floor(Math.log10(n)/3)]:n.toExponential(2);
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
 function settingsTabs(page){
- return '<div class="tabs settingsTabs">'+['Game & guide','Sound','Changelog'].map((name,i)=>'<button data-do="'+['manual','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
+ return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
 ["release34","2026-12-17","Changelog filters and menu icons","Changed [Settings] Fixed labels and text from yellow to orange.","Added [Settings] menu icons beside each change.","Added [Settings] filters for individual menus and change types.","Added [Settings] a matching change count and a Reset button.","Removed [Settings] the four broad changelog tabs."],
@@ -4721,7 +4730,12 @@ function prestige(){
  let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=false;
  $('modal').close();tab=5;prestigeTab=1;bulk=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
-function guide(){dialog('Settings',settingsTabs(false)+'<p><button class="roamSwitch" aria-pressed="'+s.classic+'" data-do="classic"><i></i>Classic notifications · '+(s.classic?'On':'Off')+'</button></p><p><button class="roamSwitch" aria-pressed="'+s.hideMax+'" data-do="hideMax"><i></i>Hide maxed upgrades · '+(s.hideMax?'On':'Off')+'</button></p>'+roamSwitch()+'<p>Each pet level earns one Pet Point, including level 1. Learn Pet Evolution in Skills. At max level, fuse ten matching card ranks and 100 points in Pets. Stage I unlocks a second stat, raises the cap by 50% and halves base level odds. At Stage I max, learn Gleaming Pets and fuse 10 fresh matching cards and 300 Pet Points. Stage II doubles the cap and multiplies Stage I base odds by 0.4. Milk boosts stay at full strength. Successful rolls at the cap still trigger cards and Milk. Tap a pet to show hearts. Drag to place it or flick to toss it. Free roam lets pets walk around the ground.</p><p>Tap for one timed swing or hold the landscape or Space to keep swinging. Start at 2 swings/s. Unlock Auto Pickaxe for 100 credits in Mining → Permanent. Drones mine independently. Nodes respawn in 1.5s. Node regeneration in the prestige shop reduces the wait to as little as 0.75s. Ore/s estimates automatic output including that wait, with estimated critical damage. Hits/s is the combined automatic rate. Stars/min estimates spawns including triple waves.</p><p>Meet the node goal under the mining scene to unlock the next zone. Use <b>Zones</b> to travel. Sell ore in the Auction House for credits, or refine five matching ore into a bar. Titanium nodes yield 50% more ore. Prestige resets credits, ore, bars and zone goals, keeping lifetime card progress. Buying ×10 or Max buys as many levels as you can afford up to that limit.</p><p>Unlock Stars in Mining → Permanent for 10,000 credits. Meet pets by mining, leveling up, catching a star and finding a card. Click a pet alert to dismiss it, or clear the whole queue. Fractional bonuses are saved. Prestige from level 8 and spend points in the Prestige tab. Every higher level earns more. Old Nova Cores convert to 4 points each. Triple Flare increases triple waves. Its old XP ranks now live in Stellar Insight in the Star Shop. Gleaming ore gives 2.5× ore or 3.75× with titanium. Gleaming dying stars pay 50×, or 250× with a quintuple catch. Tap a card to see where to find it. After level 35, XP costs rise faster. Each extra level still improves your prestige reward.</p><p>Cosmetics cost one credit each. Unlocking a skin equips it and gives its permanent bonus. Mix astronauts, drones and tools freely. Your collection and choices survive prestige.</p><p>Auto mining earns up to 8 hours of offline progress using regular hits, respawn delays and your auto travel setting. Stars appear during live play. This browser saves locally every 5 seconds.</p><button data-do="export">Export save</button><button data-do="import">Load save</button><input hidden type="file" id="file" accept=".json">');$('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
+function generalSettings(){
+ const options=[['classic','bell','Classic Notifications'],['hideMax','skills','Hide Maxed Upgrades'],['roam','slimeIcon','Pet Free Roam']];
+ const controls=options.map(([key,art,label])=>'<button class="roamSwitch" data-do="'+key+'" aria-pressed="'+s[key]+'">'+icon(art)+label+'<i></i></button>').join('');
+ dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
+ paint();
+ $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
 if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=300&&a.cardMail.every(code=>Number.isInteger(code)&&code>=0&&[a.cards,a.petCards,a.starCards,a.miscCards,a.fusionCards][Math.floor(code/1000)]?.[Math.floor(code%1000/10)]>code%10):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]===2&&(v!==10||!a.skills[12])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
@@ -4742,7 +4756,7 @@ if(a.startsWith('petSkin')||a.startsWith('metalPet')||a.startsWith('auraPet')){
  if(editing){s.petLook[i]=look;save();render()}
  return evolutionView(i,false,look,editing)
 }
-if(a==='manual')return guide();
+if(a==='generalTab')return generalSettings();
 if(a==='logTab')return openLog();
 if(/^log(Menu|Type|Toggle|Reset)/.test(a))return filterLog(a,i);
 if(a==='audioTab')return mixerPanel();
@@ -4797,11 +4811,11 @@ if(a.startsWith('album')){collection=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('inspect'))return inspectCard(i);
 if(a.startsWith('visit')){$('modal').close();go(i);return}
 if(a==='system1')return $('list').querySelector('.current')?.scrollIntoView({block:'nearest'});
-if(a==='classic'){s.classic=!s.classic;save();render();guide();return}
+if(a==='classic'){s.classic=!s.classic;save();render();generalSettings();return}
 if(a==='hideMax'){
- s.hideMax=!s.hideMax;save();render();if($('modal').open)guide()
+ s.hideMax=!s.hideMax;save();render();if($('modal').open)generalSettings()
 }else if(a==='roam'){
- s.roam=!s.roam;savePetSpots();render();if($('modal').open)guide()
+ s.roam=!s.roam;savePetSpots();render();if($('modal').open)generalSettings()
 }else if(a==='totals'||a==='unit'){showUnit=a==='unit';render()}
 else if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true);else if(a.startsWith('group')){category=i;render();$('list').scrollTop=0}
 else if(a.startsWith('wear'))wear(i);
@@ -4809,7 +4823,7 @@ else if(a.startsWith('bulk')){bulk=i;render()}else if(a.startsWith('buy'))buy(i)
 else if(a==='map')switchTab(tab===7?0:7);
 else if(a==='auto'){if(!s.up[15]){workshop=0;miningPage=2;switchTab(0);return} s.auto=!s.auto;render();save()}
 
-else if(a==='settings')guide();
+else if(a==='settings')generalSettings();
 else if(a==='sound')toggleAudio();
 else if(a==='close')$('modal').close();
 else if(a==='nova'){if(!gain())return toast('Reach level 8 to prestige');dialog('Confirm prestige?','<p>Gain <b class="purple">'+points(gain())+' prestige points</b> and restart at level 1 on Luna Ridge.</p>'+runSummary()+'<div class="confirmActions"><button data-do="close">Cancel</button><button class="selected" data-do="confirm">Prestige</button></div>');paint()}
