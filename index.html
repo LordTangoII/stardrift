@@ -1131,7 +1131,107 @@ body[data-ui=explorer] .skillZoom #zoomFit{background:var(--switch);color:#fff8e
 .skillZoom button:disabled{opacity:.55}
 @media(max-width:1360px){.learnedLabel{display:none}}
 @media(max-width:390px){#head:has(.skillZoom) h2{font-size:15px}.skillZoom button{width:23px}.skillZoom #zoomFit{width:40px}}
-</style></head><body data-ui="explorer"><div id="orbitSky" aria-hidden="true"></div>
+/* Moonfang • independent scenery and interface */
+body[data-sky=moon]:not(.onPlanet):before,body[data-sky=moon] :is(#orbitSky,.jumpLane),body:not([data-sky=moon]) #moonSky,.onPlanet #moonSky{display:none}
+#moonSky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated;pointer-events:none}
+body[data-sky=moon]:not(.onPlanet):after,.moonPanel:after{content:"";position:fixed;inset:0 0 -26px;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 100%,#81faff80 0 1px,transparent 4px) 15px 0/149px 93px,radial-gradient(circle,#c2faff 0 1px,#83dfff77 1px,transparent 4px) 0 0/227px 119px;animation:moonMotes 14s ease-in-out infinite alternate}
+.moonPanel:after{position:absolute;z-index:1}
+@keyframes moonMotes{from{transform:translateY(0);opacity:.35}to{transform:translateY(-25px);opacity:.85}}
+@media(prefers-reduced-motion:reduce){body[data-sky=moon]:not(.onPlanet):after,.moonPanel:after{animation:none}}
+body #list [data-design$="2"]{border-color:#baa1f9;background:#221638}
+body #list [data-design$="2"] .themeInfo{background:linear-gradient(115deg,#392451,#1b1537);color:white;border:none;border-radius:0;box-shadow:none}
+body #list [data-design$="2"] .themeInfo small{color:#e1cffd}
+body #list [data-design$="2"] .themeInfo button{border-color:#bd9eff;background:#35245a;color:white}
+body #list [data-design$="2"] .themeInfo button[aria-pressed=true]{background:#b4f6fa;color:#161635;border-color:#e3ffff}
+body #list [data-design$="2"]:has([aria-pressed=true]){border-color:#a2faff}
+.moonPanel{background:#20143d;--ice:#b8fbff}
+.moonPanel .themeLabel:before{background:repeating-linear-gradient(90deg,#d2aeff 0 3px,transparent 3px 6px)}
+.moonPanel .themeText h3{font-size:clamp(20px,2vw,33px)}
+body[data-sky=moon]:not(.onPlanet) #dock #list,body[data-sky=moon]:not(.onPlanet) dialog#modal{background-image:linear-gradient(#10092b89,#140d2dbf),var(--menu-sky)}
+body[data-sky=moon]:not(.onPlanet) #dock #list .tree{background-image:linear-gradient(#17102d6b,#11082d9e),var(--menu-sky)}
+body[data-sky=moon]:not(.onPlanet) .tree path:not(.lit,.open){stroke:#9082c4}
+body[data-ui=moonfang]:not(.onPlanet){
+ --wolf:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2044%22%3E%3Cpath%20fill%3D%22%23120e2e%22%20stroke%3D%22%23c5beff%22%20stroke-width%3D%221.5%22%20d%3D%22M7%202l17%208%208-3%208%203%2017-8-4%2017%204%208-10-1%203%207-10-2-8%2011-8-11-10%202%203-7-10%201%204-8Z%22%2F%3E%3Cpath%20fill%3D%22%238977c7%22%20d%3D%22M10%205l14%208-9%206zm44%200-14%208%209%206z%22%2F%3E%3Cpath%20fill%3D%22%23e0deff%22%20d%3D%22M13%2019l13-6%206%2010%206-10%2013%206-7%201%206%204-9-1%203%205-7-1-5%2010-5-10-7%201%203-5-9%201%206-4Z%22%2F%3E%3Cpath%20fill%3D%22%23302051%22%20d%3D%22M16%2016l15%206-2%205-5-4zm32%200-15%206%202%205%205-4zM27%2029h10l-5%206z%22%2F%3E%3Cpath%20fill%3D%22%2357ffff%22%20d%3D%22M19%2019l10%203-2%202zm26%200-10%203%202%202zM32%209l3%205-3%205-3-5z%22%2F%3E%3C%2Fsvg%3E");
+ --fur:linear-gradient(118deg,#422958,#281d42 51%,#201638);
+ --night:linear-gradient(#251c40,#100d27);
+ --silver:linear-gradient(#fffaff 0%,#dad6ff 35%,#afa3e2 100%);
+ --frost:linear-gradient(#efffff,#aaf4ff 50%,#72c6e9);
+ --rim:#a890dc;--mint:#a0fcf4;--ice:#c3faff;
+ --carve:inset 0 1px #e8cdff55,inset 0 -3px #10082399,0 2px 0 #100922;
+ --claw:linear-gradient(110deg,transparent 24%,#dac6ff 25% 32%,transparent 33% 43%,#b29bed 44% 51%,transparent 52% 62%,#956bd1 63% 70%,transparent 71%);
+ color:#faf5ff;
+ & :is(header,main,dialog) .icon{filter:drop-shadow(0 1px #0c0925) drop-shadow(0 2px 2px #09071adc)}
+ & header :is(.wallet,.square),& #field :is(.zoneSteps button,#map,#travel,#auto):not(.on,.selected),& #modal :is(.saveActions,.generalOptions,.logTools) button{
+  background:var(--fur);border:1px solid #9577ba;border-radius:9px 3px;box-shadow:var(--carve)
+ }
+ & header .square{background:var(--silver)}
+ & .wallet small,& .stat .small,& #xp{color:#e6dcff}
+ & #lv,& #ore,& #health{color:#e0faff}
+ & #head .tabs button:not(.selected) small{color:#b3f7ff}
+ & .divider,& .note{ text-shadow:0 1px 3px #0c0925}
+ & #list .progressHero b{color:#bafffa}
+ & .level .track{background:#0b0b25;border-radius:5px;box-shadow:0 0 0 2px #8976ad;overflow:hidden}
+ & .level .track:after{display:none}
+ & #bar{background:linear-gradient(#fbe6ff,#d697ff,#9667de)}
+ & main>.panel,& #nav,& #modal{border:2px solid #ab95d6;border-radius:15px 5px;box-shadow:0 0 0 2px #140c2b,inset 0 0 0 2px #493565,0 0 17px #8a51ed33}
+ & #dock,& #nav{background:#150f29}
+ & #field:after{content:"";display:block;position:absolute;inset:0;pointer-events:none;border-radius:12px 3px 0 0;background:var(--wolf) center 0/64px 44px no-repeat,linear-gradient(165deg,#d9cdff 0 20%,#655387 21% 29%,transparent 30%) left top/50% 32px no-repeat,linear-gradient(195deg,#d9cdff 0 20%,#655387 21% 29%,transparent 30%) right top/50% 32px no-repeat;box-shadow:inset 0 0 25px #190c3c99}
+ & #field .location{text-shadow:0 2px 4px #130826}
+ & #place{text-shadow:0 3px #704a98,0 0 14px #da9dffc4}
+ & .systemLabel{color:#ffdfaa}
+ & #zone{color:#b1fbff}
+ & #field .hp{background:linear-gradient(#301f48f7,#100d27f7);border:1px solid #c6abec;border-radius:11px 3px;box-shadow:0 0 0 2px #0f0b23,0 0 12px #a07aff44}
+ & #field .hp:not(.recover) #hp,& #goal::-webkit-progress-value{background:var(--frost)}
+ & #respawn{color:#e6dbff;border-color:#c7aaff;background:#251c39}
+ & #route{background:#19132f;color:#e1d7fc;border-color:#9283bc}
+ & #controls{border-top:1px solid #977abf;background:linear-gradient(100deg,#28193e,#443063,#211637);box-shadow:inset 0 2px #644489}
+ & .stat{border-color:#9175b6}
+ & #head{background:var(--claw) right -8px top 0/31px 12px no-repeat,var(--fur);border-bottom:2px solid #b097d2;box-shadow:inset 0 2px #8c71b6,0 3px #0f0b22;padding:12px}
+ & #head h2,& #modal>.title h2{color:#f6ecff;text-shadow:0 2px #1c102e,0 0 8px #be85ef}
+ & #head h2:before,& #modal>.title h2:before,& .readings h3:before{content:"";display:inline-block;width:15px;height:15px;background:radial-gradient(circle at 69% 30%,transparent 0 46%,#b8f8ff 49%);border-radius:50%;margin-right:7px}
+ & #nav button:not(.future),& #head :is(.tabs,.skyPages,.skillZoom) button,& #list :is(.tabs,.systems) button,& #modal .settingsTabs button{
+   background:var(--fur);color:#f5eeff;border:1px solid #73578f;border-radius:7px 2px;box-shadow:var(--carve);text-shadow:0 1px #140c29
+ }
+ & #head :is(.tabs,.skyPages,.skillZoom),& #list .tabs,& #modal .settingsTabs{background:#100c23;border-color:#6f528e}
+ & #nav button.sealed .icon{filter:grayscale(.95) drop-shadow(0 2px #0b0924);opacity:.75}
+ & #nav button.active,& #head :is(.tabs,.skyPages,.skillZoom) button:is(.selected,[aria-pressed=true],#zoomFit),& #list :is(.tabs,.systems) button:is(.selected,[aria-current]),& #modal .settingsTabs button.selected{
+   background:var(--silver);border-color:#faf5ff;color:#201437;text-shadow:none;box-shadow:inset 0 -3px #8774bd,0 0 8px #ce9aff61
+ }
+ & #nav button.active{background:var(--claw) top right/24px 12px no-repeat,var(--silver)}
+ & #nav button.active .icon{opacity:1;filter:drop-shadow(0 2px 2px #261742aa)}
+ & #head.customizing .tabs button.selected small{color:#332153}
+ & :is(#head,#nav,#list,#modal) button:not(:disabled):hover{border-color:#b6f7ff}
+ & #list{scrollbar-color:#ac90e0 #160f2c}
+ & #list :is(.row:not(.master),.progressRow,.readings,.stock,.talentInfo,.perks,.runSummary section),& #modal :is(.logBook article,.mixHead,.forgePrice div){
+  background:linear-gradient(115deg,#3f2955f5,#201735f5 75%);border:1px solid #9071b2;border-radius:10px 3px;box-shadow:var(--carve)
+ }
+ & #list .row:not(.master){border-left:3px solid #b69ad7}
+ & #list .row.miningRow{background:var(--claw) right 8px bottom 6px/26px 10px no-repeat,linear-gradient(115deg,#412b59f5,#201632f7)}
+ & .miningRow .costs{padding-right:24px}
+ & #list .row h3 span,& .costs :is(button,span),& .stockArt,& .picture{background:#160e2a;border-color:#84669f}
+ & .row h3 span,& .tag,& .readings b,& .progressRow span{color:#a9f7ff}
+ & .row p,& .note,& .talentInfo small{color:#ddcfea}
+ & #list :is(.bulkUpgrade,.progressHero),& #modal .logBook article:first-child{background:linear-gradient(120deg,#42285f,#292553);border:1px solid #ba9bed;box-shadow:inset 3px 0 #bcacff,0 2px #19102a}
+ & .bulkUpgrade b,& .progressHero b,& .readings h3,& .divider{color:#f6eaff}
+ & .readings div{border-color:#664b7b}
+ & #list :is(.row,.bulkUpgrade,.stock,.talentInfo,.novaPanel) .price:not(.poor,:disabled),& .receipt{background:var(--frost);color:#10243b;border:1px solid #c6ffff;box-shadow:0 3px #48668b,inset 0 1px #fff;border-radius:7px 2px;text-shadow:none}
+ & #list :is(.row,.bulkUpgrade,.stock,.talentInfo) .price:is(.poor,:disabled){background:#352944;color:#d6cbe8;border-color:#6c6285;box-shadow:inset 0 2px #1b122b}
+ & .talent:not(.known) span{background:var(--fur);border-color:#c8a9ff}
+ & .talent[aria-pressed=true] span{outline-color:#9ffcff}
+ & .talent[aria-pressed=true] b{color:#bbfaff;border-color:#95e6ff}
+ & .tree path.lit{stroke:#d8afff}
+ & #list :is(.tree,.novaPanel,.starBanner,.buddy:not(.master),.collectible:not(.gilded),.destination:not(.current)){border-color:#9474bc}
+ & .buddy:not(.master){background:var(--night)}
+ & .roamSwitch:not([aria-pressed=true]){background:var(--night);border-color:#9474bc}
+ & .mixRow input,& .progressRow progress{accent-color:#b690ff}
+ & footer{color:#d2c2e9}
+ @media(max-width:1050px){
+   & #field:after{background-size:40px 28px,50% 18px,50% 18px}
+   & #head{padding:10px 8px}
+ }
+ @media(max-width:390px){& #head h2:before{display:none}}
+}
+</style></head><body data-ui="explorer"><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div id="perch"><canvas id="calico" width="88" height="72" role="img" aria-label="A buddy curled up on the edge of the mining screen"></canvas></div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
@@ -3265,7 +3365,7 @@ let category=0;
 function owned(k,i){return i===0||Boolean(s.wardrobe[k]&(1<<i))}
 function collected(k){let n=0;for(let i=1;i<outfits[k].length;i++)if(owned(k,i))n++;return n}
 function validLooks(a){
- return [0,1].includes(a.uiTheme)&&[0,1].includes(a.pageSky)&&Number.isInteger(a.buddy)&&a.buddy>=0&&a.buddy<buddies.length&&a.wardrobe.every((m,k)=>Number.isInteger(m)&&m>=0&&m%2===0&&m<(1<<outfits[k].length))&&a.look.every((i,k)=>Number.isInteger(i)&&i>=0&&i<outfits[k].length&&(i===0||Boolean(a.wardrobe[k]&(1<<i))))
+ return [0,1,2].includes(a.uiTheme)&&[0,1,2].includes(a.pageSky)&&Number.isInteger(a.buddy)&&a.buddy>=0&&a.buddy<buddies.length&&a.wardrobe.every((m,k)=>Number.isInteger(m)&&m>=0&&m%2===0&&m<(1<<outfits[k].length))&&a.look.every((i,k)=>Number.isInteger(i)&&i>=0&&i<outfits[k].length&&(i===0||Boolean(a.wardrobe[k]&(1<<i))))
 }
 function wear(i){
  if(tab!==6)return;
@@ -3413,7 +3513,95 @@ function paintOrbit(el){
  el.done=true;drawOrbitMap(el);orbitObserver.observe(el)
 }
 // Render and soften the scenery once. Menus never blur the moving game underneath.
-function menuSky(classic){
+// Moonfang scenery is drawn on an integer grid. It never consumes gameplay RNG.
+function moonfangArt(c,w,h,page=false){
+ const [b,o,p,l]=brush(c);
+ let state=1701;
+ const roll=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ const horizon=round(h*.73),mx=round(page?page.x:w*.69),my=round(page?page.y:h*.31),r=round(page?page.radius:Math.min(h*.204,w*.185));
+ const night=c.createLinearGradient(0,0,0,horizon);
+ for(const [stop,col] of [[0,'#0a0925'],[.32,'#30205f'],[.67,'#7651a3'],[.91,'#f39ac0'],[1,'#ffc3cd']])night.addColorStop(stop,col);
+ b(0,0,w,horizon,night);
+ glow(c,mx,my,r*2.6,'#948bffae');
+ for(let i=0;i<w*h/310;i++){
+   const x=round(roll()*w),y=round(roll()*h*.53);
+   if(i%19) b(x,y,1,1,i%3?'#fff5ffc5':'#8beaff');else shine(c,x,y,1,'#e9dcff')
+ }
+ glow(c,mx,my,r*1.48,'#cbecffde');
+ o(mx,my,r+1,r+1,'#aaa9f5');o(mx,my,r,r,'#c4cafa');o(mx-1,my-1,r-1,r-1,'#edf6ff');
+ for(const [dx,dy,size] of [[.46,-.41,.18],[.53,-.16,.11],[.2,-.55,.07],[-.54,.21,.17],[-.42,.46,.11],[-.22,.53,.06],[.28,.63,.14],[-.73,-.1,.09]]){
+   const x=mx+round(dx*r),y=my+round(dy*r),a=Math.max(1,round(size*r));
+   o(x,y,a,a,'#fffaff');o(x,y-1,a,a,'#d7dcfc')
+ }
+ for(let i=0;i<23;i++){
+   const x=roll()*w,y=h*(.27+roll()*.26),a=w*(.03+roll()*.11);
+   b(x-a,y,a*1.5,1,'#edd6ff62');b(x-a*.45,y-2,a,2,'#e4b3f850')
+ }
+ // Snow-lit ridges and distant banks of firs.
+ for(let j=0;j<2;j++)for(let x=-w*.1;x<w;x+=w*.135){
+   const top=round(h*(.42+j*.12+roll()*.12)),a=round(w*.18);
+   p(j?'#493577':'#80589c',x-a,horizon,x-a*.4,top+15,x,top,x+a*.27,top+9,x+a,horizon);
+   p(j?'#9761aa':'#d497c2',x,top,x+a*.27,top+9,x+a*.45,top+21,x+a*.18,top+12,x+a*.15,top+14,x+a*.04,top+6)
+ }
+ function pine(x,y,size,col){
+   b(x-1,y-size,2,size,col);
+   for(let k=0;k<5;k++){
+     const a=size*(.075+.028*k),t=y-size+k*size*.14;
+     p(col,x,t,x-a,t+size*.31,x-a*.22,t+size*.27,x+a,t+size*.31)
+   }
+ }
+ for(let layer=0;layer<2;layer++)for(let x=0;x<w;x+=3){
+   pine(x,horizon,h*(.05+roll()*.095+.12*Math.abs(x/w-.62)),layer?'#231c51':'#41336a')
+ }
+ const water=c.createLinearGradient(0,horizon,0,h);
+ water.addColorStop(0,'#8566b0');water.addColorStop(1,'#16153c');b(0,horizon,w,h-horizon,water);
+ for(let i=0;i<w*.9;i++){
+   const y=horizon+roll()*(h-horizon),x=roll()*w;
+   b(x,y,roll()*13+1,1,i%2?'#b593e670':'#1c1a4966');
+   if(i%3===0)b(mx+(roll()-.5)*r*1.6,y,roll()*r*.45+2,1,'#b6efffb0')
+ }
+ // A wolf calling from a split basalt ledge.
+ const scale=Math.min(w/320,h/160);
+ c.save();c.translate(round(w*.335),round(h*.69));c.scale(scale,scale);
+ const fur='#100d29';
+ p(fur,-130,58,-130,-6,-68,2,-32,-4,5,-2,20,2,12,8,-3,10,-14,22,-7,26,-42,32,-46,60);
+ p('#563c78',-62,1,-32,-5,6,-3,20,2,-15,0,-34,1,-42,7);
+ p(fur,-51,-6,-60,-5,-70,-12,-62,-11,-69,-18,-56,-13,-47,-21,-27,-24,-17,-36,-15,-48,-10,-42,1,-51,6,-50,3,-44,-6,-36,-1,-38,-7,-31,-3,-25,-9,-26,-11,-17,-15,-21,-12,-3,-7,-1,-17,0,-23,-15,-33,-13,-42,-10,-44,-5,-39,-2,-49,-2);
+ p(fur,-36,-14,-32,-8,-26,-3,-35,-3,-41,-12,-24,-18,-23,-5,-19,-2,-26,-2,-29,-12);
+ p('#8161b4',-49,-19,-28,-25,-18,-37,-23,-25,-18,-26,-27,-20,-38,-21);
+ l(-9,-42,1,-51,'#c2c9ff');b(-8,-41,2,1,'#affbff');
+ c.restore();
+ for(const side of [0,1])for(let i=0;i<14;i++)pine(side*w+(side?-1:1)*w*i*.012,h,h*(.18+roll()*.51)*(1-i*.031),'#100e2b');
+ for(let i=0;i<18;i++){
+   const x=roll()*w,y=h*(.63+roll()*.35);glow(c,x,y,5,'#64ecff92');b(x,y,1,1,'#cfffff')
+ }
+}
+function drawMoonfangPage(){
+ const el=$('moonSky');
+ if(!el.clientWidth)return;
+ const scale=Math.max(2,el.clientWidth/800);
+ el.width=round(el.clientWidth/scale);el.height=round(el.clientHeight/scale);
+ const perch=$('perch').getBoundingClientRect();
+ const radius=Math.min(perch.width*.44,innerWidth>910?28:18);
+ // Set the moon just behind the buddy without obscuring XP or currency.
+ moonfangArt(el.getContext('2d'),el.width,el.height,{
+   x:(perch.left+perch.width/2)/scale,y:(perch.top+scrollY-(innerWidth>910?42:31))/scale,radius:radius/scale
+ })
+}
+function moonfangPreview(){
+ const el=$('moonArt');
+ if(!el||el.done)return;
+ el.done=true;
+ const c=el.getContext('2d');c.imageSmoothingEnabled=false;
+ moonfangArt(c,320,160);
+ if(category===4){
+   const shade=c.createLinearGradient(0,0,225,0);
+   shade.addColorStop(0,'#130d2cf7');shade.addColorStop(.65,'#211338e0');shade.addColorStop(1,'#100d2900');
+   rect(c,0,0,230,160,shade);c.drawImage(pilots[2],158,38);c.drawImage(pilots[1],219,41)
+ }
+}
+function menuSky(index){
+ const classic=index===1;
  const src=document.createElement('canvas'),out=document.createElement('canvas');
  const w=src.width=out.width=440,h=src.height=out.height=640;
  const c=src.getContext('2d');
@@ -3422,7 +3610,8 @@ function menuSky(classic){
    const g=c.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,color);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
  }
- if(classic){
+ if(index===2)moonfangArt(c,w,h);
+ else if(classic){
    haze(35,80,510,'#362568');
    for(const [dx,dy,step] of [[0,0,79],[27,18,111]])for(let x=dx;x<w;x+=step)for(let y=dy;y<h;y+=step-12)haze(x,y,3,'#a994e6')
  }else{
@@ -3442,6 +3631,7 @@ function menuSky(classic){
  return 'url('+out.toDataURL()+')'
 }
 const menuSkies=[];
+new ResizeObserver(drawMoonfangPage).observe($('moonSky'));
 function applyMenuSky(index){
  document.body.style.setProperty('--menu-sky',menuSkies[index]??=menuSky(index))
 }
@@ -3454,12 +3644,14 @@ function appearanceCard(group,index,title,preview,caption){
 }
 function backgroundCloset(){
  return appearanceCard('pageSky',0,'Far Orbit','<div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div>','Moons, meteors and passing ships')+
- appearanceCard('pageSky',1,'Classic','<div class="classicScene" aria-hidden="true"></div>','Original star field')
+ appearanceCard('pageSky',1,'Classic','<div class="classicScene" aria-hidden="true"></div>','Original star field')+
+ appearanceCard('pageSky',2,'Moonfang','<div class="themeScene moonPanel"><canvas id="moonArt" width="320" height="160" aria-hidden="true"></canvas></div>','Full moon over the pines')
 }
 function themeCloset(){
  const swatches=colors=>colors.map(color=>'<i style="--chip:'+color+'"></i>').join('');
  return appearanceCard('uiTheme',0,'Explorer','<div class="themeScene"><canvas id="themeArt" width="320" height="160" aria-hidden="true"></canvas><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Explorer</h3>'+swatches(['#30365a','#8996c5','#edf1ff','#ffba50','#ff832a'])+'</div></div>','Explorer suit instruments')+
- appearanceCard('uiTheme',1,'Classic','<div class="themeScene classicPanel"><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Classic</h3>'+swatches(['#121933','#293357','#6775a0','#65ffe0','#bf8aff'])+'</div><div class="classicSample" aria-hidden="true"><i></i><i></i><i></i></div></div>','Original midnight panels')
+ appearanceCard('uiTheme',1,'Classic','<div class="themeScene classicPanel"><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Classic</h3>'+swatches(['#121933','#293357','#6775a0','#65ffe0','#bf8aff'])+'</div><div class="classicSample" aria-hidden="true"><i></i><i></i><i></i></div></div>','Original midnight panels')+
+ appearanceCard('uiTheme',2,'Moonfang','<div class="themeScene moonPanel"><canvas id="moonArt" width="320" height="160" aria-hidden="true"></canvas><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Moonfang</h3>'+swatches(['#221632','#4c315d','#aa87d8','#e0d8ff','#a3f5ff'])+'</div></div>','Silver trim and frostlight')
 }
 function paintExplorer(){
  const el=$('themeArt');if(!el||el.done)return;
@@ -3558,6 +3750,7 @@ function backdrop(theme){
 const buddyPortrait=document.createElement('canvas');
 buddyPortrait.width=88;buddyPortrait.height=72;
 function showSkins(time){
+ if(category===4||category===5)moonfangPreview();
  if(category===5)return paintOrbit(document.querySelector('.themeCard .orbitScene canvas'));
  if(category===4)return paintExplorer();
  if(category===3){
@@ -3600,7 +3793,7 @@ function showSkins(time){
 function skinHead(){
  const total=collected(0)+collected(1)+collected(2);
  const tabs=['Astronaut','Drone','Pickaxe','Buddy','UI','Background'].map((n,k)=>{
-   const count=k<3?collected(k)+'/'+(outfits[k].length-1):k===3?(buddies.length-1)+'/'+(buddies.length-1):'2/2';
+   const count=k<3?collected(k)+'/'+(outfits[k].length-1):k===3?(buddies.length-1)+'/'+(buddies.length-1):'3/3';
    return '<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'" aria-pressed="'+(category===k)+'">'+n+' <small>'+count+'</small></button>'
  });
  return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+tabs.join('')+'</div>'
@@ -4693,7 +4886,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release54","2026-12-18","Skill tree zoom and wandering ships","Added [Skills] Scroll over the tree to zoom from 75% to 250% around the pointer.","Added [Skills] Drag a magnified tree to pan. Use the minus and plus buttons to zoom or select the percentage to reset.","Fixed [Skills] Long skill names now wrap on narrow screens.","Changed [General] Far Orbit ships follow random paths, including horizontal, vertical and diagonal crossings.","Changed [General] Ships now pass every 65 to 145 seconds during active play. Normal flybys have a 60% chance and portal jumps have a 40% chance."],
+["release55","2026-12-18","Moonfang under a full moon","Added [Cosmetics] Equip the free Moonfang interface with silver trim, violet panels, frost-blue controls and a wolf crest.","Added [Cosmetics] Equip the free Moonfang background with a moonlit lake, pine forest, howling wolf and drifting lights.","Changed [Skills] The Moonfang background carries through to the skill tree and menus."],
+["70a6f4a","2026-12-18","Skill tree zoom and wandering ships","Added [Skills] Scroll over the tree to zoom from 75% to 250% around the pointer.","Added [Skills] Drag a magnified tree to pan. Use the minus and plus buttons to zoom or select the percentage to reset.","Fixed [Skills] Long skill names now wrap on narrow screens.","Changed [General] Far Orbit ships follow random paths, including horizontal, vertical and diagonal crossings.","Changed [General] Ships now pass every 65 to 145 seconds during active play. Normal flybys have a 60% chance and portal jumps have a 40% chance."],
 ["261e672","2026-12-18","Far Orbit flybys","Changed [General] Far Orbit stars use sharper points, colored halos and small flares at the current screen resolution.","Added [Cosmetics] A courier passes through Far Orbit and occasionally charges its engines for a portal jump.","Changed [Skills] The star field now fits the skill tree without stretching. The scenery is softened behind the nodes.","Changed [General] The selected background now appears behind menu tabs and dialogs with a soft blur.","Changed [General] Explorer icons now cast shadows for better contrast on light panels."],
 ["37d8fc2","2026-12-18","Classic themes and new Explorer suits","Fixed [General] Far Orbit stars now fill the entire page.","Added [Cosmetics] Classic UI restores the original midnight panels.","Added [Cosmetics] Classic Background restores the original star field. UI and background choices save separately.","Changed [Cosmetics] Gear and buddies use their own themed frames and controls independently of the UI.","Added [Cosmetics] Blackout gives Explorer black armor and orange trim.","Added [Cosmetics] Infected gives Explorer an alien eye, hooked tendrils and a split visor.","Changed [Skills] The skill tree now uses the selected background.","Changed [General] Explorer navigation and inner tabs now use pale keys and dark amber selections with light lettering.","Changed [General] Increased contrast on action labels and locked navigation icons.","Changed [Mining] Compact themed health bars mark 20%, 50% and 75% health.","Changed [Mining] Respawn uses a grey progress bar and a separate countdown while HP stays visible."],
 ["7d237c4","2026-12-18","Far Orbit and Explorer menus","Added [Cosmetics] Background now previews Far Orbit, the default page scenery.","Added [General] Tiny drifting planets, moons and shooting stars behind the game respect reduced motion preferences.","Changed [General] Extended the Explorer suit to the menu frames and navigation buttons.","Changed [Mining,Refinery,Auction] Fitted upgrade and inventory panels with white armor and recessed controls.","Changed [Stats] Restyled completion meters, record screens and stat readouts.","Changed [Skills,Stars,Prestige] Matched upgrade controls, banners and instrument frames to the Explorer suit.","Changed [Pets,Cards,Cosmetics,Zones] Updated portrait frames, selectors and equipped highlights.","Changed [Settings] Matched dialogs and controls to the Explorer suit.","Fixed [Settings] Removed the full-screen blur that slowed rendering over the moving game.","Changed [Settings] Changelog pages show eight updates at a time. Filters still search all updates."],
@@ -4750,7 +4944,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.54';
+const bundledCount=flightLog.length,logCache='stardrift.history.55';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -6221,7 +6415,7 @@ function statsPanel(){
 }
 function render(){
  const body=document.body;
- const ui=s.uiTheme?'classic':'explorer',skyName=s.pageSky?'classic':'orbit';
+ const ui=['explorer','classic','moonfang'][s.uiTheme],skyName=['orbit','classic','moon'][s.pageSky];
  if(body.dataset.ui!==ui)body.dataset.ui=ui;
  if(body.dataset.sky!==skyName){applyMenuSky(s.pageSky);body.dataset.sky=skyName}
  dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
@@ -6338,7 +6532,7 @@ if(a==='land')return land();if(b.dataset.col!==undefined){if(b.closest('#modal')
 if(a.startsWith('ppTab')||a.startsWith('discipline')){if(a.startsWith('ppTab'))prestigeTab=i;else discipline=i;render();$('list').scrollTop=0;return}
 if(a==='recap')return showInbox(tab,!mailFor(tab).length);
 if(a.startsWith('statsTab')){statsTab=i;render();$('list').scrollTop=0;return}
-if(/^(uiTheme|pageSky)[01]$/.test(a)&&tab===6){
+if(/^(uiTheme|pageSky)[012]$/.test(a)&&tab===6){
  const field=a.slice(0,-1);
  if(s[field]!==i){s[field]=i;render();save();playSound(9)}
  return
