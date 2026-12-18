@@ -173,7 +173,8 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .perks b{color:var(--mint)}.perks div{display:flex;justify-content:space-between;font:bold 13px Consolas,monospace;margin:6px 0;color:#e3eaff}
 .perks p,.skin p{font-size:12px;line-height:1.35}
 .closet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.buddyTypes{display:flex;gap:4px}.buddyTypes button{flex:1}.buddyTypes button[aria-pressed=true]{color:#86ffde;background:#154352}
+.closet.buddyCloset{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buddyGrid b{overflow-wrap:anywhere}
 .buddyCloset .skin h3{font-size:clamp(13px,1.1vw,16px);padding-inline:3px}
 .buddyCloset .skinart small{font-size:9px}
 .buddyCloset .skinart:after{display:none}
@@ -2463,20 +2464,21 @@ function groundPets(time){
 // Each buddy rests on row 48. Keep the sprite on a whole-pixel grid.
 const catCanvas=$('calico'),catCtx=catCanvas.getContext('2d'),stillCat=matchMedia('(prefers-reduced-motion: reduce)');
 // The header and the wardrobe use the same 88×72 artwork. Slot zero leaves the ledge empty.
-const buddyNames=['Tortie & White','Orange & White','Black Cat','Siamese','Tuxedo','Wolf','Golden Retriever','Husky','German Shepherd','Australian Shepherd'];
+const buddyNames=['Katniss','Tango','Lucki','Smore','Marvin','Woof','Lord Tango II','Trouble','Toast','Cookies & Milk'];
+const buddyDesigns=['Tortie & White','Orange & White','Black Cat','Siamese','Tuxedo','Wolf','Golden Retriever','Husky','German Shepherd','Australian Shepherd'];
 // Keep these IDs stable for saves. The former Calico slot is now Tortie & White.
 const buddies=[null,...buddyNames.map((name,j)=>{
  const dog=j>=5,crowned=j===1||j===6;
- return {name,dog,crowned,alt:name+(j<2?' cat':'')+(crowned?' with a floating golden crown':''),accent:['#f3b78c','#ffcc61','#86f7bc','#93cafa','#dbdbff','#a7cced','#ffcc61','#83e6ff','#f7ae71','#d0bfff'][j],
+ return {name,dog,crowned,design:buddyDesigns[j],alt:name+', '+buddyDesigns[j]+(crowned?' with a floating golden crown':''),accent:['#f3b78c','#ffcc61','#86f7bc','#93cafa','#dbdbff','#a7cced','#ffcc61','#83e6ff','#f7ae71','#d0bfff'][j],
    art(c,t){
      c.save();
-     if(j<2){c.translate(88,0);c.scale(-1,1)}
      if(dog)drawDog(c,t,j-5);else drawCat(c,t,j);
      if(crowned)buddyCrown(c,t);
      c.restore()
    }}
 })];
-let buddyDogs=false;
+const buddyGroups=[[3,1,2,4,5],[6,7,8,9,10]];
+const buddyPreview=buddyGroups.map(ids=>ids[0]);
 function buddyCrown(c,t){
  const [b,o,p]=brush(c);
  c.save();c.translate(25,1+Math.max(0,round(Math.sin(t*.16))));
@@ -2856,6 +2858,7 @@ function wear(i){
  if(tab!==6)return;
  if(category===3){
    if(!buddies[i])return;
+   buddyPreview[Number(buddies[i].dog)]=i;
    s.buddy=s.buddy===i?0:i;
    drawBuddy(performance.now());playSound(9);render();save();return
  }
@@ -2866,16 +2869,27 @@ function wear(i){
  }else playSound(9);
  s.look[category]=i;render();save()
 }
+function buddyCanvas(i){
+ return '<canvas data-companion="'+i+'" width="152" height="112" role="img" aria-label="'+buddies[i].alt+'"></canvas>'
+}
 function buddyCloset(){
- const cards=buddies.map((v,i)=>{
-   if(!v||v.dog!==buddyDogs)return '';
-   const on=s.buddy===i;
+ const cards=buddyGroups.map((ids,k)=>{
+   const i=ids.includes(s.buddy)?s.buddy:buddyPreview[k],v=buddies[i],on=s.buddy===i;
+   const swatches=ids.map(id=>'<i style="background:'+buddies[id].accent+'" class="'+(id===i?'chosen':'')+'"></i>').join('');
    return '<article class="skin '+(on?'worn':'unlocked')+'" style="--accent:'+v.accent+'">'+
-   '<div class="skinart"><small>'+(v.crowned?'♛ Royal':v.dog?'Dog':'Cat')+'</small><canvas data-companion="'+i+'" width="152" height="112" role="img" aria-label="'+v.alt+'"></canvas></div>'+
-   '<h3>'+v.name+'</h3><p>'+(on?'✓ Equipped':'Available')+'</p>'+
+   '<div class="skinart"><small>'+(v.crowned?'♛ ':'')+(v.dog?'Dog':'Cat')+'</small>'+buddyCanvas(i)+'</div>'+
+   '<h3>'+v.name+'</h3><button class="styleSelect" data-do="buddyStyles'+k+'"><span>'+swatches+'</span>Change style ❯</button>'+
+   '<p>'+(on?'✓ Equipped':v.design)+'</p>'+
    '<button class="price" data-do="wear'+i+'" aria-label="'+(on?'Unequip ':'Equip ')+v.name+'">'+(on?'Unequip':'Equip')+'</button></article>'
  }).join('');
- return '<div class="tabs buddyTypes">'+['Cats','Dogs'].map((label,j)=>'<button class="'+(buddyDogs===!!j?'selected':'')+'" aria-pressed="'+(buddyDogs===!!j)+'" data-do="buddyType'+j+'">'+label+' · '+buddies.filter(v=>v&&v.dog===!!j).length+'</button>').join('')+'</div><div class="closet buddyCloset">'+cards+'</div>'
+ return '<div class="closet buddyCloset">'+cards+'</div>'
+}
+function chooseBuddy(k){
+ dialog(k?'Dogs':'Cats','<p>Choose a buddy to equip.</p><div class="styleGrid buddyGrid">'+buddyGroups[k].map(i=>{
+   const v=buddies[i],on=s.buddy===i;
+   return '<button style="--tone:'+v.accent+'" data-do="pickBuddy'+i+'" aria-pressed="'+on+'">'+buddyCanvas(i)+'<b>'+v.name+'</b><small>'+v.design+'</small><small>'+(on?'Equipped':'Equip')+'</small></button>'
+ }).join('')+'</div>');
+ showSkins(performance.now())
 }
 function dressingRoom(){
  if(category===3)return buddyCloset();
@@ -3994,7 +4008,7 @@ setInterval(()=>mixer?.update(),120);
 function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
-const key='stardrift.v1',start=()=>({buddy:1,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -4047,7 +4061,7 @@ function migrate(a){
    const earned=[a.counts.some(Boolean),a.highest>=2,a.caught>0,a.cards.some(Boolean)];
    earned.forEach((done,i)=>{if(done&&!a.pets[i]){a.pets[i]=1;a.petMail.push(4+i)}})
  }
- a.buddy??=1;
+ a.buddy??=3;
  if(a.wardrobe===undefined){a.wardrobe=[0,0,0];a.look=[0,0,0]}
  if(a.pp===undefined){a.pp=4*a.cores;delete a.cores;a.pu=start().pu;a.converted=a.pp;a.clock=0}
  if(a.economy===undefined){
@@ -4086,7 +4100,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release47","2026-12-18","Cats and dogs on the mining screen","Added [Cosmetics] Cats and Dogs selectors in the Buddy tab with five free choices each.","Changed [Cosmetics] the Calico to a Tortie & White cat with mottled fur and white paws.","Added [Cosmetics] an Orange & White cat with a dangling paw and floating golden crown.","Added [Cosmetics] a Black Cat with blinking green eyes.","Added [Cosmetics] a Siamese cat with blue eyes and dark points.","Added [Cosmetics] a Tuxedo cat with a white blaze and tail tip.","Added [Cosmetics] a silver Wolf with a fluffy neck ruff.","Added [Cosmetics] a Golden Retriever with a matching floating crown.","Added [Cosmetics] a blue-eyed Husky with a snowy face mask.","Added [Cosmetics] a German Shepherd with a dark saddle and tall ears.","Added [Cosmetics] a blue merle Australian Shepherd with one blue and one brown eye.","Added [Cosmetics] feathered cheeks and bushy swaying tails to the dogs.","Changed [Cosmetics] buddy previews to use a larger pixel-perfect portrait."],
+["release48","2026-12-18","Meet your mining buddies","Changed [Cosmetics] Cats and dogs now share one Buddy tab with a Change style menu on each card.","Changed [Cosmetics] The base designs are Lucki the black cat and Woof the wolf. New miners start with Lucki.","Changed [Cosmetics] Named the cats Tango, Katniss, Lucki, Smore and Marvin.","Changed [Cosmetics] Named the dogs Woof, Lord Tango II, Trouble, Toast and Cookies & Milk.","Fixed [Cosmetics] Katniss now faces the same way as the other buddies.","Fixed [Cosmetics] Tango and his crown now face the same way as the other buddies."],
+["f26f50e","2026-12-18","Cats and dogs on the mining screen","Added [Cosmetics] Cats and Dogs selectors in the Buddy tab with five free choices each.","Changed [Cosmetics] the Calico to a Tortie & White cat with mottled fur and white paws.","Added [Cosmetics] an Orange & White cat with a dangling paw and floating golden crown.","Added [Cosmetics] a Black Cat with blinking green eyes.","Added [Cosmetics] a Siamese cat with blue eyes and dark points.","Added [Cosmetics] a Tuxedo cat with a white blaze and tail tip.","Added [Cosmetics] a silver Wolf with a fluffy neck ruff.","Added [Cosmetics] a Golden Retriever with a matching floating crown.","Added [Cosmetics] a blue-eyed Husky with a snowy face mask.","Added [Cosmetics] a German Shepherd with a dark saddle and tall ears.","Added [Cosmetics] a blue merle Australian Shepherd with one blue and one brown eye.","Added [Cosmetics] feathered cheeks and bushy swaying tails to the dogs.","Changed [Cosmetics] buddy previews to use a larger pixel-perfect portrait."],
 ["b53ac97","2026-12-17","Mining buddies","Added [Cosmetics] a Buddy tab with an animated preview of the sleeping Calico.","Added [Cosmetics] Equip and Unequip controls that remember your choice across sessions.","Changed [Cosmetics] the header to show gear unlocks separately from buddies."],
 ["42443f1","2026-12-17","A catnap on the mining screen","Changed [General] the calico to a higher-resolution sleeping pose with tucked paws, shaded fur and a curled, dangling tail.","Changed [General] the calico’s idle animation to slow breathing, an occasional ear twitch and a gentle tail sway."],
 ["4bc5461","2026-12-17","A calico companion","Added [General] a pixel-art calico between the level bar and credits, with its tail hanging over the mining screen.","Added [General] gentle blinking and tail sways that pause with reduced motion enabled.","Changed [General] header spacing to fit the calico on desktop and mobile."],
@@ -4135,7 +4150,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.47';
+const bundledCount=flightLog.length,logCache='stardrift.history.48';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -5694,8 +5709,9 @@ if(a==='hideMax'){
 }else if(a==='roam'){
  s.roam=!s.roam;savePetSpots();render();if($('modal').open)generalSettings()
 }else if(a==='totals'||a==='unit'){showUnit=a==='unit';render()}
-else if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true);else if(a.startsWith('group')){category=i;if(i===3&&s.buddy)buddyDogs=buddies[s.buddy].dog;render();$('list').scrollTop=0}
-else if(a.startsWith('buddyType')){buddyDogs=!!i;render();$('list').scrollTop=0}
+else if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true);else if(a.startsWith('group')){category=i;render();$('list').scrollTop=0}
+else if(a.startsWith('buddyStyles'))chooseBuddy(i);
+else if(a.startsWith('pickBuddy')){$('modal').close();if(s.buddy!==i)wear(i)}
 else if(a.startsWith('wear'))wear(i);
 else if(a.startsWith('bulk')){bulk=i;render()}else if(a.startsWith('buy'))buy(i);else if(a.startsWith('go'))go(i);
 else if(a==='map')switchTab(tab===7?0:7);
