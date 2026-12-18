@@ -829,9 +829,7 @@ body[data-ui="explorer"]:not(.onPlanet){
  & #list .price.poor{background:#292c49;color:#adb6d6;border:1px solid #585e84;box-shadow:inset 0 2px #14142d}
  --bezel:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2024%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cg%20id%3D%22side%22%3E%3Cpath%20fill%3D%22%23191932%22%20d%3D%22M0%200h209l-15%2011H88l-13%2011H22L0%2042Z%22%2F%3E%3Cpath%20fill%3D%22%238794ca%22%20d%3D%22M0%200h205l-12%208H87L74%2019H20L0%2039Z%22%2F%3E%3Cpath%20fill%3D%22%23e3eaff%22%20d%3D%22M0%200h198l-8%205H85L71%2014H18L0%2032Z%22%2F%3E%3Cpath%20fill%3D%22%23ff962e%22%20d%3D%22M41%200h28L54%2014H26Z%22%2F%3E%3Cpath%20stroke%3D%22%23494866%22%20stroke-width%3D%224%22%20d%3D%22M102%203h29m4%200h8m4%200h8%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23side%22%2F%3E%3Cuse%20href%3D%22%23side%22%20transform%3D%22translate(640)%20scale(-1%201)%22%2F%3E%3Cpath%20d%3D%22M234%200h172l-14%2014H248Z%22%20fill%3D%22%231b1834%22%20stroke%3D%22%237985ac%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M253%205h40m54%200h40%22%20stroke%3D%22%23535876%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M301%205h9m5%200h10m5%200h9%22%20stroke%3D%22%2377fbff%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E");
  --chin:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2016%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23959fce%22%20stroke%3D%22%23232342%22%20stroke-width%3D%223%22%20d%3D%22M0%200h62l14%2010h52l9%207h366l9-7h52l14-10h62v20H0Z%22%2F%3E%3Cpath%20fill%3D%22%23edf0ff%22%20d%3D%22M0%204h60l16%2011H0Zm640%200h-60l-16%2011h76Z%22%2F%3E%3Cpath%20stroke%3D%22%23f69232%22%20stroke-width%3D%2210%22%20d%3D%22M22%204l14%2012m582-12-14%2012%22%2F%3E%3C%2Fsvg%3E");
- & #head.customizing .tabs{grid-template-columns:1.35fr 1fr 1.1fr 1fr .65fr}
- & #head.customizing .tabs button{font-size:clamp(10px,1vw,13px)}
- & #modal::backdrop{background:#010716bd;backdrop-filter:blur(4px)}
+ & #modal::backdrop{background:#05061ac9}
  & :is(main,header,#modal) button:focus-visible{outline:2px solid var(--glint);outline-offset:-2px}
  & footer{color:#93b6cd}
  @media(hover:hover){
@@ -862,7 +860,115 @@ body[data-ui="explorer"]:not(.onPlanet){
 .themeInfo{padding:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .themeInfo small{display:block;color:#b1c9dd;margin-top:4px}
 .themeInfo strong{color:var(--mint);font:700 13px Consolas,monospace;white-space:nowrap}
-</style></head><body data-ui="explorer">
+/* Far Orbit is separate from the playable mining sky. */
+body:not(.onPlanet)::before,.onPlanet>#orbitSky{display:none}
+#orbitSky,.orbitScene{pointer-events:none;overflow:hidden;isolation:isolate;background:
+ radial-gradient(ellipse at 22% -10%,#433575 0,transparent 39%),
+ radial-gradient(ellipse at 92% 85%,#273978,transparent 42%),
+ radial-gradient(ellipse at 0 65%,#143455,transparent 45%),#060820}
+#orbitSky{position:fixed;inset:0;z-index:-1}
+.orbitScene{position:relative;aspect-ratio:2;container-type:inline-size}
+.orbitScene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.orbitWorld{position:absolute;border-radius:50%;width:var(--size);aspect-ratio:1;left:var(--x);top:var(--y);background:radial-gradient(circle at 32% 29%,transparent 22%,#20144355 45%,#0d0c32ed 69%),linear-gradient(170deg,#ffe8bd 4%,#ffa673 27%,#cc6680 30% 39%,#ffb380 40% 50%,#cc6680 51%);box-shadow:inset 1px 1px 1px #fff4da91,0 0 13px #e9949244;animation:orbitDrift 17s ease-in-out infinite alternate}
+.orbitWorld:before{content:"";position:absolute;inset:32% -45%;border:2px solid #ffd5ab;border-top-color:transparent;border-radius:50%;transform:rotate(-25deg);box-shadow:0 2px #bc819d}
+.orbitWorld.moon{background:radial-gradient(circle at 37% 27%,#767ebc 0 9%,transparent 10%),radial-gradient(circle at 25% 56%,#777db1 0 12%,transparent 13%),radial-gradient(circle at 23% 28%,#ede9ff,#8d9cdc 39%,#38386c 45%,#121439 75%);animation-delay:-12s}
+.orbitWorld.moon:before{display:none}
+.orbitWorld.blue{filter:hue-rotate(195deg);animation-delay:-6s}
+.orbitTrail{position:absolute;left:var(--x);top:var(--y);width:clamp(24px,5vw,68px);height:1px;background:linear-gradient(90deg,transparent,#addfff 87%,white);transform-origin:right;opacity:0;animation:orbitStreak 13s linear infinite;animation-delay:var(--lag)}
+.orbitTrail:after{content:"";position:absolute;right:0;width:2px;height:2px;background:white;box-shadow:0 0 4px #bcecff}
+@keyframes orbitStreak{0%{transform:rotate(154deg) translateX(-80%);opacity:0}1%{opacity:.9}6%,100%{transform:rotate(154deg) translateX(235%);opacity:0}}
+@keyframes orbitDrift{to{transform:translate(4px,-7px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.orbitTrail,.orbitWorld{animation:none}}
+@media(max-width:910px){#orbitSky .orbitWorld:first-of-type{left:14%}}
+@media(max-width:455px){#orbitSky .orbitWorld:first-of-type{left:calc(50% + 38px);width:14px}}
+.orbitScene .orbitTrail{width:12%}
+.orbitScene .orbitWorld{width:calc(var(--size)*1.55)}
+
+body[data-ui="explorer"]:not(.onPlanet){
+ /* Common hardware across Explorer menus */
+ --shell:linear-gradient(115deg,#f6f7ff,#d6dffd 56%,#abb9e5);
+ --well:linear-gradient(125deg,#1f2446,#0e112b);
+ --lip:inset 0 2px #ffffffaa,inset 0 -3px #7988b7,0 2px 0 #060718;
+ --inset:inset 0 2px 3px #05051e,0 1px 0 #f2f6ff;
+ --stripe:linear-gradient(115deg,transparent 12%,#ff962b 13% 37%,transparent 38% 44%,#ff962b 45% 69%,transparent 70%);
+ & #dock{background:linear-gradient(120deg,#b6c2eb,#7887b8 55%,#b1bce1)}
+ & #dock>.grow{margin:6px;border-radius:10px;min-height:0;background:#151735;box-shadow:0 0 0 2px #495381,0 2px 0 2px #e5edff}
+ & #list,& #modal{background:radial-gradient(ellipse at 4% 0,#343860,transparent 58%),linear-gradient(125deg,#181a39,#090c23);border-radius:10px;scrollbar-color:#9eaad9 #15172f}
+ & #list{padding:10px;gap:10px}
+ & #head.customizing .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ & #head.customizing .tabs button{display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(11px,.95vw,13px)}
+ & #head.customizing .tabs small{margin:0;font-size:10px}
+ & #head.customizing .tabs button.selected small{color:#3d2032}
+ @media(min-width:911px) and (max-width:1280px){& #head.customizing .tabs button{flex-direction:column;gap:2px;padding:5px 0}}
+ & #nav{border-radius:11px;background:var(--shell);box-shadow:var(--lip),0 0 0 2px #454869}
+ & #nav button:not(.future){background:var(--well);box-shadow:var(--inset);border-color:#414769}
+ & #nav button.active{background:var(--visor);color:#281735;text-shadow:0 1px #ffdc96;border-color:#8c471f;box-shadow:var(--lip),inset 0 0 0 1px #ffdd92}
+ & #nav button.future{background:repeating-linear-gradient(-45deg,#262a44 0 5px,#20243d 5px 10px);border-color:#3c405e;box-shadow:var(--inset);filter:none}
+ & #nav .future span{background:#575f83;border-color:#929cc0}
+ & #nav .future span:before{border-color:#929cc0}
+ & #list .row:not(.master,.maxed,.max,.missing),& #list :is(.stock,.bulkUpgrade,.talentInfo,.perks,.progressRow,.progressHero,.petTools),& .themeInfo{
+   background:var(--shell);color:#222443;border:1px solid #a5b3e2;box-shadow:var(--lip);border-radius:10px;text-shadow:none
+ }
+ & #list .miningRow{padding:9px 9px 7px;gap:6px 8px}
+ & #list .row:not(.master) :is(h3,p),& #list :is(.stock,.bulkUpgrade,.talentInfo,.perks) :is(h3,b,p,small,strong){color:#23254a;text-shadow:none}
+ & #list .row:not(.master) p,& #list :is(.stock,.bulkUpgrade,.talentInfo,.perks) :is(p,small){color:#424976}
+ & #list .row h3 span:not(.max){background:#202441;color:#b2f4ff;padding:2px 5px;border-radius:5px;display:inline-block}
+ & #list .row .picture,& #list .stockArt{background:var(--well);border:2px solid #49517b;box-shadow:var(--inset)}
+ & #list .costs{padding-right:32px}
+ & #list .costs :is(span,button){background:#191e3c;border-color:#454c78;box-shadow:0 1px #fff}
+ & #list .miningRow:after{bottom:14px;background:repeating-linear-gradient(90deg,#49537f 0 4px,#bfc9ed 4px 8px)}
+ & #list .miningRow:has(.price:not(.poor,:disabled)):after{background:repeating-linear-gradient(90deg,#06787d 0 4px,transparent 4px 8px)}
+ & #list :is(.row,.bulkUpgrade,.stock,.talentInfo) .price:is(.poor,:disabled){background:#404667;color:#dbe1fa;border:1px solid #303559;box-shadow:var(--inset);opacity:1;filter:none}
+ & #list :is(.row,.bulkUpgrade,.stock,.talentInfo) .price:not(.poor,:disabled){border-color:#9d5227;box-shadow:0 2px #914725,0 3px #fff8}
+ & #list :is(.stock,.talentInfo) .price small{color:inherit}
+ & #list .stockLine,& #list .stockLine span{color:#343960}
+ & #list .meter{background:#252842}
+ & #list .progressHero{background:var(--stripe) right 6px top 10px/48px 12px no-repeat,var(--shell);font-weight:600}
+ & #list .progressHero b{color:#2a2d59;text-shadow:0 1px white}
+ & #list .progressRow span,& .petTools>span{color:#b3f8ff;background:#151936;padding:4px 7px;border-radius:5px;box-shadow:var(--inset)}
+ & .progressRow progress{height:10px;border:none;border-radius:5px;overflow:hidden;background:#191d3c;accent-color:#ffac39}
+ & .progressRow progress::-webkit-progress-bar{background:#191d3c}
+ & .progressRow progress::-webkit-progress-value{background:var(--visor)}
+ & .readings{padding:0 4px 5px;background:var(--shell);box-shadow:var(--lip);border-radius:10px;overflow:hidden}
+ & .readings h3,& #modal>.title:first-child{background:var(--stripe) right 6px center/36px 9px no-repeat,var(--shell);padding:10px 40px 10px 10px;color:#202440;margin:0}
+ & .readings div{background:#161a38;padding:8px 9px;border-top:1px solid #343a62}
+ & .readings div:nth-child(odd){background:#212647}
+ & .readings div:nth-child(2){border-radius:7px 7px 0 0}
+ & .readings div:last-child{border-radius:0 0 7px 7px}
+ & .readings b{color:#ffce7d}
+ & #modal>.title:first-child{border-radius:8px;box-shadow:var(--lip);margin-bottom:12px}
+ & #modal>.title:first-child h2{color:#24264c;text-shadow:none}
+ & #modal :is(.logBook article,.mixHead,.styleGrid button,.forgePrice div,.generalOptions button,.saveActions button){background:var(--well);border:1px solid #838cb7;box-shadow:inset 0 2px #424869;border-radius:8px}
+ & #modal :is(.mixRow input){accent-color:#ffa635}
+ & #modal .logBook article:first-child,& #modal .styleGrid button[aria-pressed=true]{border-color:#ffc76a;box-shadow:inset 3px 0 #ffa537}
+ & #list :is(.skin,.buddy:not(.master),.collectible:not(.gilded),.destination,.tree,.novaPanel,.starBanner,.themeCard),& #modal :is(.cardWindow,.forgeScene){border:2px solid #aab7df;box-shadow:0 2px #06071c,inset 0 0 0 2px #36395f}
+ & #list :is(.skin.worn,.destination.current){border-color:#ffb044;box-shadow:0 0 0 1px #ffda93,0 0 10px #ffb44342}
+ & #list :is(.skin,.buddy:not(.master)){background:var(--well)}
+ & #list .skin h3,& #list .buddy:not(.master) h3{background:var(--shell);color:#212447;text-shadow:none;margin:0 0 5px;padding:5px 2px;border-bottom:2px solid #8894c3}
+ & #list .skin .styleSelect,& #list .systems [aria-current],& #list .tabs .selected,& #list .receipt{background:var(--visor);color:#301931;border-color:#ffca78;text-shadow:none}
+ & #list .styleSelect i{box-shadow:0 0 0 1px #282341}
+ & #head .roamSwitch{color:#e7ecff}
+ & #head .roamSwitch[aria-pressed=true]{color:#8fffe0}
+ & #modal .logPager{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:7px}
+ & #modal .logPager button{font-size:12px;padding:6px 10px;margin:0}
+ & #modal .logPager small{font:bold 12px Consolas,monospace;color:#ffcf7c}
+ & #modal .logBook{max-height:clamp(155px,calc(100dvh - 330px),50vh)}
+ & #list .petTools{padding:6px;gap:4px}
+ & #list .petTools .tabs{background:#10132c}
+ & #list .runSummary section{background:var(--well);border:1px solid #929dcb;border-top:4px solid var(--accent)}
+ & #list .talent:not(.known,.sealedNode) span{background:var(--shell);border-color:#828db7}
+ & #list .talent[aria-pressed=true] span{outline-color:#ffaf47}
+ & .themeInfo{border-radius:0}
+ & .themeInfo small{color:#474d73}
+ & .themeInfo strong{color:#075855}
+ @media(max-width:400px){
+  & #head.customizing .tabs button{flex-direction:column;gap:1px;font-size:11px;padding:4px 0}
+  & #list .petTools>span{font-size:10px;padding:4px}
+  & #list .miningRow{padding:8px 6px;gap:6px}
+  & #list .miningRow .price{min-width:58px}
+ }
+}
+</style></head><body data-ui="explorer"><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div id="perch"><canvas id="calico" width="88" height="72" role="img" aria-label="A buddy curled up on the edge of the mining screen"></canvas></div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
@@ -1014,7 +1120,7 @@ function sprite(c,type,color='#64eaff'){
  return gameIcon(c,type,color)
 }
 const icon=(t,i=0)=>'<canvas width="18" height="18" class="icon" data-art="'+t+'" data-i="'+i+'"></canvas>';
-function paint(){document.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='portrait')portrait(c,+c.dataset.i,Number(c.dataset.album??collection));else if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
+function paint(root=document){root.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='portrait')portrait(c,+c.dataset.i,Number(c.dataset.album??collection));else if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
 
 let font={L:[16,16,16,16,16,16,31],E:[31,16,16,30,16,16,31],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],S:[31,16,16,31,1,1,31],T:[31,4,4,4,4,4,4],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],D:[30,17,17,17,17,17,30],I:[31,4,4,4,4,4,31],F:[31,16,16,30,16,16,16]};
 let pen=$('word').getContext('2d'),xx=0;[...'IDLE STAR SLOPPER'].forEach((k,i)=>{if(k===' '){xx+=7;return}pen.fillStyle=i<4?'#ffc561':i<9?'#fafaff':'#60efda';font[k].forEach((line,j)=>{for(let l=0;l<5;l++)if(line&(16>>l))pen.fillRect(xx+l*2+Math.floor((7-j)/3),j+1,2,1)});xx+=12});
@@ -2984,6 +3090,35 @@ function chooseBuddy(k){
  }).join('')+'</div>');
  showSkins(performance.now())
 }
+// A fixed star map keeps the scenery out of the game animation loop and RNG.
+function orbitLayers(preview){
+ const worlds=preview?[[62,25,32,''],[19,67,12,'moon'],[36,15,15,'blue']]:
+ [[48,2,20,''],[.25,34,14,'moon'],[98.3,74,15,'blue'],[68,97,11,'moon'],[8,83,25,''],[91,18,19,'moon']];
+ const trails=preview?[[40,12,-.3],[90,63,-5],[59,39,-9]]:
+ [[51,2,-.2],[7,1,-4],[99,94,-7],[34,96,-10],[91,0,-2],[5,51,-8.5]];
+ return '<canvas width="640" height="360"></canvas>'+
+ worlds.map(([x,y,size,kind])=>'<i class="orbitWorld '+kind+'" style="--x:'+x+'%;--y:'+y+'%;--size:'+size+'px"></i>').join('')+
+ trails.map(([x,y,delay])=>'<i class="orbitTrail" style="--x:'+x+'%;--y:'+y+'%;--lag:'+delay+'s"></i>').join('')
+}
+function paintOrbit(el){
+ if(!el||el.done)return;
+ el.done=true;
+ const c=el.getContext('2d');
+ let seed=735;
+ const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ for(let i=0;i<850;i++){
+   const x=roll()*640|0,y=roll()*360|0;
+   c.fillStyle=['#c8d9ff','#b5a0ff','#7fdafa','#ffe6cd'][i%4];
+   c.globalAlpha=.14+roll()*.61;
+   c.fillRect(x,y,1,1);
+   if(i%29===0){c.globalAlpha=.28;c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3)}
+ }
+}
+$('orbitSky').innerHTML=orbitLayers(false);
+paintOrbit($('orbitSky').firstElementChild);
+function backgroundCloset(){
+ return '<article class="themeCard"><div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div><div class="themeInfo"><div><b>Far Orbit</b><small>Default page background</small></div><strong>✓ Active</strong></div></article>'
+}
 function themeCloset(){
  return '<article class="themeCard"><div class="themeScene"><canvas id="themeArt" width="320" height="160" aria-hidden="true"></canvas><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Explorer</h3>'+
  ['#30365a','#8996c5','#edf1ff','#ffba50','#ff832a'].map(color=>'<i style="--chip:'+color+'"></i>').join('')+
@@ -3005,6 +3140,7 @@ function paintExplorer(){
  c.drawImage(pilots[0],171,-1,136,146);el.done=true
 }
 function dressingRoom(){
+ if(category===5)return backgroundCloset();
  if(category===4)return themeCloset();
  if(category===3)return buddyCloset();
  const k=category;
@@ -3085,6 +3221,7 @@ function backdrop(theme){
 const buddyPortrait=document.createElement('canvas');
 buddyPortrait.width=88;buddyPortrait.height=72;
 function showSkins(time){
+ if(category===5)return paintOrbit(document.querySelector('.orbitScene canvas'));
  if(category===4)return paintExplorer();
  if(category===3){
    for(const el of document.querySelectorAll('[data-companion]')){
@@ -3124,8 +3261,12 @@ function showSkins(time){
  }
 }
 function skinHead(){
- let total=collected(0)+collected(1)+collected(2);
- return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe','Buddy','UI'].map((n,k)=>k===4?'<button class="'+(category===k?'selected':'')+'" data-do="group4" aria-label="UI themes">UI<small>1/1</small></button>':'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+(k===3?buddies.length-1:collected(k))+'/'+(k===3?buddies.length-1:outfits[k].length-1)+'</small></button>').join('')+'</div>'
+ const total=collected(0)+collected(1)+collected(2);
+ const tabs=['Astronaut','Drone','Pickaxe','Buddy','UI','Background'].map((n,k)=>{
+   const count=k<3?collected(k)+'/'+(outfits[k].length-1):k===3?(buddies.length-1)+'/'+(buddies.length-1):'1/1';
+   return '<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'" aria-pressed="'+(category===k)+'">'+n+' <small>'+count+'</small></button>'
+ });
+ return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+tabs.join('')+'</div>'
 }
 // runNodes is cleared at prestige. counts remains the lifetime card history.
 const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
@@ -4215,7 +4356,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release50","2026-12-18","Explorer suit instruments","Changed [General] Restored the original navigation layout and all five reserved buttons.","Fixed [Pets] Removed the dark boxes covering roaming pets.","Fixed [General] The XP bar now fills smoothly without overlapping stripes.","Changed [Mining] Framed the mining view with Explorer helmet panels, amber markings and cyan lights.","Changed [Mining] Rebuilt the ore health display and set mining stats into a white instrument panel.","Changed [Mining] Added vent lights to show which upgrades are affordable.","Changed [General] Added suit armor panels, recessed controls and amber visor highlights to menus and the header.","Changed [Cosmetics] Updated the Explorer theme swatches."],
+["release51","2026-12-18","Far Orbit and Explorer menus","Added [Cosmetics] Background now previews Far Orbit, the default page scenery.","Added [General] Tiny drifting planets, moons and shooting stars behind the game respect reduced motion preferences.","Changed [General] Extended the Explorer suit to the menu frames and navigation buttons.","Changed [Mining,Refinery,Auction] Fitted upgrade and inventory panels with white armor and recessed controls.","Changed [Stats] Restyled completion meters, record screens and stat readouts.","Changed [Skills,Stars,Prestige] Matched upgrade controls, banners and instrument frames to the Explorer suit.","Changed [Pets,Cards,Cosmetics,Zones] Updated portrait frames, selectors and equipped highlights.","Changed [Settings] Matched dialogs and controls to the Explorer suit.","Fixed [Settings] Removed the full-screen blur that slowed rendering over the moving game.","Changed [Settings] Changelog pages show eight updates at a time. Filters still search all updates."],
+["7d30343","2026-12-18","Explorer suit instruments","Changed [General] Restored the original navigation layout and all five reserved buttons.","Fixed [Pets] Removed the dark boxes covering roaming pets.","Fixed [General] The XP bar now fills smoothly without overlapping stripes.","Changed [Mining] Framed the mining view with Explorer helmet panels, amber markings and cyan lights.","Changed [Mining] Rebuilt the ore health display and set mining stats into a white instrument panel.","Changed [Mining] Added vent lights to show which upgrades are affordable.","Changed [General] Added suit armor panels, recessed controls and amber visor highlights to menus and the header.","Changed [Cosmetics] Updated the Explorer theme swatches."],
 ["ec2066b","2026-12-18","Explorer flight deck","Added [Cosmetics] A UI tab with the active Explorer theme and suit preview.","Changed [Mining] Framed the mining view with cyan markers, a new location display and a compact ore health panel.","Changed [Mining] Restyled the level bar, currency panels, zone progress and mining stats.","Changed [Mining] Replaced empty navigation slots with a single desktop rail and two rows on phones.","Added [Zones] A Zones shortcut in mobile navigation.","Changed [Zones] The Zones button now uses a star chart icon.","Changed [Mining] Updated upgrade panels, tabs, buttons and keyboard focus highlights.","Changed [Settings] Matched dialogs to the Explorer interface."],
 ["28f7502","2026-12-18","Meet your mining buddies","Changed [Cosmetics] Cats and dogs now share one Buddy tab with a Change style menu on each card.","Changed [Cosmetics] The base designs are Lucki the black cat and Woof the wolf. New miners start with Lucki.","Changed [Cosmetics] Named the cats Tango, Katniss, Lucki, Smore and Marvin.","Changed [Cosmetics] Named the dogs Woof, Lord Tango II, Trouble, Toast and Cookies & Milk.","Fixed [Cosmetics] Katniss now faces the same way as the other buddies.","Fixed [Cosmetics] Tango and his crown now face the same way as the other buddies."],
 ["f26f50e","2026-12-18","Cats and dogs on the mining screen","Added [Cosmetics] Cats and Dogs selectors in the Buddy tab with five free choices each.","Changed [Cosmetics] the Calico to a Tortie & White cat with mottled fur and white paws.","Added [Cosmetics] an Orange & White cat with a dangling paw and floating golden crown.","Added [Cosmetics] a Black Cat with blinking green eyes.","Added [Cosmetics] a Siamese cat with blue eyes and dark points.","Added [Cosmetics] a Tuxedo cat with a white blaze and tail tip.","Added [Cosmetics] a silver Wolf with a fluffy neck ruff.","Added [Cosmetics] a Golden Retriever with a matching floating crown.","Added [Cosmetics] a blue-eyed Husky with a snowy face mask.","Added [Cosmetics] a German Shepherd with a dark saddle and tall ears.","Added [Cosmetics] a blue merle Australian Shepherd with one blue and one brown eye.","Added [Cosmetics] feathered cheeks and bushy swaying tails to the dogs.","Changed [Cosmetics] buddy previews to use a larger pixel-perfect portrait."],
@@ -4266,8 +4408,9 @@ const flightLog=[
 ["4e3cb0f","2026-12-15","Moonfang and Coven","Changed [Cosmetics] the werewolf designs.","Changed [Cosmetics] the witch’s outfit.","Changed [Cosmetics] the black cat’s appearance.","Fixed [Cosmetics] the Abyss drone appearing over the Scout.","Changed [Cosmetics] the potion to explode on the node."],
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
-let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.50';
+let logRequest,logPage=0;
+const logPageSize=8;
+const bundledCount=flightLog.length,logCache='stardrift.history.51';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -4288,17 +4431,20 @@ function releaseNotes(title,body){
 function logPanel(){
  const types=logTypes.map((label,i)=>'<button class="'+noteKinds[label]+'" data-do="logType'+i+'" aria-pressed="false">'+label+'</button>').join('');
  const menus=logMenus.map((name,i)=>'<button data-do="logMenu'+i+'" aria-pressed="false">'+icon(logIcons[name])+name+'</button>').join('');
- dialog('Settings',settingsTabs(2)+'<div class="logTools"><button data-do="logToggle" aria-expanded="false" aria-controls="logMenus">Menus ▾</button><small id="logCount" aria-live="polite"></small><button data-do="logReset">Reset</button></div><div class="logFilters" id="logMenus" hidden>'+menus+'</div><div class="logFilters logTypes">'+types+'</div><div class="logBook" aria-label="Update history"></div>');
+ dialog('Settings',settingsTabs(2)+'<div class="logTools"><button data-do="logToggle" aria-expanded="false" aria-controls="logMenus">Menus ▾</button><small id="logCount" aria-live="polite"></small><button data-do="logReset">Reset</button></div><div class="logFilters" id="logMenus" hidden>'+menus+'</div><div class="logFilters logTypes">'+types+'</div><div class="logBook" aria-label="Update history"></div><div class="logPager"><button data-do="logNewer">‹ Newer</button><small id="logPage" aria-live="polite"></small><button data-do="logOlder">Older ›</button></div>');
  drawLog()
 }
 function filterLog(action,i){
  const tray=$('logMenus');
+ if(action==='logOlder')logPage++;
+ else if(action==='logNewer')logPage=Math.max(0,logPage-1);
+ else if(action!=='logToggle')logPage=0;
  if(action==='logToggle'){
    tray.hidden=!tray.hidden;
    $('modal').querySelector('[data-do="logToggle"]').setAttribute('aria-expanded',!tray.hidden)
  }else if(action==='logReset'){
    activeTypes.clear();activeMenus.clear()
- }else{
+ }else if(action!=='logOlder'&&action!=='logNewer'){
    const type=action.startsWith('logType'),options=type?activeTypes:activeMenus,key=(type?logTypes:logMenus)[i];
    if(options.has(key))options.delete(key);else options.add(key)
  }
@@ -4308,11 +4454,13 @@ function drawLog(){
  const book=document.querySelector('.logBook');
  if(!book)return;
  const cards=[];
- let count=0;
+ let count=0,matches=0;
  for(const [index,[id,date,title,...notes]] of flightLog.entries()){
    const entries=notes.map(parseNote).filter(({label,menus})=>
      (!activeTypes.size||activeTypes.has(label))&&(!activeMenus.size||menus.some(m=>activeMenus.has(m))));
    if(!entries.length)continue;
+   count+=entries.length;
+   if(Math.floor(matches++/logPageSize)!==logPage)continue;
    const card=document.createElement('article');
    const add=(tag,content,parent=card)=>{const node=document.createElement(tag);node.textContent=content;parent.append(node);return node};
    add('small','#'+(flightLog.length-index)+'  /  '+date);
@@ -4325,10 +4473,17 @@ function drawLog(){
      const art=add('canvas','',item);
      art.className='icon';art.dataset.art=logIcons[name];art.width=art.height=18;
      art.title=menus.join(' · ');art.setAttribute('aria-label',art.title);
-     add('strong',label,item);add('span',words,item);count++
+     add('strong',label,item);add('span',words,item)
    }
    cards.push(card)
  }
+ const pages=Math.max(1,Math.ceil(matches/logPageSize));
+ if(logPage>=pages){logPage=pages-1;return drawLog()}
+ const pager=book.nextElementSibling;
+ pager.hidden=pages===1;
+ pager.firstElementChild.disabled=logPage===0;
+ pager.lastElementChild.disabled=logPage+1>=pages;
+ $('logPage').textContent=(logPage+1)+' / '+pages;
  book.replaceChildren(...cards);
  if(!count)book.textContent='No changes match these filters. Try another menu or reset.';
  $('logCount').textContent=count+' change'+(count===1?'':'s');
@@ -4336,7 +4491,7 @@ function drawLog(){
  control.querySelector('[data-do="logReset"]').disabled=!activeTypes.size&&!activeMenus.size;
  control.querySelector('[data-do="logToggle"]').textContent=(activeMenus.size===1?[...activeMenus][0]:'Menus'+(activeMenus.size?' ('+activeMenus.size+')':''))+($('logMenus').hidden?' ▾':' ▴');
  control.querySelectorAll('.logFilters button').forEach(b=>b.setAttribute('aria-pressed',activeTypes.has(b.textContent)||activeMenus.has(b.textContent)));
- paint()
+ paint(control)
 }
 // Built-in notes work offline. On Pages, include every subsequent main commit,
 // even if its author omitted hand-written notes. Never interpret commit text as HTML.
@@ -4350,6 +4505,7 @@ async function syncLog(){
      if(sha.startsWith(flightLog[flightLog.length-bundledCount+1][0])){
        // This build includes its own notes before its commit hash exists.
        if(newer.at(-1)?.[2]===flightLog[flightLog.length-bundledCount][2])newer.pop();
+       if(JSON.stringify(newer)===JSON.stringify(flightLog.slice(0,flightLog.length-bundledCount)))return;
        flightLog.splice(0,flightLog.length-bundledCount,...newer);
        try{localStorage.setItem(logCache,JSON.stringify(newer))}catch{}
        drawLog();return
@@ -4361,12 +4517,12 @@ async function syncLog(){
  }
 }
 function openLog(){
- activeMenus.clear();activeTypes.clear();logPanel();
+ logPage=0;activeMenus.clear();activeTypes.clear();logPanel();
  if(location.hostname!=='lordtangoii.github.io'||logRequest)return;
  try{
    const cached=JSON.parse(localStorage.getItem(logCache));
    if(Array.isArray(cached)&&cached.every(row=>Array.isArray(row)&&row.length>=4&&row.every(v=>typeof v==='string'))){
-     flightLog.splice(0,flightLog.length-bundledCount,...cached);drawLog()
+     flightLog.splice(0,flightLog.length-bundledCount,...cached);if(cached.length)drawLog()
    }
  }catch{}
  logRequest=syncLog().catch(()=>{logRequest=null})
@@ -5729,6 +5885,10 @@ function dialog(title,body,tone){
  m.innerHTML='<div class="title"><h2>'+title+'</h2></div>'+body;
  if(!m.open)m.showModal();m.scrollTop=0
 }
+$('modal').addEventListener('close',()=>{
+ const modal=$('modal');
+ if(!modal.open&&modal.querySelector('.logBook'))modal.replaceChildren()
+});
 $('modal').addEventListener('click',e=>{
  const m=e.currentTarget;if(e.target!==m)return;
  const b=m.getBoundingClientRect();
@@ -5743,7 +5903,7 @@ function generalSettings(){
  const options=[['classic','bell','Classic Notifications'],['hideMax','skills','Hide Maxed Upgrades'],['roam','slimeIcon','Pet Free Roam']];
  const controls=options.map(([key,art,label])=>'<button class="roamSwitch" data-do="'+key+'" aria-pressed="'+s[key]+'">'+icon(art)+label+'<i></i></button>').join('');
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
- paint();
+ paint($('modal'));
  $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
 if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
@@ -5767,7 +5927,7 @@ if(a.startsWith('petSkin')||a.startsWith('metalPet')||a.startsWith('auraPet')||a
 }
 if(a==='generalTab')return generalSettings();
 if(a==='logTab')return openLog();
-if(/^log(Menu|Type|Toggle|Reset)/.test(a))return filterLog(a,i);
+if(/^log(Menu|Type|Toggle|Reset|Older|Newer)/.test(a))return filterLog(a,i);
 if(a==='audioTab')return mixerPanel();
 if(a==='resetMix'){s.mix=defaultMix();mixer?.apply();save();return mixerPanel()}
 if(b.dataset.preview!==undefined){
