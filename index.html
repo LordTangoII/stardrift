@@ -775,77 +775,79 @@ header .level{margin-right:0}
  header .level{padding:0 2px}
  #calico{width:40px;bottom:-12px}
 }
-/* Explorer flight deck */
+/* Explorer pressure suit: ivory ceramic, lavender shadows, amber glass. */
 body[data-ui="explorer"]:not(.onPlanet){
- --ice:#68ecff;--edge:#315571;--deep:#061020;--glint:#ffbf67;
- --plate:linear-gradient(116deg,#142e46,#0b192e 78%);
- --grid:linear-gradient(#61dfff08 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#61dfff08 1px,transparent 1px) 0 0/24px 24px;
- background:radial-gradient(ellipse at 14% 0,#123755,transparent 49%),radial-gradient(ellipse at 90% 85%,#201848,transparent 52%),#030916;
+ --ice:#94edff;--edge:#535582;--deep:#11132c;--glint:#ffbf67;
+ --plate:linear-gradient(118deg,#30365a,#1a1d3c 78%);
+ --ceramic:linear-gradient(#fff 0 4%,#e4eaff 5%,#c8d3f6 68%,#9caadb 69%,#8794c5 90%,#59618f 91%);
+ --visor:linear-gradient(#fff0ad 0 8%,#ffc34e 10%,#ff922d 64%,#e86427 66%,#ffac50 95%);
+ --rivet:radial-gradient(circle,#343657 0 2px,#858fbe 2.5px 3px,#fff 3.5px 4px,transparent 4.5px);
+ background:radial-gradient(ellipse at 17% 4%,#312658,transparent 53%),radial-gradient(ellipse at 95% 75%,#25204f,transparent 55%),#08091c;
  color:#ecf7ff;
  & header .wrap{position:relative}
- & .wallet,& header .square{background:var(--plate);border:1px solid var(--edge);border-radius:5px;box-shadow:inset 0 1px #a6eaff29,0 3px 0 #020817}
- & .wallet{border-left:3px solid currentColor}
- & .wallet small,& .stat .small{color:#abc8df;letter-spacing:.07em}
- & .level .track,& .hp .track{border:1px solid #020c1b;box-shadow:0 0 0 1px #6399b7,inset 0 2px 4px #0009;background:#050e1a}
- & #bar{background:repeating-linear-gradient(90deg,transparent 0 9px,#05102180 9px 11px),linear-gradient(#a0faff,#329bea)}
- & main>.panel,& #nav,& #modal{border:1px solid var(--edge);border-radius:9px;background:var(--deep);box-shadow:0 0 0 2px #020813,inset 0 1px #91eaff45,0 8px 22px #0005}
- & main>.panel:first-child{border-color:#53829b}
- & #field:after{display:block;content:"";position:absolute;inset:7px;pointer-events:none;background:
- linear-gradient(var(--ice),var(--ice)) left top/36px 2px no-repeat,linear-gradient(var(--ice),var(--ice)) left top/2px 18px no-repeat,
- linear-gradient(var(--ice),var(--ice)) right bottom/36px 2px no-repeat,linear-gradient(var(--ice),var(--ice)) right bottom/2px 18px no-repeat;opacity:.8}
- & .location{padding:4px 8px 7px 12px;border-left:2px solid var(--ice);background:linear-gradient(90deg,#040e24d9,transparent);text-shadow:0 2px 3px #000}
- & .systemLabel{color:var(--glint);letter-spacing:.17em}
- & #place{letter-spacing:-.03em;text-shadow:0 2px #194876,0 4px 12px #000}
- & #field button:not(.on,.selected,#nextPet,#clearPets){background:linear-gradient(#152d49ef,#061127ed);border:1px solid #567693;box-shadow:inset 0 1px #8ae8ff2b,0 2px 0 #030816;border-radius:5px}
- & .hp{padding:6px 14px 9px;background:linear-gradient(90deg,#041022dc,#0b1e32ed,#041022dc);border:1px solid #527a91;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+ & .wallet,& header .square{background:linear-gradient(135deg,#293154,#12142f);border:2px solid #67739e;border-radius:10px;box-shadow:inset 0 2px #06091e,inset 0 -2px #40466c,0 3px #040516}
+ & header .square{background:var(--ceramic);border-color:#383b63;box-shadow:inset 0 2px #fff,0 3px #08091c}
+ & .wallet small,& .stat .small{color:#c1c9eb;letter-spacing:.06em}
+ & .level .track,& .hp .track{border:1px solid #050619;box-shadow:0 0 0 1px #717aa6,inset 0 2px 4px #0009;background:#090a20;border-radius:6px;overflow:hidden}
+ & .level .track:after,& .hp .track:after{display:none}
+ & #bar{background:linear-gradient(#ffefb9,#ffba50 40%,#ff832a);border-radius:5px}
+ & #lv{color:#ffcf79}
+ & main>.panel,& #modal{border:2px solid #68729c;border-radius:15px;background:var(--deep);box-shadow:0 0 0 3px #080920,0 5px #484d7a,0 10px 20px #0008}
+ & main>.panel:first-child{border-color:#a8b4e0}
+ & #field:after{display:block;content:"";position:absolute;inset:0;pointer-events:none;background:var(--bezel) center top/100% 24px no-repeat,var(--chin) center bottom/100% 14px no-repeat;box-shadow:inset 0 0 0 3px #16152f,inset 0 0 22px #09052299;border-radius:11px 11px 0 0}
+ & .location{top:max(24px,5%);left:4%;padding:4px 10px 7px 12px;background:linear-gradient(90deg,#100e2bd9,transparent);border-left:4px solid #ffad43;text-shadow:0 2px 3px #000}
+ & .systemLabel{color:#ffcb74;letter-spacing:.17em}
+ & #place{letter-spacing:-.03em;text-shadow:0 3px #483578,0 5px 12px #000}
+ & #field :is(#map,#auto,#travel,.zoneSteps button):not(.on,.selected){background:linear-gradient(#333758,#10122cf5);border:1px solid #9199c4;box-shadow:inset 0 2px #646c96,0 2px 0 #030816;border-radius:7px}
+ & .hp{padding:5px 15px 9px;background:linear-gradient(#252646ef,#0c0c23fa);border:2px solid #8591ba;box-shadow:0 0 0 3px #0e0d28,inset 0 2px #4d527a;border-radius:13px}
  & #health{color:#bafef4}
- & #route{border-top:1px solid #477592;background:#071528;box-shadow:none;color:#b5d9ee}
- & #goal{border:1px solid #31516c}
- & #controls{border-top:1px solid var(--edge);background:var(--grid),var(--plate);box-shadow:inset 0 2px #050d1b}
- & .stat{border-color:#32516a}
- & #dock{background:var(--grid),linear-gradient(145deg,#0b1c30,#050d1c)}
- & #head{background:linear-gradient(115deg,#193851,#0d2039 65%,#122a42);border-bottom:1px solid #477996;box-shadow:inset 0 2px #90f4ff30}
- & #head h2{letter-spacing:.02em;color:#f5fbff}
- & #head h2:before,& .themeLabel:before{content:"";display:inline-block;width:15px;height:.78em;transform:skew(-18deg);background:repeating-linear-gradient(90deg,var(--ice) 0 3px,transparent 3px 6px);margin-right:9px}
- & #head .tabs,& #modal .tabs{border:1px solid #36526c;background:#050f20;border-radius:5px}
- & #head .tabs button,& #head .skyPages button{color:#bdd4e8;font-family:system-ui,sans-serif}
- & #head .tabs .selected,& #head .skyPages button[aria-pressed=true],& #modal .tabs .selected{background:linear-gradient(#174258,#105065);color:#caffff;box-shadow:inset 0 -2px var(--ice),inset 0 1px #6eebff48;border-color:#378ea0}
- & #list{scrollbar-color:#396781 #050f20}
- & #list .row:not(.maxed,.max,.missing,.master),& .bulkUpgrade,& .perks{background:var(--plate);border:1px solid var(--edge);box-shadow:inset 0 1px #b5eeff12,0 2px 0 #020817;border-radius:5px}
- & #list .row:not(.maxed,.max,.missing,.master){border-left:3px solid #4588ab}
- & .row .picture{background:#071326;border:1px solid #427292;box-shadow:inset 0 0 10px #1e7dc533;border-radius:5px}
- & .row p{color:#b2cce1}
- & #list .bulkUpgrade{background:linear-gradient(110deg,#103748,#092134);border-color:#25717d}
- & #list :is(.row,.bulkUpgrade,.skin,.talentInfo,.stock) .price:not(:disabled,.poor){background:linear-gradient(#87f5ff,#42c8e6);border:1px solid #affcff;color:#032035;text-shadow:none;box-shadow:0 2px #147696,inset 0 1px white;border-radius:5px}
- & #list .price.poor{background:#182c42;color:#a3b6cb;border:1px solid #405774;box-shadow:none}
- & #nav{grid-template:repeat(9,minmax(0,1fr))/1fr;padding:5px;gap:4px;background:#061020}
- & #nav button{background:linear-gradient(105deg,#132b42,#0c192d);border:1px solid #263f59;color:#c2d6e8;border-radius:5px;box-shadow:inset 0 1px #b4eaff0f;gap:3px;font:650 12px system-ui;letter-spacing:0}
- & #nav button.active{color:#beffff;background:radial-gradient(ellipse at left,#185668,#102c42);border-color:#57d9ed;box-shadow:inset 3px 0 var(--ice),inset 0 0 13px #57e9ff29,0 0 10px #47defb1f}
- & #nav button.active .icon{filter:drop-shadow(0 0 5px #61eaff68)}
- & #nav button.sealed:not(.active){color:#93a9bf;background:#0b1728}
- & #nav .sealed:after{right:4px;top:9px}
- & #nav button[data-tab="7"]{display:none}
+ & #hp{background:linear-gradient(#bcfff6,#57e7cd 50%,#1caaac)}
+ & #route{border-top:2px solid #636e9e;background:#11132d;box-shadow:inset 0 2px #07091c;color:#d7e4ff}
+ & #goal{border:1px solid #525987}
+ & #controls{border-top:2px solid #d9e3ff;background:var(--ceramic);box-shadow:inset 0 2px white;padding-inline:10px;gap:6px}
+ & .stat{background:linear-gradient(#141631,#272b4d);border:2px solid #51577c;border-radius:9px;box-shadow:0 1px white,inset 0 2px #07091c;padding:6px 2px;justify-content:center}
+ & #dock{background:radial-gradient(ellipse at 20% 0,#252748,transparent 70%),#0d0e24}
+ & #head{position:relative;background:var(--rivet) left top/15px 15px no-repeat,var(--rivet) right top/15px 15px no-repeat,linear-gradient(115deg,#fcfbff,#dbe4ff 44%,#bac8ee);border-bottom:5px solid #737fac;box-shadow:inset 0 -3px #a5b1da,inset 0 2px #fff,0 3px #04051d;color:#191839}
+ & #head:after{content:"";position:absolute;bottom:-6px;left:39%;width:22%;height:6px;background:repeating-linear-gradient(115deg,#34324e 0 5px,#ffa541 5px 10px);border-inline:4px solid #292a48;transform:skew(-20deg);pointer-events:none}
+ & #head :is(.tag,.title b,.skyCash span,.max){color:#31355e;text-shadow:none}
+ & #head h2{letter-spacing:.02em;color:#222241;text-shadow:0 1px white}
+ & #head h2:before,& .themeLabel:before{content:"";display:inline-block;width:15px;height:.78em;transform:skew(-18deg);background:repeating-linear-gradient(90deg,#e97925 0 3px,transparent 3px 6px);margin-right:9px}
+ & #head .tabs,& #modal .tabs{border:1px solid #454b72;background:#10112a;border-radius:8px;box-shadow:0 1px white,inset 0 2px #08091d}
+ & #head .tabs button,& #head .skyPages button{color:#d3dcf9;font-family:system-ui,sans-serif}
+ & #head .tabs .selected,& #head .skyPages button[aria-pressed=true],& #modal .tabs .selected{background:var(--visor);color:#321b27;text-shadow:0 1px #ffdc8e;box-shadow:inset 0 1px #ffebaf;border-color:#a65823;border-radius:5px}
+ & #head .tabs .selected small{color:#441e2a}
+ & #list{scrollbar-color:#7179a4 #11132c}
+ & #list .row:not(.maxed,.max,.missing,.master),& .bulkUpgrade,& .perks{background:var(--plate);border:1px solid #535981;box-shadow:inset 0 2px #b5caff26,inset 0 -3px #11122a,0 3px #070819;border-radius:10px}
+ & #list .miningRow{position:relative}
+ & #list .miningRow:after{content:"";position:absolute;bottom:8px;right:12px;width:32px;height:5px;transform:skew(-28deg);background:repeating-linear-gradient(90deg,#0b0e25 0 4px,#464967 4px 5px,transparent 5px 8px);pointer-events:none}
+ & #list .miningRow:has(.price:not(.poor,:disabled)):after{background:repeating-linear-gradient(90deg,#58ebde 0 4px,transparent 4px 8px)}
+ & .row .picture{background:radial-gradient(#313866,#0c0f2c);border:2px solid #8996c5;box-shadow:0 0 0 2px #10112a,inset 0 2px #04071d;border-radius:9px}
+ & .row p{color:#c4ccec}
+ & #list .bulkUpgrade{background:linear-gradient(110deg,#313456,#1e1f3d);border-color:#ab805d}
+ & .bulkUpgrade b{color:#ffd487}
+ & #list :is(.row,.bulkUpgrade,.skin,.talentInfo,.stock) .price:not(:disabled,.poor){background:var(--visor);border:1px solid #ffe197;color:#39192a;text-shadow:none;box-shadow:0 3px #9b4827,0 5px #0b0a20;border-radius:7px}
+ & #list .price.poor{background:#292c49;color:#adb6d6;border:1px solid #585e84;box-shadow:inset 0 2px #14142d}
+ --bezel:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2024%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cg%20id%3D%22side%22%3E%3Cpath%20fill%3D%22%23191932%22%20d%3D%22M0%200h209l-15%2011H88l-13%2011H22L0%2042Z%22%2F%3E%3Cpath%20fill%3D%22%238794ca%22%20d%3D%22M0%200h205l-12%208H87L74%2019H20L0%2039Z%22%2F%3E%3Cpath%20fill%3D%22%23e3eaff%22%20d%3D%22M0%200h198l-8%205H85L71%2014H18L0%2032Z%22%2F%3E%3Cpath%20fill%3D%22%23ff962e%22%20d%3D%22M41%200h28L54%2014H26Z%22%2F%3E%3Cpath%20stroke%3D%22%23494866%22%20stroke-width%3D%224%22%20d%3D%22M102%203h29m4%200h8m4%200h8%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cuse%20href%3D%22%23side%22%2F%3E%3Cuse%20href%3D%22%23side%22%20transform%3D%22translate(640)%20scale(-1%201)%22%2F%3E%3Cpath%20d%3D%22M234%200h172l-14%2014H248Z%22%20fill%3D%22%231b1834%22%20stroke%3D%22%237985ac%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M253%205h40m54%200h40%22%20stroke%3D%22%23535876%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M301%205h9m5%200h10m5%200h9%22%20stroke%3D%22%2377fbff%22%20stroke-width%3D%224%22%2F%3E%3C%2Fsvg%3E");
+ --chin:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%2016%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23959fce%22%20stroke%3D%22%23232342%22%20stroke-width%3D%223%22%20d%3D%22M0%200h62l14%2010h52l9%207h366l9-7h52l14-10h62v20H0Z%22%2F%3E%3Cpath%20fill%3D%22%23edf0ff%22%20d%3D%22M0%204h60l16%2011H0Zm640%200h-60l-16%2011h76Z%22%2F%3E%3Cpath%20stroke%3D%22%23f69232%22%20stroke-width%3D%2210%22%20d%3D%22M22%204l14%2012m582-12-14%2012%22%2F%3E%3C%2Fsvg%3E");
  & #head.customizing .tabs{grid-template-columns:1.35fr 1fr 1.1fr 1fr .65fr}
  & #head.customizing .tabs button{font-size:clamp(10px,1vw,13px)}
  & #modal::backdrop{background:#010716bd;backdrop-filter:blur(4px)}
  & :is(main,header,#modal) button:focus-visible{outline:2px solid var(--glint);outline-offset:-2px}
  & footer{color:#93b6cd}
  @media(hover:hover){
-  & #nav button:hover,& #head button:hover,& #field button:hover,& header button:hover{border-color:var(--ice);color:white;filter:brightness(1.2)}
-  & #list .row:not(.master):hover{border-color:#548cac}
- }
- @media(min-width:911px){
-  & main{grid-template-columns:minmax(0,1fr) clamp(360px,34vw,550px) clamp(90px,7.6vw,124px)}
-  & #nav button .icon{width:clamp(24px,3.8vh,40px);height:clamp(24px,3.8vh,40px)}
+  & #head button:not(.selected,[aria-pressed=true]):hover,& #field :is(#map,#auto,#travel,.zoneSteps button):hover,& header button:hover{border-color:var(--ice);color:white;filter:brightness(1.2)}
+  & #list .row:not(.master):hover{border-color:#8999c9}
  }
  @media(max-width:910px){
-  & #nav{grid-template:repeat(2,48px)/repeat(5,minmax(0,1fr));padding:3px;gap:3px}
-  & #nav button[data-tab],& #nav button[data-do]{display:flex;flex-direction:column;font-size:clamp(9px,2.6vw,11px);gap:1px;padding:0}
-  & #nav button .icon{display:block;width:23px;height:23px}
-  & #nav button.active{box-shadow:inset 0 -2px var(--ice)}
+  & #controls{padding:6px 4px;gap:3px}
+  & .stat{padding:4px 1px;gap:2px}
+  & .stat .icon{max-width:19px}
+  & #field:after{background-size:100% 15px,100% 9px}
+  & .location{top:17px}
   & #head.customizing .tabs button{font-size:clamp(10px,2.9vw,13px)}
   & .location{padding:2px 4px 3px 7px}
-  & .hp{padding:3px 8px 5px;bottom:2%}
+  & .hp{padding:3px 8px 5px;bottom:3%}
+  & .stat .small{font-size:clamp(8px,2.3vw,10px)}
   & .stat .small{letter-spacing:0}
  }
 }
@@ -2984,7 +2986,7 @@ function chooseBuddy(k){
 }
 function themeCloset(){
  return '<article class="themeCard"><div class="themeScene"><canvas id="themeArt" width="320" height="160" aria-hidden="true"></canvas><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Explorer</h3>'+
- ['#0c233d','#336482','#68ecff','#70ffda','#ffbf67'].map(color=>'<i style="--chip:'+color+'"></i>').join('')+
+ ['#30365a','#8996c5','#edf1ff','#ffba50','#ff832a'].map(color=>'<i style="--chip:'+color+'"></i>').join('')+
  '</div></div><div class="themeInfo"><div><b>Default interface</b><small>Inspired by the Explorer suit</small></div><strong>✓ Active</strong></div></article>'
 }
 function paintExplorer(){
@@ -4213,7 +4215,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release49","2026-12-18","Explorer flight deck","Added [Cosmetics] A UI tab with the active Explorer theme and suit preview.","Changed [Mining] Framed the mining view with cyan markers, a new location display and a compact ore health panel.","Changed [Mining] Restyled the level bar, currency panels, zone progress and mining stats.","Changed [Mining] Replaced empty navigation slots with a single desktop rail and two rows on phones.","Added [Zones] A Zones shortcut in mobile navigation.","Changed [Zones] The Zones button now uses a star chart icon.","Changed [Mining] Updated upgrade panels, tabs, buttons and keyboard focus highlights.","Changed [Settings] Matched dialogs to the Explorer interface."],
+["release50","2026-12-18","Explorer suit instruments","Changed [General] Restored the original navigation layout and all five reserved buttons.","Fixed [Pets] Removed the dark boxes covering roaming pets.","Fixed [General] The XP bar now fills smoothly without overlapping stripes.","Changed [Mining] Framed the mining view with Explorer helmet panels, amber markings and cyan lights.","Changed [Mining] Rebuilt the ore health display and set mining stats into a white instrument panel.","Changed [Mining] Added vent lights to show which upgrades are affordable.","Changed [General] Added suit armor panels, recessed controls and amber visor highlights to menus and the header.","Changed [Cosmetics] Updated the Explorer theme swatches."],
+["ec2066b","2026-12-18","Explorer flight deck","Added [Cosmetics] A UI tab with the active Explorer theme and suit preview.","Changed [Mining] Framed the mining view with cyan markers, a new location display and a compact ore health panel.","Changed [Mining] Restyled the level bar, currency panels, zone progress and mining stats.","Changed [Mining] Replaced empty navigation slots with a single desktop rail and two rows on phones.","Added [Zones] A Zones shortcut in mobile navigation.","Changed [Zones] The Zones button now uses a star chart icon.","Changed [Mining] Updated upgrade panels, tabs, buttons and keyboard focus highlights.","Changed [Settings] Matched dialogs to the Explorer interface."],
 ["28f7502","2026-12-18","Meet your mining buddies","Changed [Cosmetics] Cats and dogs now share one Buddy tab with a Change style menu on each card.","Changed [Cosmetics] The base designs are Lucki the black cat and Woof the wolf. New miners start with Lucki.","Changed [Cosmetics] Named the cats Tango, Katniss, Lucki, Smore and Marvin.","Changed [Cosmetics] Named the dogs Woof, Lord Tango II, Trouble, Toast and Cookies & Milk.","Fixed [Cosmetics] Katniss now faces the same way as the other buddies.","Fixed [Cosmetics] Tango and his crown now face the same way as the other buddies."],
 ["f26f50e","2026-12-18","Cats and dogs on the mining screen","Added [Cosmetics] Cats and Dogs selectors in the Buddy tab with five free choices each.","Changed [Cosmetics] the Calico to a Tortie & White cat with mottled fur and white paws.","Added [Cosmetics] an Orange & White cat with a dangling paw and floating golden crown.","Added [Cosmetics] a Black Cat with blinking green eyes.","Added [Cosmetics] a Siamese cat with blue eyes and dark points.","Added [Cosmetics] a Tuxedo cat with a white blaze and tail tip.","Added [Cosmetics] a silver Wolf with a fluffy neck ruff.","Added [Cosmetics] a Golden Retriever with a matching floating crown.","Added [Cosmetics] a blue-eyed Husky with a snowy face mask.","Added [Cosmetics] a German Shepherd with a dark saddle and tall ears.","Added [Cosmetics] a blue merle Australian Shepherd with one blue and one brown eye.","Added [Cosmetics] feathered cheeks and bushy swaying tails to the dogs.","Changed [Cosmetics] buddy previews to use a larger pixel-perfect portrait."],
 ["b53ac97","2026-12-17","Mining buddies","Added [Cosmetics] a Buddy tab with an animated preview of the sleeping Calico.","Added [Cosmetics] Equip and Unequip controls that remember your choice across sessions.","Changed [Cosmetics] the header to show gear unlocks separately from buddies."],
@@ -4264,7 +4267,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.49';
+const bundledCount=flightLog.length,logCache='stardrift.history.50';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -5675,8 +5678,9 @@ function render(){
  $('auto').setAttribute('aria-pressed',s.auto);$('travel').setAttribute('aria-pressed',s.travel);
  let locks=[false,false,!s.up[16],!s.pets.some(Boolean),!cardGroups().some(group=>group.some(Boolean)),!gain()&&!s.runs&&!s.pp];
  $('stars').classList.toggle('locked',locks[2]);$('pp').classList.toggle('locked',locks[5]);
- const order=[0,3,5,2,8,1,6,4,9,7];
- put('nav',order.map(i=>i===7?'<button data-tab="7" class="'+(tab===7?'active':'')+'">'+icon('zoneChart')+'Zones</button>':i===8?'<button data-do="land" title="Planets · Build a colony">'+icon('planet')+'Planets</button>':'<button data-tab="'+i+'" class="'+(tab===i?'active ':'')+(locks[i]?'sealed':'')+'">'+icon(icons[i])+names[i]+badge(i)+'</button>').join(''));
+ const order=[0,3,5,2,8,1,6,4,9];
+ put('nav',order.map(i=>i===8?'<button data-do="land" title="Planets · Build a colony">'+icon('planet')+'Planets</button>':'<button data-tab="'+i+'" class="'+(tab===i?'active ':'')+(locks[i]?'sealed':'')+'">'+icon(icons[i])+names[i]+badge(i)+'</button>').join('')+
+   '<button class="future" disabled aria-label="Locked" title="Locked"><span></span></button>'.repeat(5));
  $('map').classList.toggle('selected',tab===7);$('list').classList.toggle('zoneList',tab===7);
  let title=['Mining upgrades','Skill tree','Shooting stars','Pet crew','Mineral cards','Prestige','Cosmetics','Zone map',null,'Stats'][tab],right='',html='';
  if([0,2,5].includes(tab))right='<div class="tabs">'+[1,10,999].map(n=>'<button class="'+(n===bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
