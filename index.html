@@ -1078,6 +1078,56 @@ body:not(.onPlanet) #field .hp.recover #hp{background:linear-gradient(#edf0fc,#8
 #respawn{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);padding:3px 9px;background:#10132bf5;border:1px solid #ffb566;border-radius:6px;color:#ffdc97;font-size:12px;white-space:nowrap}
 body[data-ui=classic] #respawn{border-color:#ae92fc;color:#e4d7ff}
 @media(max-width:1050px){body:not(.onPlanet) #field .hp{font-size:11px;width:min(87%,340px);padding:3px 7px 5px}body:not(.onPlanet) #field .hp .track{height:6px}}
+/* Far Orbit couriers coast, charge for half a second, then jump. */
+#orbitSky canvas,.orbitScene canvas{image-rendering:auto}
+.jumpLane{position:absolute;inset:auto 0 2px;height:28px;pointer-events:none;container-type:inline-size}
+.orbitScene .jumpLane{bottom:15%}
+.courier,.jumpGate{position:absolute;left:58%;top:50%;opacity:0;animation:jumpRun 24s linear 1s infinite}
+.courier{width:49px;height:21px;margin:-10px 0 0 -47px;transform-origin:right}
+.courier svg{width:100%;height:100%;position:relative}
+.courier i{position:absolute;right:94%;top:36%;height:32%;width:65%;background:linear-gradient(90deg,transparent,#436dff,#64f2ff 76%,white);clip-path:polygon(0 50%,100% 0,100% 100%);transform-origin:right;animation:ionBurn 24s linear 1s infinite}
+.jumpGate{width:10px;height:26px;margin:-13px 0 0 -5px;border-radius:50%;border:2px solid #d0ffff;box-shadow:0 0 4px 1px #3affff,0 0 12px 3px #6153fc,inset 0 0 5px #38caff;background:#89f8ffa6;animation-name:gatePulse}
+.jumpGate:before{content:"";position:absolute;left:-46px;top:48%;width:98px;height:2px;background:linear-gradient(90deg,transparent,#64edff,#fff,#64edff,transparent)}
+@keyframes jumpRun{
+ 0%{opacity:1;transform:translate(-64cqw,5px);animation-timing-function:cubic-bezier(.12,.57,.27,1)}
+ 7%{opacity:1;transform:translate(-54px,0)}
+ 9.1%{opacity:1;transform:translate(-49px,0);animation-timing-function:ease-in}
+ 9.65%{opacity:1;transform:translateX(0) scale(1.65,.62)}
+ 10%,51%{opacity:0;transform:scale(.02,.1)}
+ 52%{opacity:1;transform:translate(-74cqw,-4px)}
+ 63%{opacity:1;transform:translate(65cqw,3px)}
+ 64%,100%{opacity:0;transform:translate(65cqw,3px)}
+}
+@keyframes ionBurn{0%{transform:scale(1.2,1)}7%{transform:scale(.35,.65)}9.1%{transform:scale(2.25,1.7)}51%,100%{transform:scale(1.15,.9)}}
+@keyframes gatePulse{0%,8.9%{opacity:0;transform:scale(.1)}9.65%{opacity:1;transform:scale(1)}10.1%{opacity:.95;transform:scale(1.28,.85)}11.3%,100%{opacity:0;transform:scale(.1,.05)}}
+@media(max-width:910px),(max-height:693px){
+ #orbitSky .jumpLane{bottom:auto;top:25px}
+ #orbitSky .courier,#orbitSky .jumpGate{left:68%}
+ .courier{width:36px;height:16px;margin:-8px 0 0 -35px}
+}
+@media(prefers-reduced-motion:reduce){.jumpLane{display:none}}
+body:not(.onPlanet) #dock #list,body[data-ui]:not(.onPlanet) dialog#modal{
+ background:#11152e linear-gradient(#0f11364a,#0a0c2570) center/cover no-repeat;
+ background-image:linear-gradient(#10142f45,#0a0b2466),var(--menu-sky)
+}
+body:not(.onPlanet) #dock #list .tree{background:#0e102a var(--menu-sky) center/cover no-repeat}
+body[data-sky=orbit]:not(.onPlanet) #dock #list:has(.tree){background:linear-gradient(#353264,#0c1636)}
+body:not(.onPlanet) #dock #list .tree .orbitWorld:first-of-type{left:57%;top:26%}
+.tree>.orbitScene{overflow:hidden}
+.tree>.orbitScene canvas{filter:blur(.8px)}
+.tree>.orbitScene .orbitWorld{filter:blur(1.4px);opacity:.63}
+.tree>.orbitScene .orbitWorld.blue{filter:hue-rotate(195deg) blur(1.4px)}
+.tree>.orbitScene .orbitTrail{filter:blur(1px)}
+body[data-ui=explorer]:not(.onPlanet){
+ --icon-lift:drop-shadow(0 1px 0 #050a2ee0) drop-shadow(0 2px 2px #080c337a);
+ & :is(header,main,dialog,#toast,#cardTip) .icon{filter:var(--icon-lift)}
+ & #nav button .icon,& #nav button.active .icon,& header .square .icon{filter:drop-shadow(0 1px 0 #0b0c29) drop-shadow(0 2px 2px #090928a6)}
+ & #nav button.sealed:not(.active) .icon{filter:grayscale(1) brightness(.78) var(--icon-lift)}
+ & #nav button.sealed:hover .icon{filter:grayscale(1) var(--icon-lift)}
+ & .starBanner .icon{filter:var(--icon-lift) drop-shadow(0 0 7px var(--light))}
+ & #controls .icon{filter:var(--icon-lift)}
+ & #logo{filter:var(--icon-lift)}
+}
 </style></head><body data-ui="explorer"><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -3251,29 +3301,104 @@ function chooseBuddy(k){
  }).join('')+'</div>');
  showSkins(performance.now())
 }
-// A fixed star map keeps the scenery out of the game animation loop and RNG.
-function orbitLayers(preview){
+// The courier and its jump effect are decorative, separate from catchable stars.
+const courier=`<div class="jumpLane" aria-hidden="true"><div class="courier"><i></i>
+<svg viewBox="0 0 52 22" shape-rendering="crispEdges" fill="#14132e">
+ <path d="M4 2H15L27 8H39L49 11V14L41 17H27L16 21H5L10 16H2V7H7Z"/>
+ <path fill="#7683c6" d="M6 3H14L26 9H13ZM11 15H27L16 20H7Z"/>
+ <path fill="#e1eaff" d="M7 3H14L21 7H12ZM14 16H22L14 19H10Z"/>
+ <path fill="#ff862f" d="M10 3H14L19 6H15ZM14 17H19L14 20H10Z"/>
+ <path fill="#505990" d="M4 8H14L17 6H32L38 9L47 11V14L40 16H16L13 14H4Z"/>
+ <path fill="#c0cdf6" d="M9 8H23V6H32L37 10L45 11V13H15L12 11H9Z"/>
+ <path fill="#fff3df" d="M15 8H24V6H31V8H26V10H15ZM37 10H42V11H37Z"/>
+ <path fill="#1b234f" d="M24 10L27 5H33L39 11H24Z"/>
+ <path fill="#46cafe" d="M27 9L29 6H33L36 9Z"/>
+ <path fill="#dbffff" d="M29 6H32V8H29ZM43 12H47V13H43Z"/>
+ <path fill="#ff9c35" d="M16 12H25V14H16ZM37 13H41V15H37Z"/>
+ <path d="M5 9H15V13H5ZM20 9H22V11H20ZM27 12H34V14H27Z"/>
+ <path fill="#5df7ff" d="M2 8H5V15H2ZM7 10H13V11H7ZM29 12H32V13H29Z"/>
+ <path fill="white" d="M1 9H4V14H1Z"/>
+</svg></div><div class="jumpGate"></div></div>`;
+
+function orbitLayers(preview,flight=true){
  const worlds=preview?[[62,25,32,''],[19,67,12,'moon'],[36,15,15,'blue']]:
  [[48,2,20,''],[.25,34,14,'moon'],[98.3,74,15,'blue'],[68,97,11,'moon'],[8,83,25,''],[91,18,19,'moon']];
  const trails=preview?[[40,12,-.3],[90,63,-5],[59,39,-9]]:
  [[51,2,-.2],[7,1,-4],[99,94,-7],[34,96,-10],[91,0,-2],[5,51,-8.5]];
- return '<canvas width="640" height="360"></canvas>'+
+ return '<canvas></canvas>'+(flight?courier:'')+
  worlds.map(([x,y,size,kind])=>'<i class="orbitWorld '+kind+'" style="--x:'+x+'%;--y:'+y+'%;--size:'+size+'px"></i>').join('')+
  trails.map(([x,y,delay])=>'<i class="orbitTrail" style="--x:'+x+'%;--y:'+y+'%;--lag:'+delay+'s"></i>').join('')
 }
-function paintOrbit(el){
- if(!el||el.done)return;
- el.done=true;
- const c=el.getContext('2d');
+// Small local star maps, drawn at display proportions without using gameplay RNG.
+function farStars(c,w,h,soft=false){
  let seed=735;
  const roll=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- for(let i=0;i<850;i++){
-   const x=roll()*640|0,y=roll()*360|0;
-   c.fillStyle=['#c8d9ff','#b5a0ff','#7fdafa','#ffe6cd'][i%4];
-   c.globalAlpha=.14+roll()*.61;
-   c.fillRect(x,y,1,1);
-   if(i%29===0){c.globalAlpha=.28;c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3)}
+ const hues=['#a1beff','#c29aff','#85edff','#ffcd97','#eeeaff'];
+ for(let i=0;i<w*h/940;i++){
+   const x=roll()*w,y=roll()*h,bright=roll(),tint=hues[Math.floor(roll()*hues.length)];
+   const r=bright>.965?1.1:bright>.8?.78:.48;
+   c.globalAlpha=.36+bright*.6;
+   if(bright>.82){
+     const radius=(bright>.965?9:4)*(soft?1.6:1);
+     const g=c.createRadialGradient(x,y,0,x,y,radius);
+     g.addColorStop(0,tint);g.addColorStop(.28,tint+'54');g.addColorStop(1,tint+'00');
+     c.fillStyle=g;c.fillRect(x-radius,y-radius,radius*2,radius*2)
+   }
+   c.fillStyle=bright>.82?'#fffaff':tint;
+   c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+   if(bright>.963){
+     const d=3.5+roll()*3;
+     c.beginPath();c.moveTo(x-d,y);c.lineTo(x-.85,y-.7);c.lineTo(x,y-d*1.25);c.lineTo(x+.85,y-.7);c.lineTo(x+d,y);c.lineTo(x+.85,y+.7);c.lineTo(x,y+d*1.25);c.lineTo(x-.85,y+.7);c.fill()
+   }
  }
+ c.globalAlpha=1
+}
+function drawOrbitMap(el){
+ const w=el.clientWidth,h=el.clientHeight;
+ if(!w||!h)return;
+ const scale=Math.min(devicePixelRatio||1,2,Math.sqrt(5000000/(w*h)));
+ const W=Math.round(w*scale),H=Math.round(h*scale);
+ if(el.width===W&&el.height===H&&el.painted)return;
+ el.width=W;el.height=H;el.painted=true;
+ const c=el.getContext('2d');c.scale(W/w,H/h);farStars(c,w,h)
+}
+const orbitObserver=new ResizeObserver(entries=>{for(const {target} of entries)drawOrbitMap(target)});
+function paintOrbit(el){
+ if(!el||el.done)return;
+ el.done=true;drawOrbitMap(el);orbitObserver.observe(el)
+}
+// Render and soften the scenery once. Menus never blur the moving game underneath.
+function menuSky(classic){
+ const src=document.createElement('canvas'),out=document.createElement('canvas');
+ const w=src.width=out.width=440,h=src.height=out.height=640;
+ const c=src.getContext('2d');
+ c.fillStyle=classic?'#080d21':'#070b26';c.fillRect(0,0,w,h);
+ function haze(x,y,r,color){
+   const g=c.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,color);g.addColorStop(1,color+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ if(classic){
+   haze(35,80,510,'#362568');
+   for(const [dx,dy,step] of [[0,0,79],[27,18,111]])for(let x=dx;x<w;x+=step)for(let y=dy;y<h;y+=step-12)haze(x,y,3,'#a994e6')
+ }else{
+   haze(85,35,370,'#4b3985');haze(400,520,330,'#245685');haze(10,365,215,'#1a416a');
+   farStars(c,w,h,true);
+   for(const [x,y,r,lit,mid,ring] of [[351,116,41,'#ffdb95','#ca6c99',true],[59,439,19,'#c3efff','#7b7bea',false],[328,580,26,'#afffff','#389fb7',true]]){
+     haze(x,y,r*2.1,mid);
+     const g=c.createRadialGradient(x-r*.44,y-r*.6,0,x,y,r);
+     g.addColorStop(0,lit);g.addColorStop(.52,mid);g.addColorStop(1,'#141632');
+     c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+     if(ring){c.strokeStyle=lit;c.lineWidth=3;c.beginPath();c.ellipse(x,y,r*1.7,r*.32,-.4,-.85,Math.PI+.85);c.stroke()}
+   }
+ }
+ const target=out.getContext('2d');
+ target.fillStyle='#0c0f2a';target.fillRect(0,0,w,h);
+ target.filter=classic?'blur(1px)':'blur(2.4px)';target.drawImage(src,0,0);
+ return 'url('+out.toDataURL()+')'
+}
+const menuSkies=[];
+function applyMenuSky(index){
+ document.body.style.setProperty('--menu-sky',menuSkies[index]??=menuSky(index))
 }
 $('orbitSky').innerHTML=orbitLayers(false);
 paintOrbit($('orbitSky').firstElementChild);
@@ -3282,7 +3407,7 @@ function appearanceCard(group,index,title,preview,caption){
  return '<article class="themeCard" data-design="'+group+index+'">'+preview+'<div class="themeInfo"><div><b>'+title+'</b><small>'+caption+'</small></div><button data-do="'+group+index+'" aria-pressed="'+active+'" aria-label="'+(active?'Equipped ':'Equip ')+title+'">'+(active?'✓ Active':'Equip')+'</button></div></article>'
 }
 function backgroundCloset(){
- return appearanceCard('pageSky',0,'Far Orbit','<div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div>','Drifting worlds and meteors')+
+ return appearanceCard('pageSky',0,'Far Orbit','<div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div>','Moons, meteors and passing ships')+
  appearanceCard('pageSky',1,'Classic','<div class="classicScene" aria-hidden="true"></div>','Original star field')
 }
 function themeCloset(){
@@ -4522,7 +4647,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release52","2026-12-18","Classic themes and new Explorer suits","Fixed [General] Far Orbit stars now fill the entire page.","Added [Cosmetics] Classic UI restores the original midnight panels.","Added [Cosmetics] Classic Background restores the original star field. UI and background choices save separately.","Changed [Cosmetics] Gear and buddies use their own themed frames and controls independently of the UI.","Added [Cosmetics] Blackout gives Explorer black armor and orange trim.","Added [Cosmetics] Infected gives Explorer an alien eye, hooked tendrils and a split visor.","Changed [Skills] The skill tree now uses the selected background.","Changed [General] Explorer navigation and inner tabs now use pale keys and dark amber selections with light lettering.","Changed [General] Increased contrast on action labels and locked navigation icons.","Changed [Mining] Compact themed health bars mark 20%, 50% and 75% health.","Changed [Mining] Respawn uses a grey progress bar and a separate countdown while HP stays visible."],
+["release53","2026-12-18","Far Orbit flybys","Changed [General] Far Orbit stars use sharper points, colored halos and small flares at the current screen resolution.","Added [Cosmetics] A courier passes through Far Orbit and occasionally charges its engines for a portal jump.","Changed [Skills] The star field now fits the skill tree without stretching. The scenery is softened behind the nodes.","Changed [General] The selected background now appears behind menu tabs and dialogs with a soft blur.","Changed [General] Explorer icons now cast shadows for better contrast on light panels."],
+["37d8fc2","2026-12-18","Classic themes and new Explorer suits","Fixed [General] Far Orbit stars now fill the entire page.","Added [Cosmetics] Classic UI restores the original midnight panels.","Added [Cosmetics] Classic Background restores the original star field. UI and background choices save separately.","Changed [Cosmetics] Gear and buddies use their own themed frames and controls independently of the UI.","Added [Cosmetics] Blackout gives Explorer black armor and orange trim.","Added [Cosmetics] Infected gives Explorer an alien eye, hooked tendrils and a split visor.","Changed [Skills] The skill tree now uses the selected background.","Changed [General] Explorer navigation and inner tabs now use pale keys and dark amber selections with light lettering.","Changed [General] Increased contrast on action labels and locked navigation icons.","Changed [Mining] Compact themed health bars mark 20%, 50% and 75% health.","Changed [Mining] Respawn uses a grey progress bar and a separate countdown while HP stays visible."],
 ["7d237c4","2026-12-18","Far Orbit and Explorer menus","Added [Cosmetics] Background now previews Far Orbit, the default page scenery.","Added [General] Tiny drifting planets, moons and shooting stars behind the game respect reduced motion preferences.","Changed [General] Extended the Explorer suit to the menu frames and navigation buttons.","Changed [Mining,Refinery,Auction] Fitted upgrade and inventory panels with white armor and recessed controls.","Changed [Stats] Restyled completion meters, record screens and stat readouts.","Changed [Skills,Stars,Prestige] Matched upgrade controls, banners and instrument frames to the Explorer suit.","Changed [Pets,Cards,Cosmetics,Zones] Updated portrait frames, selectors and equipped highlights.","Changed [Settings] Matched dialogs and controls to the Explorer suit.","Fixed [Settings] Removed the full-screen blur that slowed rendering over the moving game.","Changed [Settings] Changelog pages show eight updates at a time. Filters still search all updates."],
 ["7d30343","2026-12-18","Explorer suit instruments","Changed [General] Restored the original navigation layout and all five reserved buttons.","Fixed [Pets] Removed the dark boxes covering roaming pets.","Fixed [General] The XP bar now fills smoothly without overlapping stripes.","Changed [Mining] Framed the mining view with Explorer helmet panels, amber markings and cyan lights.","Changed [Mining] Rebuilt the ore health display and set mining stats into a white instrument panel.","Changed [Mining] Added vent lights to show which upgrades are affordable.","Changed [General] Added suit armor panels, recessed controls and amber visor highlights to menus and the header.","Changed [Cosmetics] Updated the Explorer theme swatches."],
 ["ec2066b","2026-12-18","Explorer flight deck","Added [Cosmetics] A UI tab with the active Explorer theme and suit preview.","Changed [Mining] Framed the mining view with cyan markers, a new location display and a compact ore health panel.","Changed [Mining] Restyled the level bar, currency panels, zone progress and mining stats.","Changed [Mining] Replaced empty navigation slots with a single desktop rail and two rows on phones.","Added [Zones] A Zones shortcut in mobile navigation.","Changed [Zones] The Zones button now uses a star chart icon.","Changed [Mining] Updated upgrade panels, tabs, buttons and keyboard focus highlights.","Changed [Settings] Matched dialogs to the Explorer interface."],
@@ -4577,7 +4703,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.52';
+const bundledCount=flightLog.length,logCache='stardrift.history.53';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -5789,7 +5915,7 @@ function skillTree(){
  }).join('')).join('');
  const nodes=skills.map((skill,i)=>'<button data-do="skillNode'+i+'" style="left:'+skill.x+'%;top:'+skill.y+'%" class="talent '+(s.skills[i]>=(skill.max||1)?'known':readySkill(i)?'available':'sealedNode')+'" aria-pressed="'+(i===selectedSkill)+'"><span>'+icon(skill.art)+'<small>'+(s.skills[i]>=(skill.max||1)?'✓':readySkill(i)?'':'◆')+'</small></span><b>'+skill.name+(skill.max?' '+s.skills[i]+'/'+skill.max:'')+'</b></button>').join('');
  const state=mastered?'Mastered':!ready?'Locked':s.credits<focus.cost?'Need credits':known?'Upgrade':'Learn';
- return '<div class="tree">'+(s.pageSky?'':'<div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div>')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>'+nodes+'</div>'+
+ return '<div class="tree">'+(s.pageSky?'':'<div class="orbitScene" aria-hidden="true">'+orbitLayers(true,false)+'</div>')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>'+nodes+'</div>'+
    '<div class="talentInfo"><div><b>'+focus.name+' · '+known+'/'+max+'</b><p>'+focus.bonus+(selectedSkill===10?' Current increase '+known*10+'%.':selectedSkill===9?' Current reduction: '+known+'%.':'')+'</p><small>'+(ready?'Permanent · Survives prestige':'Requires '+missing.join(', '))+'</small></div><button class="price" data-do="learnSkill" '+(mastered||!ready||s.credits<focus.cost?'disabled':'')+'>'+state+(mastered?'':'<small>'+icon('coin')+focus.cost+'</small>')+'</button></div>'
 }
 const gain=(level=s.lv)=>level<8?0:Math.ceil(precise((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(4+level-8+Math.floor((level-8)**2/32))*(1+stagePower(1)*.0005)));
@@ -5998,7 +6124,7 @@ function render(){
  const body=document.body;
  const ui=s.uiTheme?'classic':'explorer',skyName=s.pageSky?'classic':'orbit';
  if(body.dataset.ui!==ui)body.dataset.ui=ui;
- if(body.dataset.sky!==skyName)body.dataset.sky=skyName;
+ if(body.dataset.sky!==skyName){applyMenuSky(s.pageSky);body.dataset.sky=skyName}
  dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
  $('sound').setAttribute('aria-pressed',s.sound);$('sound').title=s.sound?'Mute audio':'Enable music and sound';
  put('sound',icon(s.sound?'sound':'mute'));put('damageIcon',controlArt(2));put('droneIcon',controlArt(1));put('creditIcon',icon('gem',s.z));put('starIcon',icon('star'));put('auto',icon('pick')+'Auto '+(!s.up[15]?'🔒':s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
