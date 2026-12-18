@@ -775,7 +775,92 @@ header .level{margin-right:0}
  header .level{padding:0 2px}
  #calico{width:40px;bottom:-12px}
 }
-</style></head><body>
+/* Explorer flight deck */
+body[data-ui="explorer"]:not(.onPlanet){
+ --ice:#68ecff;--edge:#315571;--deep:#061020;--glint:#ffbf67;
+ --plate:linear-gradient(116deg,#142e46,#0b192e 78%);
+ --grid:linear-gradient(#61dfff08 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,#61dfff08 1px,transparent 1px) 0 0/24px 24px;
+ background:radial-gradient(ellipse at 14% 0,#123755,transparent 49%),radial-gradient(ellipse at 90% 85%,#201848,transparent 52%),#030916;
+ color:#ecf7ff;
+ & header .wrap{position:relative}
+ & .wallet,& header .square{background:var(--plate);border:1px solid var(--edge);border-radius:5px;box-shadow:inset 0 1px #a6eaff29,0 3px 0 #020817}
+ & .wallet{border-left:3px solid currentColor}
+ & .wallet small,& .stat .small{color:#abc8df;letter-spacing:.07em}
+ & .level .track,& .hp .track{border:1px solid #020c1b;box-shadow:0 0 0 1px #6399b7,inset 0 2px 4px #0009;background:#050e1a}
+ & #bar{background:repeating-linear-gradient(90deg,transparent 0 9px,#05102180 9px 11px),linear-gradient(#a0faff,#329bea)}
+ & main>.panel,& #nav,& #modal{border:1px solid var(--edge);border-radius:9px;background:var(--deep);box-shadow:0 0 0 2px #020813,inset 0 1px #91eaff45,0 8px 22px #0005}
+ & main>.panel:first-child{border-color:#53829b}
+ & #field:after{display:block;content:"";position:absolute;inset:7px;pointer-events:none;background:
+ linear-gradient(var(--ice),var(--ice)) left top/36px 2px no-repeat,linear-gradient(var(--ice),var(--ice)) left top/2px 18px no-repeat,
+ linear-gradient(var(--ice),var(--ice)) right bottom/36px 2px no-repeat,linear-gradient(var(--ice),var(--ice)) right bottom/2px 18px no-repeat;opacity:.8}
+ & .location{padding:4px 8px 7px 12px;border-left:2px solid var(--ice);background:linear-gradient(90deg,#040e24d9,transparent);text-shadow:0 2px 3px #000}
+ & .systemLabel{color:var(--glint);letter-spacing:.17em}
+ & #place{letter-spacing:-.03em;text-shadow:0 2px #194876,0 4px 12px #000}
+ & #field button:not(.on,.selected,#nextPet,#clearPets){background:linear-gradient(#152d49ef,#061127ed);border:1px solid #567693;box-shadow:inset 0 1px #8ae8ff2b,0 2px 0 #030816;border-radius:5px}
+ & .hp{padding:6px 14px 9px;background:linear-gradient(90deg,#041022dc,#0b1e32ed,#041022dc);border:1px solid #527a91;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+ & #health{color:#bafef4}
+ & #route{border-top:1px solid #477592;background:#071528;box-shadow:none;color:#b5d9ee}
+ & #goal{border:1px solid #31516c}
+ & #controls{border-top:1px solid var(--edge);background:var(--grid),var(--plate);box-shadow:inset 0 2px #050d1b}
+ & .stat{border-color:#32516a}
+ & #dock{background:var(--grid),linear-gradient(145deg,#0b1c30,#050d1c)}
+ & #head{background:linear-gradient(115deg,#193851,#0d2039 65%,#122a42);border-bottom:1px solid #477996;box-shadow:inset 0 2px #90f4ff30}
+ & #head h2{letter-spacing:.02em;color:#f5fbff}
+ & #head h2:before,& .themeLabel:before{content:"";display:inline-block;width:15px;height:.78em;transform:skew(-18deg);background:repeating-linear-gradient(90deg,var(--ice) 0 3px,transparent 3px 6px);margin-right:9px}
+ & #head .tabs,& #modal .tabs{border:1px solid #36526c;background:#050f20;border-radius:5px}
+ & #head .tabs button,& #head .skyPages button{color:#bdd4e8;font-family:system-ui,sans-serif}
+ & #head .tabs .selected,& #head .skyPages button[aria-pressed=true],& #modal .tabs .selected{background:linear-gradient(#174258,#105065);color:#caffff;box-shadow:inset 0 -2px var(--ice),inset 0 1px #6eebff48;border-color:#378ea0}
+ & #list{scrollbar-color:#396781 #050f20}
+ & #list .row:not(.maxed,.max,.missing,.master),& .bulkUpgrade,& .perks{background:var(--plate);border:1px solid var(--edge);box-shadow:inset 0 1px #b5eeff12,0 2px 0 #020817;border-radius:5px}
+ & #list .row:not(.maxed,.max,.missing,.master){border-left:3px solid #4588ab}
+ & .row .picture{background:#071326;border:1px solid #427292;box-shadow:inset 0 0 10px #1e7dc533;border-radius:5px}
+ & .row p{color:#b2cce1}
+ & #list .bulkUpgrade{background:linear-gradient(110deg,#103748,#092134);border-color:#25717d}
+ & #list :is(.row,.bulkUpgrade,.skin,.talentInfo,.stock) .price:not(:disabled,.poor){background:linear-gradient(#87f5ff,#42c8e6);border:1px solid #affcff;color:#032035;text-shadow:none;box-shadow:0 2px #147696,inset 0 1px white;border-radius:5px}
+ & #list .price.poor{background:#182c42;color:#a3b6cb;border:1px solid #405774;box-shadow:none}
+ & #nav{grid-template:repeat(9,minmax(0,1fr))/1fr;padding:5px;gap:4px;background:#061020}
+ & #nav button{background:linear-gradient(105deg,#132b42,#0c192d);border:1px solid #263f59;color:#c2d6e8;border-radius:5px;box-shadow:inset 0 1px #b4eaff0f;gap:3px;font:650 12px system-ui;letter-spacing:0}
+ & #nav button.active{color:#beffff;background:radial-gradient(ellipse at left,#185668,#102c42);border-color:#57d9ed;box-shadow:inset 3px 0 var(--ice),inset 0 0 13px #57e9ff29,0 0 10px #47defb1f}
+ & #nav button.active .icon{filter:drop-shadow(0 0 5px #61eaff68)}
+ & #nav button.sealed:not(.active){color:#93a9bf;background:#0b1728}
+ & #nav .sealed:after{right:4px;top:9px}
+ & #nav button[data-tab="7"]{display:none}
+ & #head.customizing .tabs{grid-template-columns:1.35fr 1fr 1.1fr 1fr .65fr}
+ & #head.customizing .tabs button{font-size:clamp(10px,1vw,13px)}
+ & #modal::backdrop{background:#010716bd;backdrop-filter:blur(4px)}
+ & :is(main,header,#modal) button:focus-visible{outline:2px solid var(--glint);outline-offset:-2px}
+ & footer{color:#93b6cd}
+ @media(hover:hover){
+  & #nav button:hover,& #head button:hover,& #field button:hover,& header button:hover{border-color:var(--ice);color:white;filter:brightness(1.2)}
+  & #list .row:not(.master):hover{border-color:#548cac}
+ }
+ @media(min-width:911px){
+  & main{grid-template-columns:minmax(0,1fr) clamp(360px,34vw,550px) clamp(90px,7.6vw,124px)}
+  & #nav button .icon{width:clamp(24px,3.8vh,40px);height:clamp(24px,3.8vh,40px)}
+ }
+ @media(max-width:910px){
+  & #nav{grid-template:repeat(2,48px)/repeat(5,minmax(0,1fr));padding:3px;gap:3px}
+  & #nav button[data-tab],& #nav button[data-do]{display:flex;flex-direction:column;font-size:clamp(9px,2.6vw,11px);gap:1px;padding:0}
+  & #nav button .icon{display:block;width:23px;height:23px}
+  & #nav button.active{box-shadow:inset 0 -2px var(--ice)}
+  & #head.customizing .tabs button{font-size:clamp(10px,2.9vw,13px)}
+  & .location{padding:2px 4px 3px 7px}
+  & .hp{padding:3px 8px 5px;bottom:2%}
+  & .stat .small{letter-spacing:0}
+ }
+}
+
+.themeCard{border:1px solid #427796;border-radius:8px;background:var(--plate);overflow:hidden;flex:none}
+.themeScene{position:relative;background:radial-gradient(ellipse at 80% 85%,#448abb,#173a64 35%,transparent 65%),var(--grid),#060e25;isolation:isolate;aspect-ratio:2/1;overflow:hidden;border-bottom:1px solid #3b6179}
+.themeScene canvas{width:100%;height:100%;image-rendering:pixelated}
+.themeText{position:absolute;left:6%;top:26%;text-shadow:0 2px 4px #040922}
+.themeLabel{color:var(--ice);letter-spacing:.13em;font:bold 11px Consolas,monospace}
+.themeText h3{font:800 clamp(24px,2.7vw,38px) system-ui;margin:3px 0 12px}
+.themeText i{display:inline-block;width:18px;height:8px;background:var(--chip);transform:skew(-18deg);margin-right:4px}
+.themeInfo{padding:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.themeInfo small{display:block;color:#b1c9dd;margin-top:4px}
+.themeInfo strong{color:var(--mint);font:700 13px Consolas,monospace;white-space:nowrap}
+</style></head><body data-ui="explorer">
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
 </div><div id="perch"><canvas id="calico" width="88" height="72" role="img" aria-label="A buddy curled up on the edge of the mining screen"></canvas></div><div class="wallet gold" title="Credits" id="credits"></div><div class="wallet" title="Stardust" id="stars"></div><div class="wallet purple" title="Prestige points" id="pp"></div>
@@ -859,6 +944,12 @@ function gameIcon(canvas,type,color){
  for(let [x,y] of [[6,8],[25,8],[16,4],[16,25]]){
  l(16,16,x,y,'#967aea',2);o(x,y,4,4,'#7343b1');o(x,y,3,3,'#dda5ff');b(x-1,y-2,2,2,'white')}
  o(16,16,5,5,'#40d9ce');o(16,16,3,3,'#e8ffff');break;
+ case 'zoneChart':
+ l(6,24,13,10,'#6ea1dd',2);l(13,10,22,17,'#6ea1dd',2);l(22,17,26,6,'#6ea1dd',2);
+ for(const [x,y,tint] of [[6,24,ice],[13,10,white],[22,17,ice],[26,6,gold]]){
+   o(x,y,5,5,ink);o(x,y,3,3,tint);b(x-1,y-1,2,2,white)
+ }
+ shine(c,6,5,2);shine(c,26,25,2);break;
  case 'planet':
  o(16,16,12,12,ink);o(16,16,11,11,'#6841ca');o(15,14,10,9,'#9567fa');o(14,12,8,6,'#c194ff');
  l(8,14,20,9,'#e6bcff',2);l(11,18,20,15,'#8256e9',2);l(9,10,15,7,'#ffdcfc');
@@ -2891,7 +2982,28 @@ function chooseBuddy(k){
  }).join('')+'</div>');
  showSkins(performance.now())
 }
+function themeCloset(){
+ return '<article class="themeCard"><div class="themeScene"><canvas id="themeArt" width="320" height="160" aria-hidden="true"></canvas><div class="themeText"><div class="themeLabel">UI THEME</div><h3>Explorer</h3>'+
+ ['#0c233d','#336482','#68ecff','#70ffda','#ffbf67'].map(color=>'<i style="--chip:'+color+'"></i>').join('')+
+ '</div></div><div class="themeInfo"><div><b>Default interface</b><small>Inspired by the Explorer suit</small></div><strong>✓ Active</strong></div></article>'
+}
+function paintExplorer(){
+ const el=$('themeArt');if(!el||el.done)return;
+ const c=el.getContext('2d');c.imageSmoothingEnabled=false;
+ for(let i=0;i<100;i++)rect(c,(i*113)%320,(i*i*7+31*i)%159,1,1,i%2?'#b1faff88':'#9caaff55');
+ for(const [x,y] of [[25,23],[157,51],[119,128],[294,31],[182,103]])shine(c,x,y,2,'#d9ffff');
+ c.strokeStyle='#75dbff73';
+ for(const r of [55,62,88]){
+   c.beginPath();c.arc(239,80,r,0,Math.PI*2);c.stroke()
+ }
+ for(let i=0;i<48;i++){
+   const a=i*Math.PI/24;
+   rect(c,round(239+68*Math.cos(a)),round(80+68*Math.sin(a)),2,2,i%6?'#64dfff80':'#ffbf67')
+ }
+ c.drawImage(pilots[0],171,-1,136,146);el.done=true
+}
 function dressingRoom(){
+ if(category===4)return themeCloset();
  if(category===3)return buddyCloset();
  const k=category;
  const totals=Object.fromEntries(Object.keys(perkNames).filter(stat=>perk(stat)).map(stat=>[stat,round(perk(stat)*100)]));
@@ -2971,6 +3083,7 @@ function backdrop(theme){
 const buddyPortrait=document.createElement('canvas');
 buddyPortrait.width=88;buddyPortrait.height=72;
 function showSkins(time){
+ if(category===4)return paintExplorer();
  if(category===3){
    for(const el of document.querySelectorAll('[data-companion]')){
      const c=el.getContext('2d'),v=buddies[+el.dataset.companion],t=stillCat.matches?0:Math.floor(time/90);
@@ -3010,7 +3123,7 @@ function showSkins(time){
 }
 function skinHead(){
  let total=collected(0)+collected(1)+collected(2);
- return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe','Buddy'].map((n,k)=>'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+(k===3?buddies.length-1:collected(k))+'/'+(k===3?buddies.length-1:outfits[k].length-1)+'</small></button>').join('')+'</div>'
+ return '<div class="title"><h2>Cosmetics</h2><span class="'+(total===16?'max':'tag')+'">Gear · '+total+' / 16</span></div><div class="tabs">'+['Astronaut','Drone','Pickaxe','Buddy','UI'].map((n,k)=>k===4?'<button class="'+(category===k?'selected':'')+'" data-do="group4" aria-label="UI themes">UI<small>1/1</small></button>':'<button class="'+(category===k?'selected':'')+'" data-do="group'+k+'">'+n+' <small>'+(k===3?buddies.length-1:collected(k))+'/'+(k===3?buddies.length-1:outfits[k].length-1)+'</small></button>').join('')+'</div>'
 }
 // runNodes is cleared at prestige. counts remains the lifetime card history.
 const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
@@ -4100,7 +4213,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release48","2026-12-18","Meet your mining buddies","Changed [Cosmetics] Cats and dogs now share one Buddy tab with a Change style menu on each card.","Changed [Cosmetics] The base designs are Lucki the black cat and Woof the wolf. New miners start with Lucki.","Changed [Cosmetics] Named the cats Tango, Katniss, Lucki, Smore and Marvin.","Changed [Cosmetics] Named the dogs Woof, Lord Tango II, Trouble, Toast and Cookies & Milk.","Fixed [Cosmetics] Katniss now faces the same way as the other buddies.","Fixed [Cosmetics] Tango and his crown now face the same way as the other buddies."],
+["release49","2026-12-18","Explorer flight deck","Added [Cosmetics] A UI tab with the active Explorer theme and suit preview.","Changed [Mining] Framed the mining view with cyan markers, a new location display and a compact ore health panel.","Changed [Mining] Restyled the level bar, currency panels, zone progress and mining stats.","Changed [Mining] Replaced empty navigation slots with a single desktop rail and two rows on phones.","Added [Zones] A Zones shortcut in mobile navigation.","Changed [Zones] The Zones button now uses a star chart icon.","Changed [Mining] Updated upgrade panels, tabs, buttons and keyboard focus highlights.","Changed [Settings] Matched dialogs to the Explorer interface."],
+["28f7502","2026-12-18","Meet your mining buddies","Changed [Cosmetics] Cats and dogs now share one Buddy tab with a Change style menu on each card.","Changed [Cosmetics] The base designs are Lucki the black cat and Woof the wolf. New miners start with Lucki.","Changed [Cosmetics] Named the cats Tango, Katniss, Lucki, Smore and Marvin.","Changed [Cosmetics] Named the dogs Woof, Lord Tango II, Trouble, Toast and Cookies & Milk.","Fixed [Cosmetics] Katniss now faces the same way as the other buddies.","Fixed [Cosmetics] Tango and his crown now face the same way as the other buddies."],
 ["f26f50e","2026-12-18","Cats and dogs on the mining screen","Added [Cosmetics] Cats and Dogs selectors in the Buddy tab with five free choices each.","Changed [Cosmetics] the Calico to a Tortie & White cat with mottled fur and white paws.","Added [Cosmetics] an Orange & White cat with a dangling paw and floating golden crown.","Added [Cosmetics] a Black Cat with blinking green eyes.","Added [Cosmetics] a Siamese cat with blue eyes and dark points.","Added [Cosmetics] a Tuxedo cat with a white blaze and tail tip.","Added [Cosmetics] a silver Wolf with a fluffy neck ruff.","Added [Cosmetics] a Golden Retriever with a matching floating crown.","Added [Cosmetics] a blue-eyed Husky with a snowy face mask.","Added [Cosmetics] a German Shepherd with a dark saddle and tall ears.","Added [Cosmetics] a blue merle Australian Shepherd with one blue and one brown eye.","Added [Cosmetics] feathered cheeks and bushy swaying tails to the dogs.","Changed [Cosmetics] buddy previews to use a larger pixel-perfect portrait."],
 ["b53ac97","2026-12-17","Mining buddies","Added [Cosmetics] a Buddy tab with an animated preview of the sleeping Calico.","Added [Cosmetics] Equip and Unequip controls that remember your choice across sessions.","Changed [Cosmetics] the header to show gear unlocks separately from buddies."],
 ["42443f1","2026-12-17","A catnap on the mining screen","Changed [General] the calico to a higher-resolution sleeping pose with tucked paws, shaded fur and a curled, dangling tail.","Changed [General] the calico’s idle animation to slow breathing, an occasional ear twitch and a gentle tail sway."],
@@ -4150,7 +4264,7 @@ const flightLog=[
 ["0292a65","2026-12-15","Stardrift launches","Added [Mining] space mining across multiple zones.","Added [Prestige] prestige progression.","Added [Stars] shooting stars.","Added [Cards] collectible cards.","Added [Cosmetics] cosmetic skins."]
 ];
 let logRequest;
-const bundledCount=flightLog.length,logCache='stardrift.history.48';
+const bundledCount=flightLog.length,logCache='stardrift.history.49';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -5561,9 +5675,8 @@ function render(){
  $('auto').setAttribute('aria-pressed',s.auto);$('travel').setAttribute('aria-pressed',s.travel);
  let locks=[false,false,!s.up[16],!s.pets.some(Boolean),!cardGroups().some(group=>group.some(Boolean)),!gain()&&!s.runs&&!s.pp];
  $('stars').classList.toggle('locked',locks[2]);$('pp').classList.toggle('locked',locks[5]);
- const order=[0,3,5,2,8,1,6,4,9];
- put('nav',order.map(i=>i===8?'<button data-do="land" title="Planets · Build a colony">'+icon('planet')+'Planets</button>':'<button data-tab="'+i+'" class="'+(tab===i?'active ':'')+(locks[i]?'sealed':'')+'">'+icon(icons[i])+names[i]+badge(i)+'</button>').join('')+
-   '<button class="future" disabled aria-label="Locked" title="Locked"><span></span></button>'.repeat(5));
+ const order=[0,3,5,2,8,1,6,4,9,7];
+ put('nav',order.map(i=>i===7?'<button data-tab="7" class="'+(tab===7?'active':'')+'">'+icon('zoneChart')+'Zones</button>':i===8?'<button data-do="land" title="Planets · Build a colony">'+icon('planet')+'Planets</button>':'<button data-tab="'+i+'" class="'+(tab===i?'active ':'')+(locks[i]?'sealed':'')+'">'+icon(icons[i])+names[i]+badge(i)+'</button>').join(''));
  $('map').classList.toggle('selected',tab===7);$('list').classList.toggle('zoneList',tab===7);
  let title=['Mining upgrades','Skill tree','Shooting stars','Pet crew','Mineral cards','Prestige','Cosmetics','Zone map',null,'Stats'][tab],right='',html='';
  if([0,2,5].includes(tab))right='<div class="tabs">'+[1,10,999].map(n=>'<button class="'+(n===bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
@@ -5791,5 +5904,5 @@ document.addEventListener('visibilitychange',()=>{
  else{tick();if(audio&&s.sound){enableAudio();mixer.apply()}}
 });
 window.addEventListener('pagehide',()=>{pauseAudio();save()});
-sprite($('logo'),'planet');put('map',icon('planet')+'Zones');put('settings',icon('gear'));offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
+sprite($('logo'),'planet');put('map',icon('zoneChart')+'Zones');put('settings',icon('gear'));offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
 </script></body></html>
