@@ -1080,29 +1080,17 @@ body[data-ui=classic] #respawn{border-color:#ae92fc;color:#e4d7ff}
 @media(max-width:1050px){body:not(.onPlanet) #field .hp{font-size:11px;width:min(87%,340px);padding:3px 7px 5px}body:not(.onPlanet) #field .hp .track{height:6px}}
 /* Far Orbit couriers coast, charge for half a second, then jump. */
 #orbitSky canvas,.orbitScene canvas{image-rendering:auto}
-.jumpLane{position:absolute;inset:auto 0 2px;height:28px;pointer-events:none;container-type:inline-size}
-.orbitScene .jumpLane{bottom:15%}
-.courier,.jumpGate{position:absolute;left:58%;top:50%;opacity:0;animation:jumpRun 24s linear 1s infinite}
+.jumpLane{position:absolute;width:0;height:0;pointer-events:none;transform-origin:0 0}
+body>.jumpLane{position:fixed;z-index:6;mix-blend-mode:screen;opacity:.82}
+body[data-sky=classic] .jumpLane,.onPlanet .jumpLane{display:none}
+.courier,.jumpGate{position:absolute;left:0;top:0}
+.jumpGate{opacity:0}
 .courier{width:49px;height:21px;margin:-10px 0 0 -47px;transform-origin:right}
 .courier svg{width:100%;height:100%;position:relative}
-.courier i{position:absolute;right:94%;top:36%;height:32%;width:65%;background:linear-gradient(90deg,transparent,#436dff,#64f2ff 76%,white);clip-path:polygon(0 50%,100% 0,100% 100%);transform-origin:right;animation:ionBurn 24s linear 1s infinite}
-.jumpGate{width:10px;height:26px;margin:-13px 0 0 -5px;border-radius:50%;border:2px solid #d0ffff;box-shadow:0 0 4px 1px #3affff,0 0 12px 3px #6153fc,inset 0 0 5px #38caff;background:#89f8ffa6;animation-name:gatePulse}
+.courier i{position:absolute;right:94%;top:36%;height:32%;width:65%;background:linear-gradient(90deg,transparent,#436dff,#64f2ff 76%,white);clip-path:polygon(0 50%,100% 0,100% 100%);transform-origin:right}
+.jumpGate{width:10px;height:26px;margin:-13px 0 0 -5px;border-radius:50%;border:2px solid #d0ffff;box-shadow:0 0 4px 1px #3affff,0 0 12px 3px #6153fc,inset 0 0 5px #38caff;background:#89f8ffa6}
 .jumpGate:before{content:"";position:absolute;left:-46px;top:48%;width:98px;height:2px;background:linear-gradient(90deg,transparent,#64edff,#fff,#64edff,transparent)}
-@keyframes jumpRun{
- 0%{opacity:1;transform:translate(-64cqw,5px);animation-timing-function:cubic-bezier(.12,.57,.27,1)}
- 7%{opacity:1;transform:translate(-54px,0)}
- 9.1%{opacity:1;transform:translate(-49px,0);animation-timing-function:ease-in}
- 9.65%{opacity:1;transform:translateX(0) scale(1.65,.62)}
- 10%,51%{opacity:0;transform:scale(.02,.1)}
- 52%{opacity:1;transform:translate(-74cqw,-4px)}
- 63%{opacity:1;transform:translate(65cqw,3px)}
- 64%,100%{opacity:0;transform:translate(65cqw,3px)}
-}
-@keyframes ionBurn{0%{transform:scale(1.2,1)}7%{transform:scale(.35,.65)}9.1%{transform:scale(2.25,1.7)}51%,100%{transform:scale(1.15,.9)}}
-@keyframes gatePulse{0%,8.9%{opacity:0;transform:scale(.1)}9.65%{opacity:1;transform:scale(1)}10.1%{opacity:.95;transform:scale(1.28,.85)}11.3%,100%{opacity:0;transform:scale(.1,.05)}}
 @media(max-width:910px),(max-height:693px){
- #orbitSky .jumpLane{bottom:auto;top:25px}
- #orbitSky .courier,#orbitSky .jumpGate{left:68%}
  .courier{width:36px;height:16px;margin:-8px 0 0 -35px}
 }
 @media(prefers-reduced-motion:reduce){.jumpLane{display:none}}
@@ -1128,6 +1116,21 @@ body[data-ui=explorer]:not(.onPlanet){
  & #controls .icon{filter:var(--icon-lift)}
  & #logo{filter:var(--icon-lift)}
 }
+.tree{overflow:clip;user-select:none;container-type:inline-size}
+.tree .talent b{max-width:32cqw;white-space:normal;text-align:center}
+@container (max-width:340px){.tree .talent b{padding:2px 3px;font-size:10px;letter-spacing:-.2px}}
+.skillMap{position:absolute;inset:0;transform-origin:0 0;isolation:isolate}
+.tree.magnified{cursor:grab;touch-action:none}
+.tree.panning,.tree.panning *{cursor:grabbing}
+#head:has(.skillZoom){gap:4px;flex-wrap:wrap}
+.skillZoom{display:flex;gap:2px;background:#10132c;padding:3px;border-radius:7px;box-shadow:0 1px #7281a2}
+.skillZoom button{padding:0;width:26px;height:26px;font:bold 16px Consolas,monospace;border-radius:4px;color:#e5faff}
+.skillZoom #zoomFit{width:46px;font-size:12px}
+body[data-ui=explorer] .skillZoom button{background:var(--shell);color:#1b2341;border-color:#a2b1d9}
+body[data-ui=explorer] .skillZoom #zoomFit{background:var(--switch);color:#fff8e4;border-color:#ffc477}
+.skillZoom button:disabled{opacity:.55}
+@media(max-width:1360px){.learnedLabel{display:none}}
+@media(max-width:390px){#head:has(.skillZoom) h2{font-size:15px}.skillZoom button{width:23px}.skillZoom #zoomFit{width:40px}}
 </style></head><body data-ui="explorer"><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -3320,12 +3323,54 @@ const courier=`<div class="jumpLane" aria-hidden="true"><div class="courier"><i>
  <path fill="white" d="M1 9H4V14H1Z"/>
 </svg></div><div class="jumpGate"></div></div>`;
 
-function orbitLayers(preview,flight=true){
+// Choose a line through an interior point, then intersect it with both viewport edges.
+function courierRoute(w,h,random){
+ const axis=random(),angle=axis<.12?0:axis<.24?Math.PI/2:random()*Math.PI;
+ const heading=angle+(random()<.5?Math.PI:0),dx=Math.cos(heading),dy=Math.sin(heading);
+ const x=w*(.05+.9*random()),y=h*(.05+.9*random());
+ const edge=(p,size,d)=>Math.abs(d)<1e-8?Infinity:(d<0?p:size-p)/Math.abs(d);
+ const distance=sign=>Math.min(edge(x,w,dx*sign),edge(y,h,dy*sign));
+ const start=-distance(-1),end=distance(1),jump=random()<.4;
+ const stop=jump?start+(end-start)*(.43+.38*random()):end+130;
+ return {heading,jump,x:x+stop*dx,y:y+stop*dy,length:stop-start+90}
+}
+function flyCourier(host){
+ const route=courierRoute(host===document.body?innerWidth:host.clientWidth,host===document.body?innerHeight:host.clientHeight,()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296);
+ host.insertAdjacentHTML('beforeend',courier);
+ const lane=host.lastElementChild,ship=lane.firstElementChild;
+ lane.style.left=route.x+'px';lane.style.top=route.y+'px';lane.style.transform='rotate('+route.heading+'rad)';
+ const from='translateX(-'+route.length+'px)';
+ if(!route.jump){
+   ship.animate([{transform:from},{transform:'translateX(0)'}],{duration:2200+route.length*.65}).onfinish=()=>lane.remove();
+   return
+ }
+ // Coast in, burn for half a second, then compress into the gate.
+ const approach=Math.min(60,route.length*.26);
+ ship.animate([
+   {transform:from,offset:0,easing:'cubic-bezier(.12,.54,.29,1)'},
+   {transform:'translateX(-'+approach+'px)',offset:.68},
+   {transform:'translateX(-'+(approach-6)+'px)',offset:.88,easing:'ease-in'},
+   {transform:'translateX(0) scale(1.55,.65)',opacity:1,offset:.96},
+   {transform:'scale(.02,.1)',opacity:0}
+ ],2500);
+ ship.querySelector('i').animate([{transform:'scale(1.2,1)'},{transform:'scale(.35,.65)',offset:.68},{transform:'scale(2.25,1.7)',offset:.88},{transform:'scale(2.25,1.7)'}],2500);
+ lane.lastElementChild.animate([{opacity:0,transform:'scale(.1)'},{opacity:1,transform:'scale(1)',offset:.33},{opacity:.95,transform:'scale(1.28,.85)',offset:.5},{opacity:0,transform:'scale(.1,.05)'}],{delay:2180,duration:660}).onfinish=()=>lane.remove()
+}
+function scheduleCourier(){
+ const wait=65000+crypto.getRandomValues(new Uint32Array(1))[0]%80001;
+ setTimeout(()=>{
+   scheduleCourier();
+   if(document.hidden||stillCat.matches||s.pageSky||colonyMode||$('modal').open)return;
+   const preview=document.querySelector('.themeCard .orbitScene');
+   flyCourier(preview?.checkVisibility()&&preview.getBoundingClientRect().bottom>0&&preview.getBoundingClientRect().top<innerHeight?preview:document.body)
+ },wait)
+}
+function orbitLayers(preview){
  const worlds=preview?[[62,25,32,''],[19,67,12,'moon'],[36,15,15,'blue']]:
  [[48,2,20,''],[.25,34,14,'moon'],[98.3,74,15,'blue'],[68,97,11,'moon'],[8,83,25,''],[91,18,19,'moon']];
  const trails=preview?[[40,12,-.3],[90,63,-5],[59,39,-9]]:
  [[51,2,-.2],[7,1,-4],[99,94,-7],[34,96,-10],[91,0,-2],[5,51,-8.5]];
- return '<canvas></canvas>'+(flight?courier:'')+
+ return '<canvas></canvas>'+
  worlds.map(([x,y,size,kind])=>'<i class="orbitWorld '+kind+'" style="--x:'+x+'%;--y:'+y+'%;--size:'+size+'px"></i>').join('')+
  trails.map(([x,y,delay])=>'<i class="orbitTrail" style="--x:'+x+'%;--y:'+y+'%;--lag:'+delay+'s"></i>').join('')
 }
@@ -3402,6 +3447,7 @@ function applyMenuSky(index){
 }
 $('orbitSky').innerHTML=orbitLayers(false);
 paintOrbit($('orbitSky').firstElementChild);
+scheduleCourier();
 function appearanceCard(group,index,title,preview,caption){
  const active=s[group]===index;
  return '<article class="themeCard" data-design="'+group+index+'">'+preview+'<div class="themeInfo"><div><b>'+title+'</b><small>'+caption+'</small></div><button data-do="'+group+index+'" aria-pressed="'+active+'" aria-label="'+(active?'Equipped ':'Equip ')+title+'">'+(active?'✓ Active':'Equip')+'</button></div></article>'
@@ -4647,7 +4693,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release53","2026-12-18","Far Orbit flybys","Changed [General] Far Orbit stars use sharper points, colored halos and small flares at the current screen resolution.","Added [Cosmetics] A courier passes through Far Orbit and occasionally charges its engines for a portal jump.","Changed [Skills] The star field now fits the skill tree without stretching. The scenery is softened behind the nodes.","Changed [General] The selected background now appears behind menu tabs and dialogs with a soft blur.","Changed [General] Explorer icons now cast shadows for better contrast on light panels."],
+["release54","2026-12-18","Skill tree zoom and wandering ships","Added [Skills] Scroll over the tree to zoom from 75% to 250% around the pointer.","Added [Skills] Drag a magnified tree to pan. Use the minus and plus buttons to zoom or select the percentage to reset.","Fixed [Skills] Long skill names now wrap on narrow screens.","Changed [General] Far Orbit ships follow random paths, including horizontal, vertical and diagonal crossings.","Changed [General] Ships now pass every 65 to 145 seconds during active play. Normal flybys have a 60% chance and portal jumps have a 40% chance."],
+["261e672","2026-12-18","Far Orbit flybys","Changed [General] Far Orbit stars use sharper points, colored halos and small flares at the current screen resolution.","Added [Cosmetics] A courier passes through Far Orbit and occasionally charges its engines for a portal jump.","Changed [Skills] The star field now fits the skill tree without stretching. The scenery is softened behind the nodes.","Changed [General] The selected background now appears behind menu tabs and dialogs with a soft blur.","Changed [General] Explorer icons now cast shadows for better contrast on light panels."],
 ["37d8fc2","2026-12-18","Classic themes and new Explorer suits","Fixed [General] Far Orbit stars now fill the entire page.","Added [Cosmetics] Classic UI restores the original midnight panels.","Added [Cosmetics] Classic Background restores the original star field. UI and background choices save separately.","Changed [Cosmetics] Gear and buddies use their own themed frames and controls independently of the UI.","Added [Cosmetics] Blackout gives Explorer black armor and orange trim.","Added [Cosmetics] Infected gives Explorer an alien eye, hooked tendrils and a split visor.","Changed [Skills] The skill tree now uses the selected background.","Changed [General] Explorer navigation and inner tabs now use pale keys and dark amber selections with light lettering.","Changed [General] Increased contrast on action labels and locked navigation icons.","Changed [Mining] Compact themed health bars mark 20%, 50% and 75% health.","Changed [Mining] Respawn uses a grey progress bar and a separate countdown while HP stays visible."],
 ["7d237c4","2026-12-18","Far Orbit and Explorer menus","Added [Cosmetics] Background now previews Far Orbit, the default page scenery.","Added [General] Tiny drifting planets, moons and shooting stars behind the game respect reduced motion preferences.","Changed [General] Extended the Explorer suit to the menu frames and navigation buttons.","Changed [Mining,Refinery,Auction] Fitted upgrade and inventory panels with white armor and recessed controls.","Changed [Stats] Restyled completion meters, record screens and stat readouts.","Changed [Skills,Stars,Prestige] Matched upgrade controls, banners and instrument frames to the Explorer suit.","Changed [Pets,Cards,Cosmetics,Zones] Updated portrait frames, selectors and equipped highlights.","Changed [Settings] Matched dialogs and controls to the Explorer suit.","Fixed [Settings] Removed the full-screen blur that slowed rendering over the moving game.","Changed [Settings] Changelog pages show eight updates at a time. Filters still search all updates."],
 ["7d30343","2026-12-18","Explorer suit instruments","Changed [General] Restored the original navigation layout and all five reserved buttons.","Fixed [Pets] Removed the dark boxes covering roaming pets.","Fixed [General] The XP bar now fills smoothly without overlapping stripes.","Changed [Mining] Framed the mining view with Explorer helmet panels, amber markings and cyan lights.","Changed [Mining] Rebuilt the ore health display and set mining stats into a white instrument panel.","Changed [Mining] Added vent lights to show which upgrades are affordable.","Changed [General] Added suit armor panels, recessed controls and amber visor highlights to menus and the header.","Changed [Cosmetics] Updated the Explorer theme swatches."],
@@ -4703,7 +4750,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.53';
+const bundledCount=flightLog.length,logCache='stardrift.history.54';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -5905,6 +5952,58 @@ function learnSkill(){
  s.credits=precise(s.credits-skill.cost);s.skills[i]++;
  playSound(9);render();save()
 }
+// Store the view in fractions of the tree, so a redraw or resize preserves the focus.
+const skillView={zoom:1,x:0,y:0};
+function positionSkills(tree){
+ const v=skillView,z=v.zoom;
+ const clampAxis=n=>z<=1?(1-z)/2:bound(n,1-z,0);
+ v.x=clampAxis(v.x);v.y=clampAxis(v.y);
+ tree.querySelector('.skillMap').style.transform='translate('+v.x*100+'%,'+v.y*100+'%) scale('+z+')';
+ tree.classList.toggle('magnified',z>1);
+ $('zoomFit').textContent=Math.round(z*100)+'%';
+ $('zoomOut').disabled=z<=.75;$('zoomIn').disabled=z>=2.5
+}
+function zoomSkills(tree,next,x=.5,y=.5){
+ const v=skillView,z=bound(Math.round(next*100)/100,.75,2.5);
+ if(z===v.zoom)return false;
+ v.x=x-(x-v.x)*z/v.zoom;v.y=y-(y-v.y)*z/v.zoom;v.zoom=z;
+ positionSkills(tree);return true
+}
+function bindSkillTree(tree){
+ positionSkills(tree);
+ if(tree.boundView)return;
+ tree.boundView=true;
+ tree.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!e.deltaY)return;
+   const r=tree.getBoundingClientRect(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?r.height:1);
+   const step=Math.sign(delta)*bound(Math.abs(delta)/600,.01,.25);
+   if(zoomSkills(tree,skillView.zoom-step,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height))e.preventDefault()
+ },{passive:false});
+ let drag;
+ tree.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0||skillView.zoom<=1)return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:skillView.x,top:skillView.y}
+ };
+ tree.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId||!(e.buttons&1))return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+   if(!drag.moved){drag.moved=true;tree.setPointerCapture(e.pointerId);tree.classList.add('panning')}
+   skillView.x=drag.left+dx/tree.clientWidth;skillView.y=drag.top+dy/tree.clientHeight;
+   positionSkills(tree)
+ };
+ tree.onpointerup=tree.onpointercancel=tree.onlostpointercapture=()=>{drag=null;tree.classList.remove('panning')};
+ tree.addEventListener('focusin',e=>{
+   const node=e.target.closest('.talent');
+   if(!node||!node.matches(':focus-visible')||skillView.zoom<=1)return;
+   const a=node.getBoundingClientRect(),r=tree.getBoundingClientRect();
+   if(a.left<r.left||a.right>r.right||a.top<r.top||a.bottom>r.bottom){
+     skillView.x=.5-parseFloat(node.style.left)*skillView.zoom/100;
+     skillView.y=.5-parseFloat(node.style.top)*skillView.zoom/100;
+     positionSkills(tree)
+   }
+ })
+}
 function skillTree(){
  const focus=skills[selectedSkill],known=s.skills[selectedSkill],ready=readySkill(selectedSkill);
  const max=focus.max||1,mastered=known>=max;
@@ -5915,7 +6014,7 @@ function skillTree(){
  }).join('')).join('');
  const nodes=skills.map((skill,i)=>'<button data-do="skillNode'+i+'" style="left:'+skill.x+'%;top:'+skill.y+'%" class="talent '+(s.skills[i]>=(skill.max||1)?'known':readySkill(i)?'available':'sealedNode')+'" aria-pressed="'+(i===selectedSkill)+'"><span>'+icon(skill.art)+'<small>'+(s.skills[i]>=(skill.max||1)?'✓':readySkill(i)?'':'◆')+'</small></span><b>'+skill.name+(skill.max?' '+s.skills[i]+'/'+skill.max:'')+'</b></button>').join('');
  const state=mastered?'Mastered':!ready?'Locked':s.credits<focus.cost?'Need credits':known?'Upgrade':'Learn';
- return '<div class="tree">'+(s.pageSky?'':'<div class="orbitScene" aria-hidden="true">'+orbitLayers(true,false)+'</div>')+'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>'+nodes+'</div>'+
+ return '<div class="tree">'+(s.pageSky?'':'<div class="orbitScene" aria-hidden="true">'+orbitLayers(true)+'</div>')+'<div class="skillMap"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+links+'</svg>'+nodes+'</div></div>'+
    '<div class="talentInfo"><div><b>'+focus.name+' · '+known+'/'+max+'</b><p>'+focus.bonus+(selectedSkill===10?' Current increase '+known*10+'%.':selectedSkill===9?' Current reduction: '+known+'%.':'')+'</p><small>'+(ready?'Permanent · Survives prestige':'Requires '+missing.join(', '))+'</small></div><button class="price" data-do="learnSkill" '+(mastered||!ready||s.credits<focus.cost?'disabled':'')+'>'+state+(mastered?'':'<small>'+icon('coin')+focus.cost+'</small>')+'</button></div>'
 }
 const gain=(level=s.lv)=>level<8?0:Math.ceil(precise((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(4+level-8+Math.floor((level-8)**2/32))*(1+stagePower(1)*.0005)));
@@ -6148,7 +6247,7 @@ function render(){
    if(s.skills[8]&&rows)html='<button class="roamSwitch supplyToggle" data-do="supply" aria-pressed="'+s.supply+'"><i></i>Cover missing materials · 5× · '+(s.supply?'On':'Off')+'</button>'+html
  }
  }else if(tab===1){
- right='<span class="tag">'+s.skills.filter(Boolean).length+' / '+skills.length+' learned</span>';html=skillTree()
+ right='<span class="tag" title="Skills learned">'+s.skills.filter(Boolean).length+'/'+skills.length+'<span class="learnedLabel"> learned</span></span><div class="skillZoom" title="Scroll to zoom · Drag to pan"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Reset skill tree zoom" title="Reset zoom">100%</button><button id="zoomIn" aria-label="Zoom in">+</button></div>';html=skillTree()
  }else if(tab===9){html=statsPanel()
  }else if(tab===7){
  right='<span class="tag">'+(furthest()+1)+' / '+zones.length+' open</span>';html='<div class="systems"><button aria-current="true" data-do="system1">Solar System 1</button><button disabled>🔒 Solar System 2</button></div>'+atlas()
@@ -6167,7 +6266,7 @@ function render(){
  }
  $('head').classList.toggle('workshop',tab===0||tab===2||tab===5||tab===9);$('head').classList.toggle('customizing',tab===6);$('head').classList.toggle('collecting',tab===4);put('head',tab===5?prestigeHead(right):tab===9?statsHead():tab===0?workshopHead(right):tab===2?starHead(right):tab===4?cardHead():tab===6?skinHead():'<h2>'+title+'</h2>'+right);
  if((tab===3||tab===4)&&!s.classic&&(recaps[tab]||mailFor(tab).length))html='<button class="receipt" data-do="recap">'+(mailFor(tab).length?'New updates · '+mailFor(tab).length:'Last recap')+'</button>'+html;
- let list=$('list'),pos=list.scrollTop;list.classList.toggle('permanentShop',tab===5&&prestigeTab>0);list.classList.toggle('petList',tab===3);put('list',html);list.scrollTop=pos;if(tab===3)showBuddies(performance.now());if(tab===6)showSkins(performance.now());if(tab===1)paintOrbit(list.querySelector('.orbitScene canvas'));paint();paintLoadout()
+ let list=$('list'),pos=list.scrollTop;list.classList.toggle('permanentShop',tab===5&&prestigeTab>0);list.classList.toggle('petList',tab===3);put('list',html);list.scrollTop=pos;if(tab===3)showBuddies(performance.now());if(tab===6)showSkins(performance.now());if(tab===1){bindSkillTree(list.querySelector('.tree'));paintOrbit(list.querySelector('.orbitScene canvas'))}paint();paintLoadout()
  if(previewCard)showCardTip(previewCard);
  if(tab===2)updateStarCounters();
  if(tab===3&&$('modal').open&&$('modal').querySelector('.forgePrice')){
@@ -6257,6 +6356,9 @@ if(a.startsWith('material')){
  if(s.z===i)return toast('Already mining '+zones[i][0]);
  const autoWasOn=s.travel;
  go(i,false);if(!autoWasOn)toast('Mining '+zones[i][2]+' · '+zones[i][0]);return
+}
+if(tab===1&&['zoomIn','zoomOut','zoomFit'].includes(a)){
+ zoomSkills(document.querySelector('.tree'),a==='zoomFit'?1:skillView.zoom+(a==='zoomIn' ? .25 : -.25));return
 }
 if(a.startsWith('skillNode')){selectedSkill=i;render();document.querySelector('.talentInfo').scrollIntoView({block:'nearest'});return}
 if(a==='learnSkill')return learnSkill();
