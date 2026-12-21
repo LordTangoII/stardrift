@@ -1296,6 +1296,50 @@ body[data-ui=moonfang]:not(.onPlanet){
  }
  @media(max-width:390px){& #head h2:before{display:none}}
 }
+/* Explorer switches echo the helmet's visor, hinged seals and status lights. */
+body[data-ui=explorer]:not(.onPlanet){
+ --port:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%2072%22%20%3E%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22metal%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23d9e6ff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23939fc7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23606c9b%22%2F%3E%3C%2FlinearGradient%3E%0A%3ClinearGradient%20id%3D%22glass%22%20x2%3D%22.25%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%234b658b%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%231d2948%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b1128%22%2F%3E%3C%2FlinearGradient%3E%0A%3Cg%20id%3D%22hinge%22%3E%3Cpath%20fill%3D%22%23151732%22%20d%3D%22M0%2026L5%2021H10V51H5L0%2046Z%22%2F%3E%3Cpath%20fill%3D%22url(%23metal)%22%20d%3D%22M2%2027L6%2023H8V49H6L2%2045Z%22%2F%3E%3Cpath%20fill%3D%22%23282c50%22%20d%3D%22M2%2030H8V42H2Z%22%2F%3E%3Cpath%20fill%3D%22%236dffff%22%20d%3D%22M3%2032H6V40H3Z%22%2F%3E%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Cpath%20stroke%3D%22%231a193d%22%20stroke-width%3D%223%22%20fill%3D%22url(%23metal)%22%20d%3D%22M22%203H50L66%2019V53L50%2069H22L6%2053V19Z%22%2F%3E%0A%3Cpath%20stroke%3D%22%23121534%22%20stroke-width%3D%223%22%20fill%3D%22url(%23glass)%22%20d%3D%22M24%209H48L60%2021V51L48%2063H24L12%2051V21Z%22%2F%3E%0A%3Cpath%20stroke%3D%22%238396bf%22%20fill%3D%22none%22%20d%3D%22M13%2028V22L25%2010H47L59%2022V28M13%2043V50L25%2062H47L59%2050V43%22%2F%3E%0A%3Cpath%20fill%3D%22%23596994%22%20d%3D%22M25%202H47L44%208H28Z%22%2F%3E%3Cpath%20fill%3D%22%23ff9938%22%20d%3D%22M29%203H43L41%206H31Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23232749%22%20d%3D%22M25%2063H47L44%2069H28Z%22%2F%3E%3Cpath%20fill%3D%22%2374f7ff%22%20d%3D%22M29%2065H34V67H29ZM37%2065H42V67H37Z%22%2F%3E%0A%3Cpath%20stroke%3D%22%23fb8a22%22%20stroke-width%3D%223%22%20d%3D%22M12%2016L19%209M53%209L60%2016%22%2F%3E%0A%3Cuse%20href%3D%22%23hinge%22%2F%3E%3Cuse%20href%3D%22%23hinge%22%20transform%3D%22translate(72)%20scale(-1%201)%22%2F%3E%3C%2Fsvg%3E");
+ --corner:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2012%22%20%3E%3Cpath%20fill%3D%22%23464d72%22%20d%3D%22M0%200H24L17%206H9L3%2012H0Z%22%2F%3E%3Cpath%20fill%3D%22%2310182e%22%20d%3D%22M0%200H22L17%204H8L1%2011H0Z%22%2F%3E%3Cpath%20fill%3D%22%238afaff%22%20d%3D%22M4%201H15L13%203H4Z%22%2F%3E%3C%2Fsvg%3E");
+ --hatch:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2052%2078%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23353953%22%20stroke%3D%22%236e7495%22%20d%3D%22M1%202H51V76H1Z%22%2F%3E%3Cpath%20fill%3D%22%23131830%22%20d%3D%22M2%204L13%2014H39L50%204V74L39%2064H13L2%2074Z%22%2F%3E%0A%3Cpath%20stroke%3D%22%234e587b%22%20stroke-width%3D%222%22%20d%3D%22M9%2023V55M43%2023V55M15%2011H37M15%2067H37%22%2F%3E%0A%3Cpath%20stroke%3D%22%23888fac%22%20stroke-width%3D%223%22%20d%3D%22M17%204L14%208M23%204L20%208M29%204L26%208M35%204L32%208M41%204L38%208M17%2070L14%2074M23%2070L20%2074M29%2070L26%2074M35%2070L32%2074M41%2070L38%2074%22%2F%3E%3C%2Fsvg%3E");
+ --latch:linear-gradient(115deg,transparent 18%,#6e779c 19% 32%,transparent 33% 42%,#6e779c 43% 56%,transparent 57% 66%,#6e779c 67% 80%,transparent 81%);
+ & #nav button:not(.future){
+   gap:4px;border-radius:9px 5px;border-color:#535e83;
+   background:var(--corner) top left/21px 10px no-repeat,var(--latch) right 2px bottom 2px/15px 5px no-repeat,var(--shell);
+   box-shadow:inset 0 2px white,inset 0 -3px #858fb9,0 2px #383e66
+ }
+ & #nav button:not(.future) .icon{
+   width:clamp(25px,min(2.55vw,4.2vh),42px);height:auto;padding:clamp(6px,.72vw,10px);box-sizing:content-box;
+   background:var(--port) center/contain no-repeat;filter:drop-shadow(0 2px 1px #14152b66)
+ }
+ & #nav button.sealed:not(.active) .icon{filter:grayscale(1) drop-shadow(0 2px 1px #14152b66);opacity:.92}
+ & #nav button.active:not(.future),& #nav button:not(.future):hover{
+   --latch:repeating-linear-gradient(115deg,transparent 0 3px,#ffc76b 3px 5px);
+   background:var(--corner) top left/21px 10px no-repeat,var(--latch) right 2px bottom 2px/15px 5px no-repeat,radial-gradient(ellipse at 50% 15%,#985220,#4b251c 75%);
+   border-color:#ffb357;box-shadow:inset 0 0 0 2px #ff992e,inset 0 0 10px #ff8b37,0 2px #74311e;color:white
+ }
+ & #nav button.active:not(.future) .icon{filter:drop-shadow(0 0 4px #ffc76e)}
+ & #nav button.future{background:var(--hatch) center/100% 100% no-repeat,#151a31;border:1px solid #333852;border-radius:6px}
+ & #nav button.future span{border-color:#acb8d7;background:#677294}
+ & #nav button.future span:before{border-color:#acb8d7}
+ & #head :is(.tabs,.skyPages) button,& #list :is(.tabs,.systems) button,& #modal .settingsTabs button{position:relative;border-radius:6px 2px;box-shadow:inset 0 1px white,inset 0 -2px #9ea9ca,0 1px #292e4b}
+ & #head :is(.tabs,.skyPages) button:is(.selected,[aria-pressed=true]),& #list :is(.tabs,.systems) button:is(.selected,[aria-current]),& #modal .settingsTabs button.selected{box-shadow:inset 0 -2px #ffac46,inset 0 0 0 1px #955025}
+ & #head :is(.workTabs,.skyPages,.customizing .tabs,.collecting .tabs) button:before,& #modal .settingsTabs button:before{
+   content:"";pointer-events:none;position:absolute;top:0;left:0;width:14px;height:7px;background:var(--corner) center/contain no-repeat;border-top-left-radius:4px
+ }
+ & #list :is(.row:not(.master) .picture,.stockArt){background:var(--port) center/contain no-repeat;border:none;box-shadow:none}
+ & #list .row:not(.master) .picture canvas{width:63%;height:auto}
+ & #list .stockArt{padding:8px}
+ @media(max-width:910px){
+   & #nav button:not(.future){gap:2px}
+   & #nav button:not(.future) .icon{width:22px;padding:5px}
+   & #nav button:is([data-tab="4"],[data-tab="9"]){font-size:9px}
+   & #nav button:is([data-tab="4"],[data-tab="9"]) .icon{display:block;width:12px;height:12px;padding:3px}
+   @media(max-width:360px){& #nav button:is([data-tab="4"],[data-tab="9"]){gap:0;font-size:8px}}
+   & #nav button.future{background:var(--night,#22263e);border-color:#5b6386}
+   & #nav button:not(.future),& #nav button.active:not(.future),& #nav button:not(.future):hover{background-size:12px 6px,0 0,100% 100%}
+ }
+ @media(max-width:420px){& #head :is(.tabs,.skyPages) button:before,& #modal .settingsTabs button:before{width:9px;height:5px}}
+}
 </style></head><body data-ui="explorer"><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -4951,7 +4995,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release58","2026-12-21","Moonfang silverwork","Changed [Mining] Moonfang frames the mining view with a silver wolf crest, glowing eyes and crescent charms.","Changed [Mining] Added moonstones to the health bar, pines to the zone route and recessed stat panels.","Changed [General] Moonfang navigation icons now sit in silver medallions alongside carved lock panels.","Changed [General] Added moon phase dividers to Moonfang menus and dialogs and gem studs to resource counters.","Changed [Mining,Refinery,Auction] Added medallion frames to upgrade and inventory icons and claw marks to mining rows.","Changed [Skills] A moonstone ring highlights the selected skill.","Changed [Stats] Added claw marks and carved edges to Moonfang stat panels."],
+["release59","2026-12-21","Explorer helmet frames","Changed [General] Explorer menu icons now sit behind dark visor glass with silver armor, orange trim and cyan lights.","Changed [General] Active buttons glow amber, locked icons turn silver and unused desktop slots have sealed hatches.","Changed [Stats,Cards] Both buttons now have compact Explorer frames on phones.","Changed [General,Settings] Explorer submenus have beveled switches and small corner lights.","Changed [Mining,Refinery,Auction] Upgrade and stock icons now use matching visor frames."],
+["b3debbe","2026-12-21","Moonfang silverwork","Changed [Mining] Moonfang frames the mining view with a silver wolf crest, glowing eyes and crescent charms.","Changed [Mining] Added moonstones to the health bar, pines to the zone route and recessed stat panels.","Changed [General] Moonfang navigation icons now sit in silver medallions alongside carved lock panels.","Changed [General] Added moon phase dividers to Moonfang menus and dialogs and gem studs to resource counters.","Changed [Mining,Refinery,Auction] Added medallion frames to upgrade and inventory icons and claw marks to mining rows.","Changed [Skills] A moonstone ring highlights the selected skill.","Changed [Stats] Added claw marks and carved edges to Moonfang stat panels."],
 ["01c5205","2026-12-18","Restored themed menu backgrounds","Changed [General] Restored solid navigation and the softened scenery behind menu panels.","Changed [Skills] Restored the skill tree’s own background.","Changed [Settings] Restored the themed background in dialogs."],
 ["2d5cb12","2026-12-18","Transparent menus and skill tree","Changed [General] Menu panels and navigation now let the page background show through.","Changed [Skills] Removed the separate skill tree scenery so the tree shares the surrounding view.","Changed [Settings] Replaced blurred scenery in dialogs with a translucent tint."],
 ["45cf51c","2026-12-18","Moonfang under a full moon","Added [Cosmetics] Equip the free Moonfang interface with silver trim, violet panels, frost-blue controls and a wolf crest.","Added [Cosmetics] Equip the free Moonfang background with a moonlit lake, pine forest, howling wolf and drifting lights.","Changed [Skills] The Moonfang background carries through to the skill tree and menus."],
@@ -5012,7 +5057,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.58';
+const bundledCount=flightLog.length,logCache='stardrift.history.59';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
