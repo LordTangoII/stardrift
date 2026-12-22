@@ -4675,25 +4675,116 @@ function realmArt(c,w,h,id){
    }
   }
   for(let x=0;x<W;x+=5){const y=H*.93+4*Math.sin(x*.08);o(x,y,8,5,'#124161');b(x-4,y,10,H-y+2,dark)}
-  function coral(x,y,a,len,n,col){
-   const X=x+Math.sin(a)*len,Y=y-Math.cos(a)*len;
-   const width=.52+n*.83;
-   l(x,y,X,Y,'#260e41',width+.62);l(x,y,X,Y,g(x-width*.52,y,x+width*.52,y,'#6f3871',col,col),width);
-   l(x-.22,y,X-.22,Y,'#fff3c57a',width*.27);
-   for(let j=0;j<4;j++){const u=j/4;o(x+(X-x)*u+width*.26,y+(Y-y)*u,.21,.2,'#502342aa')}
-   if(!n){o(X,Y,.7,.7,col);o(X-.16,Y-.24,.3,.27,'#fff0cf');return}
-   coral(X,Y,a*.56+rnd(.46)-.23,len*.79,n-1,col);
-   coral(X,Y,a*.6+(rnd(1)<.5?-.92:.92),len*.68,n-1,col)
+  // Reef silhouettes are built once with the landscape, independent of gameplay RNG.
+  const beforeReef=seed;
+  function colony(x,y,size,kind,colors){
+   const [shadow,body,edge,tip]=colors;
+   c.save();c.translate(x,y);c.scale(size*(rnd(1)<.5?-1:1),size);
+   function limb(x,y,X,Y,r,R,col){
+    const angle=Math.atan2(Y-y,X-x),a=Math.sin(angle),b=Math.cos(angle);
+    p(col,x-a*r,y+b*r,X-a*R,Y+b*R,X+a*R,Y-b*R,x+a*r,y-b*r)
+   }
+   if(kind===0){
+    // Staghorn: tapered, upturned branches with short side shoots and pale growing tips.
+    const branches=[];
+    function grow(x,y,angle,len,r,depth){
+     const X=x+Math.sin(angle)*len,Y=y-Math.cos(angle)*len;
+     branches.push([x,y,X,Y,r,depth]);
+     if(!depth)return;
+     grow(X,Y,angle*.72+rnd(.46)-.23,len*(.57+rnd(.27)),r*.71,depth-1);
+     grow(x*.28+X*.72,y*.28+Y*.72,angle*.58+(rnd(1)<.5?-1:1)*(.52+rnd(.6)),len*.62,r*.65,depth-1)
+    }
+    for(let d of [-1.05,-.54,.04,.58,1.13])grow(0,0,d,6+rnd(5),1.45,3);
+    for(let line of [true,false])for(let [x,y,X,Y,r,n] of branches){
+     if(line){l(x,y,X,Y,shadow,2*r+.4);continue}
+     l(x,y,X,Y,n?body:edge,r*1.42);limb(x,y,X,Y,r,r*.58,n?body:edge);
+     l(x,y,X,Y,edge,r*.65);
+     if(!n){l(.33*x+.67*X,.33*y+.67*Y,X,Y,tip,.72);o(X,Y,.47,.47,tip)}
+    }
+   }else if(kind===1){
+    // Sea fan: fine veins fork and rejoin in a flattened mesh.
+    let last=[];
+    for(let j=0;j<=25;j++){
+     const a=-1.28+j*.102,span=17+4*Math.cos(a)+2*Math.sin(5*a)+rnd(2);
+     const vein=[];
+     for(let k=0;k<=10;k++){
+      const f=k*.1,X=Math.sin(a)*span*f+Math.sin(k*.9+j*.8)*f*.6,Y=-3-f*span*(1-.48*a*a)+Math.cos(j*.65+k)*f;
+      if(k){
+       const [x0,y0]=vein[k-1];
+       l(x0,y0,X,Y,j%4?body:edge,j%4?.43:1.2-.68*f);
+       if(j&&k>2&&(k+j)%3!==0)l(X,Y,...last[k-(j%2)],body,.42)
+      }
+      vein.push([X,Y])
+     }
+     last=vein
+    }
+    limb(0,1,0,-8,1.8,.62,body);l(0,0,0,-7,edge,.48)
+   }else if(kind===2){
+    // Foliose colonies: fluted shelves with a thin contrasting rim.
+    for(let [X,Y,r] of [[-4,-4,11],[5,-7,10],[-6,-10,7],[2,-13,9],[0,-16,5]]){
+     let ring=[];
+     for(let j=0;j<40;j++){
+      const a=j*Math.PI/20,R=r*(1+.09*Math.cos(a*7)+rnd(.08));
+      ring.push(X+R*Math.cos(a),Y+R*.29*Math.sin(a)+.55*Math.cos(5*a))
+     }
+     for(let h of [2.3,1.1,.5,0]){
+      p(h===2.3?shadow:h===1.1?body:h===.5?tip:edge,...ring.map((v,k)=>k%2?v+h:v))
+     }
+     o(X,Y,r*.77,r*.19,body);
+     for(let i=0;i<16;i++){const a=i*.393;l(X+r*.3*Math.cos(a),Y+r*.09*Math.sin(a),X+r*.83*Math.cos(a),Y+r*.22*Math.sin(a),shadow+'80',.28)}
+    }
+   }else if(kind===3){
+    // Brain coral: meandering ridges follow the curved dome.
+    o(0,-3,12,10,shadow);o(0,-4,11.5,9.5,body);
+    c.save();c.beginPath();c.ellipse(0,-4,11.2,9.3,0,0,Math.PI*2);c.clip();
+    for(let j=-5;j<=5;j++){
+     let prev;
+     for(let k=0;k<=40;k++){
+      const Y=k*.41-14,X=j*2.4*(1-.002*(Y+3)**2)+.67*Math.sin(Y*1.28+j*.6)+.43*Math.cos(Y*2.4+j);
+      if(prev){l(...prev,X,Y,shadow,1.36);l(prev[0]-.47,prev[1],X-.47,Y,Y<-8?tip:edge,.72)}
+      prev=[X,Y]
+     }
+    }
+    for(let k=0;k<8;k++){
+     const X=-7+(k%4)*4.5,Y=k<4?-6.5:-1.5;
+     c.beginPath();c.arc(X,Y,1.35,.2+k,5.2+k);c.strokeStyle=shadow;c.lineWidth=1.65;c.stroke();c.strokeStyle=edge;c.lineWidth=.72;c.stroke()
+    }
+    c.restore()
+   }else{
+    // Finger coral: rounded lobes with stippled polyp cups.
+    for(let i=0;i<13;i++){
+     const X=(i%7-3)*3.15,Y=i<7?-3:0,tall=5+rnd(6)+(i<7?5:0)-Math.abs(X)*.23;
+     const q=X*.22;
+     l(X,Y,X+q,Y-tall,shadow,4.7);l(X,Y,X+q,Y-tall,body,3.83);
+     o(X+q,Y-tall,1.9,1.9,edge);
+     for(let k=0;k<14;k++){
+      const f=rnd(1);o(X+f*q+rnd(2.8)-1.4,Y-f*tall,.27,.27,k%3?edge:shadow)
+     }
+     o(X+q-.6,Y-tall-.85,.58,.38,tip)
+    }
+   }
+   c.restore()
   }
-  for(let i=0;i<90;i++){
-   const x=rnd(W),y=H-rnd(9),a=4+rnd(18);
-   p(i%2?'#178899':'#124977',x,y,x-2,y-a*.5,x+2,y-a,x-.3,y-a*.5,x+2,y)
+  const reefColors=[
+   ['#681c53','#d6396b','#ff7b8b','#ffdfad'],['#3e2567','#9850c3','#ec91ff','#ffeaff'],
+   ['#054765','#079c99','#40e9bc','#ccfff6'],['#922e46','#e07136','#ffb458','#fff6b7']
+  ];
+  const beds=Math.max(5,Math.ceil(W/40));
+  for(let j=0;j<beds;j++){
+   const x=W*(j+.46+.09*Math.sin(j*3.4))/beds;
+   o(x,H-2,24,8,'#081b3d');o(x,H-4,19,6,'#153456');
+   colony(x,H-7-3*Math.sin(1.8*j),.83+rnd(.35),[1,0,4,1,2,0,1,4][j%8],reefColors[[1,0,2,0,3,1,2,0][j%8]])
   }
-  for(let i=0;i<20;i++){
-   let x=i*W/19,y=H-2-rnd(7);
-   coral(x,y,rnd(.8)-.4,5+rnd(8),3,['#fa658c','#15d4c2','#b46af9','#ff924e'][i%4]);
-   for(let j=0;j<4;j++){let X=x+rnd(10);o(X,y+3,4,3,'#0f274b');b(X-2,y+1,4,1,'#4986a2')}
+  for(let j=0;j<=beds;j++){
+   const x=W*(j+.12*Math.sin(j*2.3))/beds;
+   colony(x,H-4-rnd(2),.62+rnd(.36),[0,2,3,2,4,3,2,0][j%8],reefColors[[0,3,2,1,3,0,2,3][j%8]]);
+   for(let k=0;k<9;k++){
+    const X=x+rnd(28)-14,Y=H-1-rnd(3),R=1+rnd(3);
+    o(X,Y,R,R*.63,'#061c38');o(X,Y-.5,R*.84,R*.39,'#175071')
+   }
   }
+  seed=beforeReef;
+
  }
  c.restore();
  const motes=Array.from({length:Math.ceil(W/4)},()=>[rnd(W),rnd(H),rnd(6.28)]);
@@ -6158,10 +6249,12 @@ setInterval(()=>mixer?.update(),120);
 function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
-const key='stardrift.v1',start=()=>({uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const upgradeQuantities=[1,10,999];
+const key='stardrift.v1',start=()=>({bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
+ if(!upgradeQuantities.includes(a.bulk))a.bulk=defaults.bulk;
  for(const field of ['uiTheme','pageSky','skills','styles','oreCarry','dying','du','cardMail','classic','fallUntil','fallQueue','fallChain'])a[field]??=defaults[field];
  if(a.su.length===5)a.su.push(0,0);
  // Legacy Triple Flare ranks also paid for XP. Preserve both effects.
@@ -6243,14 +6336,15 @@ function migrate(a){
  return a
 }
 let s=start();try{s=migrate(JSON.parse(localStorage.getItem(key)))}catch{}
-let tab=0,bulk=1,toastTimer,audio,queuedSwing=false,held=false,manual=0,elapsed=0,dirty=true,lastSave=Date.now();
+let tab=0,toastTimer,audio,queuedSwing=false,held=false,manual=0,elapsed=0,dirty=true,lastSave=Date.now();
 const fmt=n=>n<1000?String(Math.floor(n)):n<1e18?(n/1000**Math.floor(Math.log10(n)/3)).toFixed(2).replace(/\.?0+$/,'')+['','K','M','B','T','Qa','Qi'][Math.floor(Math.log10(n)/3)]:n.toExponential(2);
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
 function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release65","2026-12-21","Moonfang pixel scale","Changed [Cosmetics] Arcana, Coven and Abyss now share Moonfang’s pixel scale and stepped silhouettes while retaining the finer scenery details.","Changed [Cosmetics] Far Orbit’s stations and asteroids now use the same pixel scale, including a pixel-art card preview."],
+["release66","2026-12-21","Remember upgrade quantity","Changed [Cosmetics,Skills] The Abyss reef now mixes branching staghorn, sea fans, layered plates, brain coral and finger coral.","Fixed [Mining,Stars,Prestige] Your upgrade quantity (×1, ×10 or Max) now stays selected through prestige and reloading."],
+["b53dc9b","2026-12-21","Moonfang pixel scale","Changed [Cosmetics] Arcana, Coven and Abyss now share Moonfang’s pixel scale and stepped silhouettes while retaining the finer scenery details.","Changed [Cosmetics] Far Orbit’s stations and asteroids now use the same pixel scale, including a pixel-art card preview."],
 ["4693348","2026-12-21","Finer skies and seas","Changed [Cosmetics] Far Orbit has sharper rotating stations and faceted asteroids. Both now appear in the background card.","Changed [Cosmetics,Skills] Arcana now draws finer roof tiles, glowing windows, flowers and riverbanks.","Changed [Cosmetics,Skills] Coven cottages now have individual shingles, timber and window details.","Changed [Cosmetics,Skills] Abyss now has carved ruins, branching coral, translucent jellyfish, reflective bubbles and detailed fish.","Changed [Cosmetics] Arcana, Coven and Abyss render at higher resolution across the page and previews, including the wyrm and Kraken."],
 ["d2b21ae","2026-12-21","Confirm Planets","Added [Planets] Opening Planets now asks for confirmation. Cancel or press Escape to stay on the current tab."],
 ["13fc331","2026-12-21","Wyrms and Wonders","Added [Mining] Explorer now has a winged helmet crest and mirrored trim on the zone bar.","Fixed [Cosmetics] UI and Background now count all available designs. The gear total also follows the catalog.","Added [Cosmetics] Rotating stations and drifting asteroids orbit among the stars in Far Orbit.","Added [Cosmetics] Preview any background full screen without changing the equipped design.","Removed [Cosmetics] The wolf and ledge from the Moonfang landscape, leaving an open lake.","Fixed [Cosmetics] Foundry carts now run on the track behind the guardrail.","Changed [Cosmetics,Skills] Arcana has a single wizard tower, fields of luminous flowers and a winding river.","Added [Cosmetics] A winged wyrm occasionally flies through Arcana.","Changed [Cosmetics,Skills] Coven cottages now have shingled roofs, glowing windows, pumpkins, mystical fireflies and a few more bats.","Changed [Cosmetics,Skills] Abyss now has a ruined palace, cracked arches, branching coral, glassy bubbles, more jellyfish and schools of fish.","Added [Cosmetics] A giant Kraken makes rare visits to the Abyss."],
@@ -6318,7 +6412,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.65';
+const bundledCount=flightLog.length,logCache='stardrift.history.66';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7292,7 +7386,7 @@ function miningQuote(i){
  // Price the entire batch together so each unit in inventory is used just once.
  const required={};
  let result={cost:{},n:0,ready:false,covered:[]};
- for(let n=1;n<=bulk&&s.up[i]+n<=miningCap(i);n++){
+ for(let n=1;n<=s.bulk&&s.up[i]+n<=miningCap(i);n++){
    for(const [key,v] of Object.entries(recipe(i,s.up[i]+n-1)))required[key]=(required[key]||0)+v;
    const payment=miningPayment(required);
    if(!payment.ready)return n===1?{...payment,n}:result;
@@ -7314,7 +7408,7 @@ function miningPlan(){
  const levels=basic.map(()=>0);
  let required={},payment={cost:{},surcharge:0},count=0;
  let active=miningPages[miningPage];
- for(let round=0;round<bulk&&active.length;round++){
+ for(let round=0;round<s.bulk&&active.length;round++){
    // A failed recipe cannot become affordable as the shared stock shrinks.
    active=active.filter(i=>{
      const level=s.up[i]+levels[i];
@@ -7334,7 +7428,7 @@ function miningAllRow(){
  const {cost,count,surcharge}=miningPlan();
  const total=prefix=>Object.entries(cost).reduce((sum,[k,v])=>sum+(k.startsWith(prefix)?v:0),0);
  const bill=[[cost.credits,'cr'],[total('ores'),'ore'],[total('bars'),'bars']].filter(([n])=>n).map(([n,u])=>valueText(n)+' '+u).join(' · ');
- return '<div class="bulkUpgrade"><div><b>This tab · '+count+' levels</b><small>One level per round · '+(bulk===999?'Max':bulk+'×')+'</small><strong>'+(bill||'No upgrades ready')+'</strong>'+(surcharge?'<small>Includes '+valueText(surcharge)+' cr for materials</small>':'')+'</div>'+button('mineAll','Buy All',false,!count)+'</div>'
+ return '<div class="bulkUpgrade"><div><b>This tab · '+count+' levels</b><small>One level per round · '+(s.bulk===999?'Max':s.bulk+'×')+'</small><strong>'+(bill||'No upgrades ready')+'</strong>'+(surcharge?'<small>Includes '+valueText(surcharge)+' cr for materials</small>':'')+'</div>'+button('mineAll','Buy All',false,!count)+'</div>'
 }
 function buyAllMining(){
  if(tab!==0||workshop!==0)return;
@@ -7382,7 +7476,7 @@ function miningRow(i){
  return '<div class="row miningRow"><div class="picture">'+icon(pic)+'</div><div class="grow"><h3>'+name+' <span>'+lv+'/'+max+'</span></h3><p>'+desc()+'</p></div>'+button('buy'+i,'Buy ×'+n,!ready)+'<div class="costs">'+chips+extra+'</div></div>'
 }
 function quote(i){let [items,arr,k]=shop(),[,,base,mul,max]=items[i],n=0,total=0,money=s[k];
-while(n+arr[i]<max&&n<bulk){
+while(n+arr[i]<max&&n<s.bulk){
  const level=arr[i]+n;
  let cost=Math.ceil(base*mul**level);
  if(k==='stars')cost=precise(cost*.85);
@@ -7815,7 +7909,7 @@ function render(){
    '<button class="future" disabled aria-label="Locked" title="Locked"><span></span></button>'.repeat(5));
  $('map').classList.toggle('selected',tab===7);$('list').classList.toggle('zoneList',tab===7);
  let title=['Mining upgrades','Skill tree','Shooting stars','Pet crew','Mineral cards','Prestige','Cosmetics','Zone map',null,'Stats'][tab],right='',html='';
- if([0,2,5].includes(tab))right='<div class="tabs">'+[1,10,999].map(n=>'<button class="'+(n===bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
+ if([0,2,5].includes(tab))right='<div class="tabs">'+upgradeQuantities.map(n=>'<button class="'+(n===s.bulk?'selected':'')+'" data-do="bulk'+n+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
  if(tab===0){
  if(workshop)html=warehouse(workshop===1);
  else{
@@ -7873,7 +7967,7 @@ $('modal').addEventListener('click',e=>{
 function prestige(){
  if(!gain())return;
  let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;
- $('modal').close();tab=5;prestigeTab=1;bulk=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
+ $('modal').close();tab=5;prestigeTab=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
  const options=[['classic','bell','Classic Notifications'],['hideMax','skills','Hide Maxed Upgrades'],['roam','slimeIcon','Pet Free Roam']];
@@ -7982,7 +8076,7 @@ else if(a==='nextPet')dismissPet(false);else if(a==='clearPets')dismissPet(true)
 else if(a.startsWith('buddyStyles'))chooseBuddy(i);
 else if(a.startsWith('pickBuddy')){$('modal').close();if(s.buddy!==i)wear(i)}
 else if(a.startsWith('wear'))wear(i);
-else if(a.startsWith('bulk')){bulk=i;render()}else if(a.startsWith('buy'))buy(i);else if(a.startsWith('go'))go(i);
+else if(a.startsWith('bulk')&&upgradeQuantities.includes(i)){s.bulk=i;render();save()}else if(a.startsWith('buy'))buy(i);else if(a.startsWith('go'))go(i);
 else if(a==='map')switchTab(tab===7?0:7);
 else if(a==='auto'){if(!s.up[15]){workshop=0;miningPage=2;switchTab(0);return} s.auto=!s.auto;render();save()}
 
