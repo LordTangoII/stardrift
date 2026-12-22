@@ -2275,6 +2275,11 @@ function drift(time){
    rect(g,x-4,y-5,3,1,'#ffffffae')
  }
 }
+// Cache the exact tinted silhouettes, leaving the surrounding glow behind the pets.
+const frontCrystals=document.createElement('canvas');
+function crystalCluster(c,x,y,h){
+ prism(c,x,y,h,7,-7);prism(c,x+12,y,h*.7,6,5);prism(c,x-12,y,h*.55,6,-9)
+}
 function landscape(){
  if(!sky.clientWidth)return;
  H=Math.max(270,Math.min(640,round(W*sky.clientHeight/Math.max(1,sky.clientWidth))));
@@ -2335,10 +2340,16 @@ function landscape(){
  }
  for(let i=0;i<1350;i++){let y=D-9+rand()*(H-D+12);rect(ctx,rand()*W,y,rand()*12+1,rand()*2,y<D+17?['#51408c','#9164ba','#392b6c'][i%3]:['#191541','#4a3782','#2e265e'][i%3])}
  for(let i=0;i<75;i++){let x=rand()*W,y=D+rand()*60;if(x>110&&x<380&&y<D+10)continue;let size=2+rand()*10;stone(ctx,x,y,size,size*.7,rockPal)}
- for(let [x,y,h] of [[45,D+7,37],[414,D+1,24],[472,D+9,51],[12,D+34,64],[506,D+37,55],[84,D+23,17]]){
- glow(ctx,x,y-h*.5,h,'#26ceffc4');prism(ctx,x,y,h,7,-7);prism(ctx,x+12,y,h*.7,6,5);prism(ctx,x-12,y,h*.55,6,-9)}
+ const front=[[12,D+34,64],[506,D+37,55]];
+ for(let [x,y,h] of [[45,D+7,37],[414,D+1,24],[472,D+9,51],...front,[84,D+23,17]]){
+ glow(ctx,x,y-h*.5,h,'#26ceffc4');crystalCluster(ctx,x,y,h)}
  oval(ctx,274,D+3,115,9,'#100c34aa');oval(ctx,144,D+2,42,5,'#100c34ba');
- glow(ctx,W/2,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette
+ glow(ctx,W/2,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette;
+ frontCrystals.width=W;frontCrystals.height=76;
+ const mask=frontCrystals.getContext('2d');
+ for(const [x,y,h] of front)crystalCluster(mask,x,y-D+36,h);
+ mask.globalCompositeOperation='source-in';
+ mask.drawImage(themed,0,36-D)
 }
 const pilot=document.createElement('canvas');pilot.width=70;pilot.height=84;
 function suit(a=pilot.getContext('2d'),variant=0){
@@ -3910,6 +3921,7 @@ function groundPets(time){
    p.button.style.height=(petHeight(i)+7)/H*100+'%';
    p.button.style.zIndex=rank+1
  }
+ if(active.length&&frontCrystals.width===W)g.drawImage(frontCrystals,0,D-36);
  for(let k=hearts.length-1;k>=0;k--){
  let heart=hearts[k],u=(time-heart.t)/930;
  if(u>=1){hearts.splice(k,1);continue}if(u<0)continue;
@@ -6924,7 +6936,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release75","2026-12-22","Prismite in full spectrum","Changed [Mining,Cards] Prismite now shifts from rose through gold, green and blue to violet across its facets, including ore icons and mineral cards.","Changed [Refinery,Auction] Prismite bars carry the rainbow gradient through the metal and beveled edges."],
+["release76","2026-12-22","Pets behind the crystals","Changed [Pets,Mining] Pets now walk behind the two front crystal clusters on the left and right edges of the mining field."],
+["7115800","2026-12-22","Prismite in full spectrum","Changed [Mining,Cards] Prismite now shifts from rose through gold, green and blue to violet across its facets, including ore icons and mineral cards.","Changed [Refinery,Auction] Prismite bars carry the rainbow gradient through the metal and beveled edges."],
 ["1356e0e","2026-12-22","Ore and bar markets","Added [Auction] Sell Bars lists each metal separately with ×1, ×10 and Max sales. Bars keep their five-ore value and Double Sale rolls.","Changed [Auction] Sell Ore, Sell Bars and Buy Ore have separate tabs. Sell All only affects the selected material type.","Changed [Mining,Refinery,Auction] All 14 ore icons now show their two-crystal formations in the field, prices, inventory and stats.","Added [Refinery,Auction,Mining] Each bar has its own metal finish and a stamped design inspired by the ore.","Changed [Cards] Mineral cards now show the same formations as the mining field."],
 ["fe3ec6f","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
 ["f5e2d02","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
@@ -7002,7 +7015,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.75';
+const bundledCount=flightLog.length,logCache='stardrift.history.76';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
