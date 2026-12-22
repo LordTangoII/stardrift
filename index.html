@@ -2118,9 +2118,23 @@ function deposit(){
  oreArt.width=184;oreArt.height=168;
  drawFormation(oreArt.getContext('2d'),s.z,s.oreSize,r,h,formation)
 }
+// The same spectrum crosses every facet. Different values preserve the cut.
+const prismiteStops=[
+ ['#ffe6fa','#ffe4ce','#fff9bd','#ccffdb','#bafcff','#ddd5ff','#ffccfa'],
+ ['#ff659c','#ffa352','#fff16a','#60f996','#43e6ff','#8387ff','#ee76ff'],
+ ['#d12a77','#ef6438','#f4b535','#1ac692','#2a9df4','#6234da','#aa32e8'],
+ ['#631659','#a33550','#ad653b','#167e78','#2255a5','#382181','#681589']
+];
+function prismitePalette(c,x,y,X,Y){
+ return prismiteStops.map(colors=>{
+   const ramp=c.createLinearGradient(x,y,X,Y);
+   colors.forEach((color,i)=>ramp.addColorStop(i/(colors.length-1),color));
+   return ramp
+ })
+}
 function drawFormation(c,z,size,r,h,node){
  const {palette,outline,focus,lean,cut}=minerals[z],pairs=deposits[size];
- const [light,bright,mid,dark,ink]=palette;
+ const [,seam,,,ink]=palette;
  oval(c,r,158,r-1,7,'#09082294');
  stone(c,r,158,r-7,Math.max(23,2*h-57),rockPal);
  function crystal(x,y,scale,tilt,flip){
@@ -2129,16 +2143,18 @@ function drawFormation(c,z,size,r,h,node){
    const pts=[];
    for(let j=0;j<outline.length;j+=2)pts.push(point(outline[j],outline[j+1]));
    const center=point(...focus),tip=pts.reduce((a,b)=>a[1]<b[1]?a:b);
+   const [light,bright,mid,dark]=cut==='spectrum'
+     ?prismitePalette(c,tip[0],tip[1]+7*scale,tip[0]+7*scale*flip,y-10*scale):palette;
    if(node)node.tips.push([node.left+tip[0],158-tip[1]]);
    const inset=(p,t)=>p.map((v,i)=>round(v+(center[i]-v)*t));
    poly(c,ink,...pts.flat());
    pts.forEach((a,j)=>{
      const b=pts[(j+1)%pts.length],u=inset(a,.07),v=inset(b,.07);
      const tone=(b[0]-a[0])*flip*.65+(a[1]-b[1])*flip;
-     const color=tone>23?bright:tone>0?mid:dark;
+     const color=cut==='spectrum'?[bright,mid,dark][j]:tone>23?bright:tone>0?mid:dark;
      poly(c,color,...u,...v,...center);
      poly(c,tone>0?light:mid,...u,...v,...inset(b,.23));
-     line(c,...u,...center,tone>0?light+'bb':bright+'88');
+     line(c,...u,...center,cut==='spectrum'?'#ffffff8c':tone>0?light+'bb':bright+'88');
      if(tone>12)line(c,...u,...v,'#fffefa');
      if(['ring','void','bands','sun'].includes(cut)){
        line(c,...inset(a,.38),...inset(b,.38),light);
@@ -2153,7 +2169,6 @@ function drawFormation(c,z,size,r,h,node){
    if(cut==='fire'||cut==='heart')face(light,[-8,11],[0,4],[6,14],[4,0],[-1,-10]);
    if(cut==='ridge'||cut==='star')face(light,[0,14],[2,0],[0,-22],[-2,0]);
    if(cut==='crack')face('#ffcc42',[-5,24],[5,5],[0,0],[4,-21],[-6,1],[0,6]);
-   if(cut==='spectrum') ['#ff658d','#ffe38b','#8affdf','#69baff'].forEach((color,i)=>face(color,[-15,i*3-8],[15,i*3-14],[15,i*3-10],[-15,i*3-5]));
    shine(c,...center,cut==='star'?7:2,light)
  }
  for(const [x,lift,k] of pairs){
@@ -2163,7 +2178,7 @@ function drawFormation(c,z,size,r,h,node){
    crystal(x-(lift<10&&pairs.length===5?18:13),y-2,k*.75,lean[0],-1);
    for(const [u,w,v] of [[-25,12,10],[20,15,14],[-6,17,11],[7,9,7]]){
      stone(c,x+u,y+3,w,v,rockPal);
-     line(c,x+u-w/2,y+3-v,x+u+1,y+2-v,bright)
+     line(c,x+u-w/2,y+3-v,x+u+1,y+2-v,seam)
    }
  }
 }
@@ -2200,7 +2215,8 @@ const barDies=[
 function castIngot(z){
  const el=document.createElement('canvas');el.width=el.height=32;
  const c=el.getContext('2d'),[b,o,p,l]=brush(c);
- const [light,bright,mid,dark,ink]=minerals[z].palette;
+ const {palette,cut}=minerals[z],ink=palette[4];
+ const [light,bright,mid,dark]=cut==='spectrum'?prismitePalette(c,4,21,27,11):palette;
  o(15,26,15,3,'#05061dbb');
  // Front bevel and long cast side.
  p(ink,0,19,4,10,25,2,29,4,31,15,31,19,10,29,0,26);
@@ -2218,9 +2234,6 @@ function castIngot(z){
    const y=x===13?15:9;
    l(x,y,x-1,y+7,dark,2);l(x+1,y,x,y+6,bright);
    l(x-5,y-4,x,y-1,'#ffffffbb')
- }
- if(z===12){
-   ['#ff6594','#ffe38b','#8bffdc','#71baff'].forEach((color,i)=>l(3,17+i*2,8,18+i*2,color,2))
  }
  if(z===1||z===10){l(3,21,6,18,light);l(6,18,6,21,light);l(6,21,9,17,light)}
  if(z===8)p(ink,2,21,6,16,9,21,6,24);
@@ -6911,7 +6924,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release74","2026-12-22","Ore and bar markets","Added [Auction] Sell Bars lists each metal separately with ×1, ×10 and Max sales. Bars keep their five-ore value and Double Sale rolls.","Changed [Auction] Sell Ore, Sell Bars and Buy Ore have separate tabs. Sell All only affects the selected material type.","Changed [Mining,Refinery,Auction] All 14 ore icons now show their two-crystal formations in the field, prices, inventory and stats.","Added [Refinery,Auction,Mining] Each bar has its own metal finish and a stamped design inspired by the ore.","Changed [Cards] Mineral cards now show the same formations as the mining field."],
+["release75","2026-12-22","Prismite in full spectrum","Changed [Mining,Cards] Prismite now shifts from rose through gold, green and blue to violet across its facets, including ore icons and mineral cards.","Changed [Refinery,Auction] Prismite bars carry the rainbow gradient through the metal and beveled edges."],
+["1356e0e","2026-12-22","Ore and bar markets","Added [Auction] Sell Bars lists each metal separately with ×1, ×10 and Max sales. Bars keep their five-ore value and Double Sale rolls.","Changed [Auction] Sell Ore, Sell Bars and Buy Ore have separate tabs. Sell All only affects the selected material type.","Changed [Mining,Refinery,Auction] All 14 ore icons now show their two-crystal formations in the field, prices, inventory and stats.","Added [Refinery,Auction,Mining] Each bar has its own metal finish and a stamped design inspired by the ore.","Changed [Cards] Mineral cards now show the same formations as the mining field."],
 ["fe3ec6f","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
 ["f5e2d02","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
 ["54ed46f","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
@@ -6988,7 +7002,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.74';
+const bundledCount=flightLog.length,logCache='stardrift.history.75';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
