@@ -1811,9 +1811,13 @@ main>section:first-child{position:relative}
 @media(max-width:465px),(min-width:911px) and (max-width:1010px){#nodeStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Mining destinations use the theme's main switches. The second row is a
    single continuous strip with an illuminated underline for the active page. */
-#head.workshop .stationTabs{display:grid;grid-template-columns:1.15fr 1.04fr .84fr;gap:4px;margin:0 0 6px;padding:3px}
-#head.workshop .stationTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:4px 0 6px;line-height:1.15;font-size:12px;white-space:nowrap}
-#head.workshop .stationTabs .icon{display:block;width:32px;height:32px;margin:0;filter:drop-shadow(0 1px 1px #080d32a8)}
+.stationLabels,#head.workshop .stationTabs{display:grid;grid-template-columns:1.13fr 1.04fr .86fr;gap:4px}
+.stationLabels{padding:0 4px 4px;text-align:center;font:750 13px/1.25 system-ui;color:#f2f5ff}
+.stationLabels label{cursor:pointer;white-space:nowrap}
+body[data-ui=explorer] .stationLabels{color:#1a2042;text-shadow:0 1px white}
+#head.workshop .stationTabs{margin:0 0 6px;padding:3px}
+#head.workshop .stationTabs button{display:grid;place-items:center;min-width:0;padding:2px 0 4px}
+#head.workshop .stationTabs .icon{display:block;width:52px;height:52px;margin:0;filter:drop-shadow(0 1px 1px #080d32a8)}
 .mineSections{--signal:var(--rim,#7bf7e4);display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch;background:linear-gradient(180deg,#161934,#0c1028);border:1px solid #515879;border-radius:6px;overflow:hidden;margin-bottom:6px;box-shadow:inset 0 2px 5px #080d2388}
 [data-ui=explorer] .mineSections{--signal:#74f7ff}
 [data-ui=moonfang] .mineSections{--signal:#d9baff}
@@ -1824,18 +1828,26 @@ main>section:first-child{position:relative}
 #head .mineSections button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;left:12%;right:12%;background:var(--signal);box-shadow:0 -1px 7px color-mix(in srgb,var(--signal) 55%,transparent);border-radius:3px 3px 0 0}
 #head .mineSections button:hover{color:white;background-color:#c4eaff13}
 #head .mineSections button:focus-visible{outline:2px solid white;outline-offset:-3px}
-#list .readings canvas[data-art^="tool-"]{width:24px;height:24px}
+#list .readings canvas[data-art^="tool-"]{width:30px;height:30px}
+#list .row .picture:has([data-art^="tool-"]){width:70px;height:70px}
+body[data-ui]:not(.onPlanet) #list .row .picture:has([data-art^="tool-"]) canvas[data-art^="tool-"]{width:76%;height:auto;max-width:76%;max-height:76%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #070e27)}
+#list .row.miningRow{grid-template-columns:auto minmax(0,1fr) auto}
+#list .miningRow .picture{grid-row:1/3}
+#list .miningRow .costs{grid-column:2/-1}
+#list .miningRow .grow{min-width:0}
 @media(max-width:440px){
  #head.workshop:has(.stationTabs){padding:7px 7px 5px}
- #head.workshop .stationTabs{gap:2px}
- #head.workshop .stationTabs button{font-size:clamp(9px,2.85vw,12px)}
- #head.workshop .stationTabs .icon{width:27px;height:27px}
+ #head.workshop .stationTabs,.stationLabels{gap:2px}
+ .stationLabels{font-size:clamp(10px,2.95vw,12px)}
+ #head.workshop .stationTabs .icon{width:46px;height:46px}
  #head .mineSections button{font-size:11px}
+ #list .row .picture:has([data-art^="tool-"]){width:60px;height:60px}
+ #list .miningRow .picture{grid-row:1}
+ #list .miningRow .grow{grid-column:2/-1}
+ #list .miningRow .price{grid-row:2;grid-column:3}
+ #list .miningRow .costs{grid-row:2;grid-column:1/3;padding-right:0}
+ body[data-ui] #list .row.miningRow:after{display:none}
 }
-#list .row .picture:has([data-art^="tool-"]){width:44px;height:44px}
-body[data-ui] #list .row .picture canvas[data-art^="tool-"]{width:34px;height:34px;max-width:80%;max-height:80%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 1px 1px #070e27)}
-body[data-ui=explorer] #list .row:not(.master) .picture canvas[data-art^="tool-"]{width:78%;height:auto}
-@media(max-width:365px){#list .row .picture:has([data-art^="tool-"]){width:38px;height:38px}}
 </style></head><body data-ui="explorer"><canvas id="realmSky" aria-hidden="true"></canvas><canvas id="millSky" aria-hidden="true"></canvas><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -1955,8 +1967,10 @@ function gameIcon(canvas,type,color){
  p('#d05b2d',15,3,28,3,19,13,26,13,8,31,11,20,4,20);p(gold,14,2,27,2,17,12,25,12,9,28,13,17,5,17);p('#fff2a2',15,3,23,3,9,15);shine(c,23,5,2);break;
  case 'cards':
  b(3,7,18,23,shade);b(5,6,17,22,'#5dc7ea');b(7,8,11,19,'#3255ac');b(11,2,18,23,'#fa83bc');b(12,3,16,21,'#ffcfed');b(13,4,14,19,'#633eaa');b(14,5,12,17,'#362966');starArt(c,20,14,6);break;
- case 'gem':case 'core':
- let t=type==='core'?violet:color;
+ case 'core':
+   canvas.width=canvas.height=64;c.translate(32,31);prestigeCrystal(c);break;
+ case 'gem':case 'violetGem':
+ let t=type==='violetGem'?violet:color;
  p(t,16,1,28,13,23,24,16,31,5,17,6,10);p('#15144699',16,30,18,12,28,13,23,24);p('#fff9',6,11,16,1,18,12);p('#ffffff52',6,11,18,12,11,21);
  l(16,2,7,11,white);l(18,12,16,27,'#ffffffab');shine(c,13,10,3);break;
  case 'cat':case 'fox':case 'pup':
@@ -2090,7 +2104,7 @@ function toolSymbol(canvas,key){
  case 'meteorOdds':image('meteor',0,0,33);percent(19,20);break;
  case 'meteorTime':image('meteor',0,0,31);image('clock',15,15,21);break;
  case 'meteorGain':image('meteor',0,0,32);mark('+',mint,31,22);break;
- case 'shards':image('meteor',0,0,29);image('core',15,14,21);break;
+ case 'shards':image('meteor',0,0,29);image('violetGem',15,14,21);break;
  case 'meteor0':case 'meteor1':case 'meteor2':
    image('planet',0,0,30);c.fillStyle=[aqua,fire,gold][+key.at(-1)]+'70';c.globalCompositeOperation='source-atop';c.fillRect(0,0,36,36);c.globalCompositeOperation='source-over';image('meteor',13,13,23);break;
  case 'coreBoost':image('core',0,0,32);percent(19,20);break;
@@ -6706,7 +6720,7 @@ function baseView(){
  put('baseTip',fieldNote||(orbit?'Choose a region to land. Locked regions cost research points.':meteorCount(c)?'Tap the glowing meteors to crack them open for resources, shards and a chance at pets.':hint));
  put('baseActions',actionBtn('gather',icon('pick')+'<span>Gather stone<small>Free · +'+statRate(gatherAmount(c))+' stone per tap</small></span>',false,'primary')+actionBtn('scan',basePortrait('pet',3)+'<span>Scan for a pet<small>'+(c.signal?'Ready in '+Math.ceil(c.signal)+'s':'Spend 2 stone · Find 1 pet')+'</small></span>',c.signal>0,'petScan'));
  $('baseDock').dataset.section=worldTab;
- put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,(i===3?basePortrait('pet',4):icon(['pick','bot','telemetry','','planet','core','meteor'][i]))+name+(i===6?' · '+meteorCount(c)+'/'+meteorCap(c)+' landed':''),false,worldTab===i?'current':'')).join(''));
+ put('baseTabs',colonyTabs.map((name,i)=>actionBtn('tab'+i,(i===3?basePortrait('pet',4):icon(['pick','bot','telemetry','','planet','violetGem','meteor'][i]))+name+(i===6?' · '+meteorCount(c)+'/'+meteorCap(c)+' landed':''),false,worldTab===i?'current':'')).join(''));
  const t=c.type[plot],lv=c.rank[plot],job=c.jobs[plot],d=facilities[t-1];
  let html='',heading=colonyTabs[worldTab];
  const buildBtn=type=>actionBtn('build'+type,lv?'Upgrade':'Build');
@@ -6744,9 +6758,9 @@ function baseView(){
    html=note(!c.research[2]?'Unlock Orbital survey in Research for 2 RP to visit new regions.':'All regions produce together. A Biosphere restores habitat for up to +50% local production.')+
    sites.map(([name,area,cost,perk],i)=>baseRow(basePortrait('world',i),name+' · '+area,perk+(planetOpen(c,planetForSite[i])?'<br><strong style="color:#ffca92">'+meteorCount(c,planetForSite[i])+'/'+meteorCap(c)+' meteors on '+name+'</strong>':'')+'<br>Habitat '+Math.floor(c.life[i])+'% · +'+statRate(c.life[i]/2)+'% output',actionBtn('site'+i,c.open[i]?(i===c.site?'Here':'Land'):cost+' RP',!c.open[i]&&!c.research[2]))).join('')
  }else{
-   html=baseRow('core','Cycle '+c.cycles+' · '+c.essence+' essence',Math.min(n,40)+'/40 building ranks · '+Math.floor(Math.max(...c.life))+'/100% habitat in one region. Build a Biosphere to restore it.',actionBtn('ascend','Ascend',!canAscend(c)))+
+   html=baseRow('violetGem','Cycle '+c.cycles+' · '+c.essence+' essence',Math.min(n,40)+'/40 building ranks · '+Math.floor(Math.max(...c.life))+'/100% habitat in one region. Build a Biosphere to restore it.',actionBtn('ascend','Ascend',!canAscend(c)))+
    note('Gain +25% output per cycle and 1 essence per 40 building ranks. Reset structures, workers, stockpiles and habitats. Keep research, regions, pets, meteors, shards, meteor upgrades and styles. Mining prestige never resets colonies.')+
-   ['Production +20%','Construction speed +20%','Mining ore +10%'].map((v,i)=>baseRow('core',v,'Rank '+c.perks[i]+' · +'+c.perks[i]*[20,20,10][i]+'% now',actionBtn('perk'+i,'1 essence',!c.essence))).join('')
+   ['Production +20%','Construction speed +20%','Mining ore +10%'].map((v,i)=>baseRow('violetGem',v,'Rank '+c.perks[i]+' · +'+c.perks[i]*[20,20,10][i]+'% now',actionBtn('perk'+i,'1 essence',!c.essence))).join('')
  }
  put('baseHeading',heading);put('baseList',html);paint();paintColony()
 }
@@ -6847,7 +6861,7 @@ $('terrain').onclick=e=>{
 };
 // Soundtrack: "Light Between Orbits". No requests, media files or gameplay RNG.
 const audioChannels=[
- ['Master volume',65,'sound'],['Music',40,'planet'],['Ambience',32,'core'],
+ ['Master volume',65,'sound'],['Music',40,'planet'],['Ambience',32,'violetGem'],
  ['Pickaxe taps',32,'pick'],['Node breaks',32,'gem'],['UI clicks',23,'gear'],
  ['Star catches',38,'star'],['Pet sounds',40,'pet1'],['Card drops',36,'cards'],
  ['Upgrades & trading',32,'coin'],['Prestige',50,'core'],['Colony activity',35,'bot']
@@ -7117,7 +7131,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release78","2026-12-22","Mining menu and stat icons","Changed [Mining] Mining Upgrades, Auction House and Refinery now have illustrated buttons in that order.","Changed [Mining,Auction] Upgrade categories and auction modes use a slim row with an illuminated underline for the active choice.","Changed [Mining] All 18 upgrades have distinct pixel icons and title case labels.","Changed [Mining] Trade Contracts is now Ore and Bar Sell Price and shows the current base price bonus.","Changed [Stats] Mining readouts share their upgrade icons, with separate symbols for other node effects.","Changed [Stats] Star, card and meteor readouts in Basic have individual symbols.","Added [Stats] Basic stats now include base pickaxe damage, the price per bar, extra upgrade ranks and permanent unlocks."],
+["release79","2026-12-22","Larger mining icons and the Prestige crystal","Changed [Mining] Larger upgrade symbols sit beside the description and costs. On phones the purchase button shares the cost row.","Changed [Stats] Enlarged the upgrade symbols in Basic stats.","Changed [Mining,Auction,Refinery] Mining Upgrades, Auction House and Refinery now have larger icon buttons with clickable labels above them.","Changed [Prestige,Mining,Stats,Skills,Stars,Pets] Prestige Points use the faceted crystal from the Prestige screen without the orbiting stars."],
+["c2ace88","2026-12-22","Mining menu and stat icons","Changed [Mining] Mining Upgrades, Auction House and Refinery now have illustrated buttons in that order.","Changed [Mining,Auction] Upgrade categories and auction modes use a slim row with an illuminated underline for the active choice.","Changed [Mining] All 18 upgrades have distinct pixel icons and title case labels.","Changed [Mining] Trade Contracts is now Ore and Bar Sell Price and shows the current base price bonus.","Changed [Stats] Mining readouts share their upgrade icons, with separate symbols for other node effects.","Changed [Stats] Star, card and meteor readouts in Basic have individual symbols.","Added [Stats] Basic stats now include base pickaxe damage, the price per bar, extra upgrade ranks and permanent unlocks."],
 ["62adabd","2026-12-22","Around the crystal edges","Fixed [Pets,Mining] Pets stand in front of a crystal when their feet are level with its base or lower.","Fixed [Pets,Mining] Roaming pets behind a crystal walk clear of its edge before changing depth.","Changed [Mining] On short fields the two foreground clusters sit slightly higher so pets have a clear path in front."],
 ["418f17e","2026-12-22","Pets behind the crystals","Changed [Pets,Mining] Pets now walk behind the two front crystal clusters on the left and right edges of the mining field."],
 ["7115800","2026-12-22","Prismite in full spectrum","Changed [Mining,Cards] Prismite now shifts from rose through gold, green and blue to violet across its facets, including ore icons and mineral cards.","Changed [Refinery,Auction] Prismite bars carry the rainbow gradient through the metal and beveled edges."],
@@ -7198,7 +7213,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.78';
+const bundledCount=flightLog.length,logCache='stardrift.history.79';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -8007,6 +8022,13 @@ function prestigePanel(){
  const rank=inventoryTotal(s.pu),next=Math.max(8,s.lv+1);
  return '<section class="novaPanel"><canvas width="320" height="144" id="reactor" aria-label="Prestige core"></canvas><div class="novaLabel">NOVA CORE · '+rank+' RANKS</div><div class="novaReward">+'+points(gain())+' <small>prestige points</small></div><p>Level '+s.lv+' &nbsp; / &nbsp; Level '+next+' earns '+points(gain(next))+' PP</p>'+button('nova',gain()?'✦  Prestige now':'Unlock at level 8',false,!gain())+'</section>'+runSummary()
 }
+// Currency icons share the reactor's crystal. The orbital animation stays in drawCore.
+function prestigeCrystal(c){
+ const [,,p]=brush(c);
+ p('#e9ceff',0,-31,23,0,0,32,-23,0);p('#6346ff',0,-28,20,0,0,29,-20,0);
+ p('#b995ff',0,-28,-20,0,-6,3);p('#ffbeff',0,-28,-6,3,11,-3);p('#4e2db5',-6,3,20,0,0,29);
+ p('#8e6cff',-20,0,-6,3,0,29);shine(c,-7,-5,9,'white')
+}
 function drawCore(t){
  const cv=$('reactor');if(!cv)return;
  const c=cv.getContext('2d'),[b,o,p,l]=brush(c),phase=t*.001;
@@ -8026,16 +8048,16 @@ function drawCore(t){
  }
  glow(c,160,72,54+5*Math.sin(phase*2),'#f368ffcc');
  c.save();c.translate(160,72+Math.sin(phase*2)*3);c.scale(radius/22,radius/22);
- p('#e9ceff',0,-31,23,0,0,32,-23,0);p('#6346ff',0,-28,20,0,0,29,-20,0);
- p('#b995ff',0,-28,-20,0,-6,3);p('#ffbeff',0,-28,-6,3,11,-3);p('#4e2db5',-6,3,20,0,0,29);
- p('#8e6cff',-20,0,-6,3,0,29);shine(c,-7,-5,9,'white');c.restore()
+ prestigeCrystal(c);c.restore()
 }
 function shop(){return tab===2&&skyTab===1?[dyingShop,s.du,'dying','dying']:tab===2?[stellar,s.su,'stars','star']:tab===5?[prestigeShop,s.pu,'pp','core']:[basic,s.up,'credits','coin']}
 let miningPage=0,workshop=0,batch=1,marketMode='sellOre';
 const orePerBar=5;
 function workshopHead(right){
- const buttons=[[0,'upgrades','Mining Upgrades'],[2,'auction','Auction House'],[1,'refinery','Refinery']].map(([i,art,name])=>
-   '<button data-do="workshop'+i+'" aria-pressed="'+(workshop===i)+'" class="'+(workshop===i?'selected':'')+'">'+icon('tool-'+art)+name+'</button>').join('');
+ const destinations=[[0,'upgrades','Mining Upgrades'],[2,'auction','Auction House'],[1,'refinery','Refinery']];
+ const labels=destinations.map(([i,,name])=>'<label for="station'+i+'">'+name+'</label>').join('');
+ const buttons=destinations.map(([i,art,name])=>
+   '<button id="station'+i+'" aria-label="'+name+'" data-do="workshop'+i+'" aria-pressed="'+(workshop===i)+'" class="'+(workshop===i?'selected':'')+'">'+icon('tool-'+art)+'</button>').join('');
  const qty='<div class="tabs">'+[1,10,999].map(n=>'<button data-do="batch'+n+'" class="'+(n===batch?'selected':'')+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
  const caption=workshop===1?'5 ore → 1 bar':fmt(inventoryTotal(s.ores))+' ore · '+fmt(inventoryTotal(s.bars))+' bars';
  const choices=workshop===2?[['market-sellOre','Sell Ore'],['market-sellBar','Sell Bars'],['market-buyOre','Buy Ore']]:
@@ -8043,7 +8065,7 @@ function workshopHead(right){
  const active=workshop===2?'market-'+marketMode:'minePage'+miningPage;
  const pages=workshop===1?'':'<div class="mineSections" role="group" aria-label="'+(workshop===2?'Auction mode':'Upgrade category')+'">'+
    choices.map(([action,name])=>'<button data-do="'+action+'" aria-pressed="'+(action===active)+'">'+name+'</button>').join('')+'</div>';
- return '<div class="tabs workTabs stationTabs" role="group" aria-label="Mining">'+buttons+'</div>'+pages+'<div class="title"><b>'+caption+'</b>'+(workshop?qty:right)+'</div>'
+ return '<div class="stationLabels">'+labels+'</div><div class="tabs workTabs stationTabs" role="group" aria-label="Mining">'+buttons+'</div>'+pages+'<div class="title"><b>'+caption+'</b>'+(workshop?qty:right)+'</div>'
 }
 // Keep purchased ore above the expected return of refining and reselling it.
 const buyPremium=()=>Math.max(15,Math.floor((100+2*s.up[12])*(100+s.up[13])/100)-99);
