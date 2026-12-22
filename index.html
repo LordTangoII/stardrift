@@ -2084,7 +2084,8 @@ function ensureDeposit(){if(oreKey!==s.z*10+s.oreSize)deposit()}
 function deposit(){
  const {palette,outline,focus,lean,cut}=minerals[s.z],pairs=deposits[s.oreSize];
  const r=[0,45,60,71,0,88][s.oreSize],h=[0,39,49,59,0,73][s.oreSize];
- formation={x:184+r,h,r,tips:[]};
+ const x=W/2,left=x-r;
+ formation={x,left,minerX:left-33,h,r,tips:[]};
  oreKey=s.z*10+s.oreSize;
  oreArt.width=184;oreArt.height=168;
  const c=oreArt.getContext('2d'),[light,bright,mid,dark,ink]=palette;
@@ -2096,7 +2097,7 @@ function deposit(){
    const pts=[];
    for(let j=0;j<outline.length;j+=2)pts.push(point(outline[j],outline[j+1]));
    const center=point(...focus),tip=pts.reduce((a,b)=>a[1]<b[1]?a:b);
-   formation.tips.push([184+tip[0],158-tip[1]]);
+   formation.tips.push([left+tip[0],158-tip[1]]);
    const inset=(p,t)=>p.map((v,i)=>round(v+(center[i]-v)*t));
    poly(c,ink,...pts.flat());
    pts.forEach((a,j)=>{
@@ -2217,7 +2218,7 @@ function landscape(){
  for(let [x,y,h] of [[45,D+7,37],[414,D+1,24],[472,D+9,51],[12,D+34,64],[506,D+37,55],[84,D+23,17]]){
  glow(ctx,x,y-h*.5,h,'#26ceffc4');prism(ctx,x,y,h,7,-7);prism(ctx,x+12,y,h*.7,6,5);prism(ctx,x-12,y,h*.55,6,-9)}
  oval(ctx,274,D+3,115,9,'#100c34aa');oval(ctx,144,D+2,42,5,'#100c34ba');
- glow(ctx,270,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette
+ glow(ctx,W/2,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette
 }
 const pilot=document.createElement('canvas');pilot.width=70;pilot.height=84;
 function suit(a=pilot.getContext('2d'),variant=0){
@@ -3000,7 +3001,7 @@ function scatter(broken,now){
  for(let j=0;j<(broken?42:8);j++){
    const h=broken?14+Math.random()*formation.h*1.45:47;
    const vy=Math.random()*(broken?205:145);
-   dust.push({start:now,x:broken?formation.x+(Math.random()-.5)*formation.r:200,h,vy,accel,
+   dust.push({start:now,x:broken?formation.x+(Math.random()-.5)*formation.r:formation.minerX+49,h,vy,accel,
      vx:(Math.random()-.5)*(broken?580:250),size:broken?3+Math.random()*5:2,
      life:(vy+Math.sqrt(vy*vy+2*accel*h))/accel,col:(s.titanium?silver:fragments)[j%3],kind:j%3})
  }
@@ -4127,7 +4128,7 @@ function draw(time){
  if(s.radiated)glow(g,cx,D-rise,1.6*r,'#8cff42ad');
  if(s.gleaming)glow(g,cx,D-rise,1.5*r,'#f9b440c7');
  if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';glow(g,cx,D-rise,1.4*r,'#cdefffad')}
- g.drawImage(oreArt,184+round(3*k),D-158+round(2*k));
+ g.drawImage(oreArt,formation.left+round(3*k),D-158+round(2*k));
  if(s.titanium)g.restore();
  for(const [i,[x,y]] of formation.tips.entries()){
    const n=1.5+Math.sin(time*.003+i*2.4)*2;
@@ -4148,8 +4149,8 @@ function draw(time){
  if(s.radiated){radiation(g,cx,D-rise,r,time);radIcon(g,cx,D-rise,round(r*.16))}
  }
  flyDebris(time);
- miner(151,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
- if(k&&s.look[2]!==4)glow(g,197,D-46,29,'#dfffffb0');
+ miner(formation.minerX,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
+ if(k&&s.look[2]!==4)glow(g,formation.minerX+46,D-46,29,'#dfffffb0');
  for(let j=0;j<34;j++){
  let u=(time*.00017+j*.371)%1,x=(j*113+Math.sin(time*.001+j)*8+W)%W;
  g.globalAlpha=Math.sin(u*Math.PI)*.76;rect(g,x,D+6-u*86,1+j%2,1+j%2,'#a7f8ff')}
@@ -6787,7 +6788,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release69","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
+["release70","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
+["c888046","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
 ["cffe30e","2026-12-22","Crownvale reforged","Fixed [Cosmetics,Mining] Dawnblade stays sharp as it swings.","Changed [Cosmetics,Mining] Forged silver frames, royal banners and gold fittings adorn the knight interface.","Changed [Cosmetics] Crownvale has a clifftop castle at the edge of the valley, new trees and a clearer view of the windmill.","Added [Cosmetics] A rare red dragon flies over Crownvale.","Fixed [Cosmetics] The Abyss Kraken now uses cached animation frames to reduce slowdowns."],
 ["fe9be42","2026-12-22","Crownvale","Added [Cosmetics,Mining,Auction] Crown Knight grants +30% pickaxe damage and +20% ore and bar sell price.","Added [Cosmetics,Mining,Auction] Baby Dragon grants +5% pickaxe damage and +5% ore and bar sell price.","Added [Cosmetics,Auction] Dawnblade grants +5% ore and bar sell price.","Added [Cosmetics] Equip the Medieval UI for royal banners, a castle crest and gilded shields.","Added [Cosmetics,Skills] Visit Crownvale in the Medieval background with waving pennants, birds and a turning windmill."],
 ["1eb625a","2026-12-21","Remember upgrade quantity","Changed [Cosmetics,Skills] The Abyss reef now mixes branching staghorn, sea fans, layered plates, brain coral and finger coral.","Fixed [Mining,Stars,Prestige] Your upgrade quantity (×1, ×10 or Max) now stays selected through prestige and reloading."],
@@ -6859,7 +6861,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.69';
+const bundledCount=flightLog.length,logCache='stardrift.history.70';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7346,7 +7348,7 @@ function sellPrice(z){
 
 const experience=()=>precise((1+s.up[10]/1000)*skillBonus(3)*(1+s.z)*(1+.75*s.pu[2])*(1+s.su[7]*.3)*bonus(2)*(1+perk('xp'))*(1+petPower(1)*.001));
 const starTime=()=>33*.88**s.su[1]*.95**s.pu[4]/(1+perk('speed'))/skillBonus(5,.08)/(1+stagePower(2)*.0001)/(1+.0005*s.starCards[0]*cardScale()),starYield=()=>precise(((1+perk('stars'))*skillBonus(2))*(1+s.su[0])*(1+s.pu[3])*(1+petPower(2)*.001)*(1+.01*s.starCards[0]*cardScale())),triple=()=>s.su[3]*4;
-function float(a,c){particles.push({a,c,t:performance.now(),x:248+Math.random()*48})}
+function float(a,c){particles.push({a,c,t:performance.now(),x:W/2-24+Math.random()*48})}
 function applyPlayerLevels(offline=false){
  while(s.xp>=need()){
    s.xp=precise(s.xp-need());s.lv++;s.highest=Math.max(s.highest,s.lv);petEvent(1,offline);if(!offline)reactions[1]=performance.now();
@@ -7378,11 +7380,11 @@ function drawAlchemy(time){
  while(bottles.length&&time-bottles[0]>=bottleMS)bottles.shift();
  for(let shot of bottles){
  const u=Math.max(0,Math.min(1,(time-shot)/bottleMS));
- const dx=formation.x-180,dy=formation.h-43;
- const x=180+dx*u,y=D-43-dy*u-174*u*(1-u);
+ const origin=formation.minerX+29,dx=formation.x-origin,dy=formation.h-43;
+ const x=origin+dx*u,y=D-43-dy*u-174*u*(1-u);
  for(let j=1;j<6;j++){
  let a=u-j*.035;if(a<0)break;
- rect(g,180+dx*a+Math.sin(j*6+u*17)*4,D-43-dy*a-174*a*(1-a),3,3,j%2?'#c5ff5c':'#77fac5')}
+ rect(g,origin+dx*a+Math.sin(j*6+u*17)*4,D-43-dy*a-174*a*(1-a),3,3,j%2?'#c5ff5c':'#77fac5')}
  g.save();g.translate(round(x),round(y));g.rotate(Math.round(u*4)*Math.PI/2);implement(g,4,-9,17,time,0);g.restore()
  }
  for(let i=splashes.length-1;i>=0;i--){
