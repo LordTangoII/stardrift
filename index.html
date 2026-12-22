@@ -374,7 +374,8 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .costs .supplyCost button:hover{background:#473122;border-color:#ffcc84}
 .supplyCost strong{margin-right:3px}
 .marketModes button[aria-pressed=true]{color:#84ffe4;background:#20475d;box-shadow:inset 0 -2px #64e9dc}
-.marketModes button[data-do=marketBuy][aria-pressed=true]{color:#ffe6a2;background:#573f27;box-shadow:inset 0 -2px #ffc362}
+.marketModes{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.marketModes button[data-do=market-buyOre][aria-pressed=true]{color:#ffe6a2;background:#573f27;box-shadow:inset 0 -2px #ffc362}
 #dock:has(.workshop) #list{padding:11px;gap:9px}
 .row.miningRow{display:grid;grid-template-columns:auto 1fr auto;gap:6px 9px;min-height:0;max-height:none;flex:none;padding:10px}
 .miningRow .picture{width:36px;height:37px}.miningRow .picture canvas{width:32px;height:32px}
@@ -1946,6 +1947,7 @@ function gameIcon(canvas,type,color){
  }
 }
 function sprite(c,type,color='#64eaff'){
+ if(type==='mineral'||type==='ingot')return materialIcon(c,+c.dataset.i,type==='ingot');
  if(type==='bar'){
    const [b,,p]=brush(c.getContext('2d'));
    p('#090f27',0,10,6,4,15,4,18,10,12,15,1,15);
@@ -2109,13 +2111,16 @@ const minerX=112; // Leave room for the widest formation and the equipped tool.
 let oreKey=-1,formation;
 function ensureDeposit(){if(oreKey!==s.z*10+s.oreSize)deposit()}
 function deposit(){
- const {palette,outline,focus,lean,cut}=minerals[s.z],pairs=deposits[s.oreSize];
  const r=[0,45,60,71,0,88][s.oreSize],h=[0,39,49,59,0,73][s.oreSize];
  const x=W/2,left=x-r;
  formation={x,left,impactX:left+19,h,r,tips:[]};
  oreKey=s.z*10+s.oreSize;
  oreArt.width=184;oreArt.height=168;
- const c=oreArt.getContext('2d'),[light,bright,mid,dark,ink]=palette;
+ drawFormation(oreArt.getContext('2d'),s.z,s.oreSize,r,h,formation)
+}
+function drawFormation(c,z,size,r,h,node){
+ const {palette,outline,focus,lean,cut}=minerals[z],pairs=deposits[size];
+ const [light,bright,mid,dark,ink]=palette;
  oval(c,r,158,r-1,7,'#09082294');
  stone(c,r,158,r-7,Math.max(23,2*h-57),rockPal);
  function crystal(x,y,scale,tilt,flip){
@@ -2124,7 +2129,7 @@ function deposit(){
    const pts=[];
    for(let j=0;j<outline.length;j+=2)pts.push(point(outline[j],outline[j+1]));
    const center=point(...focus),tip=pts.reduce((a,b)=>a[1]<b[1]?a:b);
-   formation.tips.push([left+tip[0],158-tip[1]]);
+   if(node)node.tips.push([node.left+tip[0],158-tip[1]]);
    const inset=(p,t)=>p.map((v,i)=>round(v+(center[i]-v)*t));
    poly(c,ink,...pts.flat());
    pts.forEach((a,j)=>{
@@ -2161,6 +2166,78 @@ function deposit(){
      line(c,x+u-w/2,y+3-v,x+u+1,y+2-v,bright)
    }
  }
+}
+// One cached specimen per zone, shared by inventory icons and mineral cards.
+const mineralSamples=[],ingots=[];
+function mineralSample(z){
+ if(!mineralSamples[z]){
+   const sample=document.createElement('canvas');
+   sample.width=sample.height=90;
+   const c=sample.getContext('2d');
+   c.translate(0,-73);drawFormation(c,z,1,45,39);
+   mineralSamples[z]=sample
+ }
+ return mineralSamples[z]
+}
+// Die marks in zone order: spear, flame, steps, sunstone, lozenge, leaf,
+// heart, star, hollow diamond, wing, fault, frost, prism and solar disc.
+const barDies=[
+ ['00100','01110','01110','01110','00100','00100','00100'],
+ ['00010','00110','10100','11101','11111','01110','00100'],
+ ['00011','00011','01111','01100','11100','11000','11000'],
+ ['00100','01110','11011','10001','11011','01110','00100'],
+ ['00100','01110','11111','11111','01110','01110','00100'],
+ ['00001','00111','01101','11011','10110','01100','10000'],
+ ['00000','01010','11111','11111','01110','00100','00000'],
+ ['00100','00100','01110','11111','01110','00100','00100'],
+ ['00100','01010','10001','10001','10001','01010','00100'],
+ ['00011','01111','11100','11111','11000','11110','10000'],
+ ['00011','00110','01100','11111','00110','01100','11000'],
+ ['00100','10101','01110','00100','01110','10101','00100'],
+ ['00100','00100','01010','01010','10001','11111','00000'],
+ ['00100','10101','01110','11111','01110','10101','00100']
+];
+function castIngot(z){
+ const el=document.createElement('canvas');el.width=el.height=32;
+ const c=el.getContext('2d'),[b,o,p,l]=brush(c);
+ const [light,bright,mid,dark,ink]=minerals[z].palette;
+ o(15,26,15,3,'#05061dbb');
+ // Front bevel and long cast side.
+ p(ink,0,19,4,10,25,2,29,4,31,15,31,19,10,29,0,26);
+ p(mid,1,20,5,11,12,14,10,27,1,25);
+ p(dark,10,26,12,14,27,5,30,17);
+ p(mid,11,23,13,15,27,6,29,14);
+ p(light,2,19,5,12,10,14,9,19);
+ p(bright,2,21,4,16,9,17,9,23);
+ l(2,24,9,26,dark);l(2,21,8,23,light);
+ p(bright,5,11,24,3,28,5,11,15);
+ p(light,5,11,24,3,27,4,10,13);
+ l(5,11,23,4,'#fffef4');l(11,15,27,6,light);l(11,25,29,17,bright);
+ // Polished bands surround the recessed stamp.
+ for(const x of [13,24]){
+   const y=x===13?15:9;
+   l(x,y,x-1,y+7,dark,2);l(x+1,y,x,y+6,bright);
+   l(x-5,y-4,x,y-1,'#ffffffbb')
+ }
+ if(z===12){
+   ['#ff6594','#ffe38b','#8bffdc','#71baff'].forEach((color,i)=>l(3,17+i*2,8,18+i*2,color,2))
+ }
+ if(z===1||z===10){l(3,21,6,18,light);l(6,18,6,21,light);l(6,21,9,17,light)}
+ if(z===8)p(ink,2,21,6,16,9,21,6,24);
+ if(z===3||z===13)shine(c,6,20,3,light);
+ p(dark,14,15,22,11,22,19,14,23);
+ l(14,23,22,19,mid);
+ const die=barDies[z];
+ for(const offset of [1,0])die.forEach((row,y)=>{
+   for(let x=0;x<5;x++)if(row[x]==='1')b(16+x,14+y-Math.floor(x/2)+offset,1,1,offset?ink:light)
+ });
+ shine(c,9,10,2,'#fffefa');return el
+}
+function materialIcon(el,z,bar){
+ const source=bar?(ingots[z]??=castIngot(z)):mineralSample(z);
+ el.width=el.height=32;
+ const c=el.getContext('2d');
+ c.imageSmoothingQuality='high';c.drawImage(source,0,0,32,32)
 }
 const nebula=document.createElement('canvas'),starfield=document.createElement('canvas'),boulders=[];
 function drift(time){
@@ -6834,7 +6911,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release73","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
+["release74","2026-12-22","Ore and bar markets","Added [Auction] Sell Bars lists each metal separately with ×1, ×10 and Max sales. Bars keep their five-ore value and Double Sale rolls.","Changed [Auction] Sell Ore, Sell Bars and Buy Ore have separate tabs. Sell All only affects the selected material type.","Changed [Mining,Refinery,Auction] All 14 ore icons now show their two-crystal formations in the field, prices, inventory and stats.","Added [Refinery,Auction,Mining] Each bar has its own metal finish and a stamped design inspired by the ore.","Changed [Cards] Mineral cards now show the same formations as the mining field."],
+["fe3ec6f","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
 ["f5e2d02","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
 ["54ed46f","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
 ["57f68de","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
@@ -6910,7 +6988,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.73';
+const bundledCount=flightLog.length,logCache='stardrift.history.74';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7742,15 +7820,15 @@ function drawCore(t){
  p('#8e6cff',-20,0,-6,3,0,29);shine(c,-7,-5,9,'white');c.restore()
 }
 function shop(){return tab===2&&skyTab===1?[dyingShop,s.du,'dying','dying']:tab===2?[stellar,s.su,'stars','star']:tab===5?[prestigeShop,s.pu,'pp','core']:[basic,s.up,'credits','coin']}
-let miningPage=0,workshop=0,batch=1,buyMode=false;
+let miningPage=0,workshop=0,batch=1,marketMode='sellOre';
 const orePerBar=5;
 function workshopHead(right){
  const buttons=['Mining Upgrades','Refinery','Auction House'].map((name,i)=>'<button data-do="workshop'+i+'" class="'+(workshop===i?'selected':'')+'">'+name+'</button>').join('');
  const qty='<div class="tabs">'+[1,10,999].map(n=>'<button data-do="batch'+n+'" class="'+(n===batch?'selected':'')+'">'+(n===999?'Max':'×'+n)+'</button>').join('')+'</div>';
  const caption=workshop===1?'5 ore → 1 bar':fmt(inventoryTotal(s.ores))+' ore · '+fmt(inventoryTotal(s.bars))+' bars';
- const modes='<div class="tabs marketModes"><button data-do="marketSell" aria-pressed="'+!buyMode+'">Sell</button><button data-do="marketBuy" aria-pressed="'+buyMode+'">Buy</button></div>';
+ const modes='<div class="tabs marketModes">'+[['sellOre','Sell Ore'],['sellBar','Sell Bars'],['buyOre','Buy Ore']].map(([mode,label])=>'<button data-do="market-'+mode+'" aria-pressed="'+(marketMode===mode)+'">'+label+'</button>').join('')+'</div>';
  const pages=workshop?'':'<div class="skyPages minePages">'+['Pickaxe','Other','Permanent'].map((name,i)=>'<button data-do="minePage'+i+'" aria-pressed="'+(i===miningPage)+'">'+name+'</button>').join('')+'</div>';
- return '<div class="tabs workTabs">'+buttons+'</div>'+pages+'<div class="title">'+(workshop===2?modes:'<b>'+caption+'</b>')+(workshop?qty:right)+'</div>'
+ return '<div class="tabs workTabs">'+buttons+'</div>'+pages+(workshop===2?modes:'')+'<div class="title"><b>'+caption+'</b>'+(workshop?qty:right)+'</div>'
 }
 // Keep purchased ore above the expected return of refining and reselling it.
 const buyPremium=()=>Math.max(15,Math.floor((100+2*s.up[12])*(100+s.up[13])/100)-99);
@@ -7781,29 +7859,30 @@ function luckyUnits(n,chance){
  if(p>0)while((n-=1+Math.floor(Math.log(1-Math.random())/Math.log1p(-p)))>=0)wins++;
  return wins
 }
+const saleUnit=(z,bars)=>sellPrice(z)*(bars?orePerBar:1);
 function marketQuote(z,refine){
- const buy=!refine&&buyMode,locked=buy&&!(s.runNodes[z]>0);
- const unit=refine?orePerBar:buy?oreBuyPrice(z):sellPrice(z);
- let available=refine?Math.floor(s.ores[z]/unit):s.ores[z];
+ const buy=!refine&&marketMode==='buyOre',bars=!refine&&marketMode==='sellBar',locked=buy&&!(s.runNodes[z]>0);
+ const unit=refine?orePerBar:buy?oreBuyPrice(z):saleUnit(z,bars);
+ let available=refine?Math.floor(s.ores[z]/unit):bars?s.bars[z]:s.ores[z];
  if(buy){
    available=locked?0:Math.min(Number.MAX_SAFE_INTEGER-s.ores[z],Math.floor(s.credits/unit));
    // Correct division roundoff at an exact batch boundary.
    if(!locked&&Number.isSafeInteger(s.ores[z]+available+1)&&precise((available+1)*unit)<=s.credits)available++;
  }
  const n=batch===999?available:Math.min(batch,available);
- return {buy,locked,unit,n,total:precise(n*unit)}
+ return {buy,bars,locked,unit,n,total:precise(n*unit)}
 }
 function exchange(z,mode){
  const refine=mode==='refine';
- if(workshop!==(refine?1:2)||(!refine&&buyMode!==(mode==='buyOre')))return;
- const {buy,n,total}=marketQuote(z,refine);
+ if(tab!==0||!zones[z]||workshop!==(refine?1:2)||(!refine&&marketMode!==mode))return;
+ const {buy,bars,unit,n,total}=marketQuote(z,refine);
  if(!Number.isSafeInteger(n)||n<=0||total<=0||(buy&&total>s.credits))return;
- s.ores[z]+=refine?-total:buy?n:-n;
+ if(bars)s.bars[z]-=n;else s.ores[z]+=refine?-total:buy?n:-n;
  const wins=buy?0:luckyUnits(n,s.up[refine?12:13]);
- const payout=precise(total+wins*sellPrice(z));
+ const payout=precise(total+wins*unit);
  if(refine)s.bars[z]+=n+2*wins;
  else s.credits=precise(s.credits+(buy?-total:payout));
- const item=(refine?n+2*wins:n)+' '+zones[z][2];
+ const item=(refine?n+2*wins:n)+' '+zones[z][2]+(bars?(n===1?' bar':' bars'):'');
  toast((refine?'Forged '+item+' bars':(buy?'Bought ':'Sold ')+item+(buy?' • −':' • +')+valueText(payout)+' credits')+(wins?' · '+wins+(refine?' triple':' double'):''));
  playSound(9);render();save()
 }
@@ -7811,7 +7890,7 @@ function stockPlan(mode){
  const craft=mode==='craftAll',bars=mode==='sellBars';
  const amounts=(bars?s.bars:s.ores).map(q=>craft?Math.floor(q/orePerBar):q);
  const count=inventoryTotal(amounts);
- const credits=craft?0:precise(amounts.reduce((sum,n,z)=>sum+n*sellPrice(z)*(bars?orePerBar:1),0));
+ const credits=craft?0:precise(amounts.reduce((sum,n,z)=>sum+n*saleUnit(z,bars),0));
  return {amounts,count,credits}
 }
 function stockAction(mode){
@@ -7822,14 +7901,14 @@ function stockAction(mode){
 }
 function exchangeAll(mode){
  const craft=mode==='craftAll',bars=mode==='sellBars';
- if(tab!==0||(craft?workshop!==1:workshop!==2||buyMode))return;
+ if(tab!==0||(craft?workshop!==1:workshop!==2||marketMode!==(bars?'sellBar':'sellOre')))return;
  const {amounts,count,credits}=stockPlan(mode);
  if(!count)return;
  let extra=0;
  amounts.forEach((n,z)=>{
    const wins=luckyUnits(n,s.up[craft?12:13]);
    if(craft){s.ores[z]-=n*orePerBar;s.bars[z]+=n+2*wins;extra+=2*wins}
-   else{(bars?s.bars:s.ores)[z]-=n;extra+=wins*sellPrice(z)*(bars?orePerBar:1)}
+   else{(bars?s.bars:s.ores)[z]-=n;extra+=wins*saleUnit(z,bars)}
  });
  if(!craft)s.credits=precise(s.credits+credits+extra);
  toast(craft?'Forged '+fmt(count+extra)+' bars · '+fmt(extra)+' extra':'Sold '+fmt(count)+(bars?' bars':' ore')+' • +'+valueText(precise(credits+extra))+' credits'+(extra?' incl. double sales':''));
@@ -7838,15 +7917,17 @@ function exchangeAll(mode){
 function warehouse(refine){
  let rows='';
  for(let z=0;z<zones.length;z++){
-   const [place,,name]=zones[z],{buy,locked,unit,n,total}=marketQuote(z,refine);
+   const [place,,name]=zones[z],{buy,bars,locked,unit,n,total}=marketQuote(z,refine);
+   const stock=bars?s.bars[z]:s.ores[z],kind=bars?'ingot':'mineral';
    const action=refine?'Craft '+n+'<small>'+total+' ore</small>':(buy?'Buy ':'Sell ')+n+'<small>'+(buy?'−':'+')+valueText(total)+' cr</small>';
-   const empty=refine?'Need 5 ore':locked?'Mine first':buy?'Low funds':'No ore';
-   const status=refine?'<span>'+icon('bar',z)+s.bars[z]+' bars</span>':'<span>'+icon('coin')+valueText(unit)+' each</span>';
-   rows+='<article class="stock '+(locked||(z>furthest()&&!s.ores[z])?'unknown':'')+'" style="--tone:'+hues[z]+'"><div class="stockArt">'+icon(refine?'bar':'gem',z)+'</div><div class="grow"><small>'+place+'</small><h3>'+name+'</h3><div class="stockLine"><span>'+icon('gem',z)+s.ores[z]+' ore</span>'+status+'</div></div>'+
-      button((refine?'refine':buy?'buyOre':'sellOre')+z,n?action:empty,false,!n)+'</article>'
+   const empty=refine?'Need 5 ore':locked?'Mine first':buy?'Low funds':bars?'No bars':'No ore';
+   const status=refine?'<span>'+icon('ingot',z)+s.bars[z]+' bars</span>':'<span>'+icon('coin')+valueText(unit)+' each</span>';
+   rows+='<article class="stock '+(locked||(z>furthest()&&!stock)?'unknown':'')+'" style="--tone:'+hues[z]+'"><div class="stockArt">'+icon(refine?'ingot':kind,z)+'</div><div class="grow"><small>'+place+'</small><h3>'+name+'</h3><div class="stockLine"><span>'+icon(kind,z)+stock+(bars?' bars':' ore')+'</span>'+status+'</div></div>'+
+      button((refine?'refine':marketMode)+z,n?action:empty,false,!n)+'</article>'
  }
- const actions=refine?stockAction('craftAll'):buyMode?'':stockAction('sellOreAll')+stockAction('sellBars');
- return actions+note(refine?'Craft All uses every set of 5 matching ore. Keep leftovers. '+s.up[12]+'% triple chance per craft.':buyMode?'Mine each ore once per prestige to unlock it. Buy prices are '+buyPremium()+'% above sell prices (15% minimum, adjusted for crafting and sale chances).':'Each bar sells for 5 matching ore. Base payouts shown • '+s.up[13]+'% double chance per unit.')+rows
+ const buyMode=marketMode==='buyOre';
+ const actions=refine?stockAction('craftAll'):buyMode?'':stockAction(marketMode==='sellBar'?'sellBars':'sellOreAll');
+ return actions+note(refine?'Craft All uses every set of 5 matching ore. Keep leftovers. '+s.up[12]+'% triple chance per craft.':buyMode?'Mine each ore once per prestige to unlock it. Buy prices are '+buyPremium()+'% above sell prices (15% minimum, adjusted for crafting and sale chances).':(marketMode==='sellBar'?'1 bar is worth 5 matching ore. ':'')+'Max sells one type. Base payouts shown · '+s.up[13]+'% double chance per unit.')+rows
 }
 // Match the increasing zone goals with larger batches of early gear levels.
 const miningMilestones=[3,8,15,25,38,55,75,100];
@@ -7866,7 +7947,7 @@ function recipe(i,lv){
 function resource(key){
  if(key==='credits')return {stock:s,index:key,label:'Credits',art:icon('coin')};
  const index=Number(key.slice(4)),bar=key.startsWith('bars');
- return {stock:bar?s.bars:s.ores,index,label:zones[index][2]+(bar?' bars':' ore'),art:icon(bar?'bar':'gem',index)}
+ return {stock:bar?s.bars:s.ores,index,label:zones[index][2]+(bar?' bars':' ore'),art:icon(bar?'ingot':'mineral',index)}
 }
 function enough(key,amount){const {stock,index}=resource(key);return stock[index]>=amount}
 function miningPayment(required){
@@ -8051,7 +8132,7 @@ function updateStarCounters(){
    put('fallStatus',left>0?'Starfall cooldown · '+left+'s':s.fallQueue?'Starfall · '+s.fallQueue+' incoming':'')
  }
 }
-function scene(){clearAttacks();debris=[];bottles.length=splashes.length=dust.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore+'<b id="oreSize"></b>');landscape();paint()}
+function scene(){clearAttacks();debris=[];bottles.length=splashes.length=dust.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('mineral',s.z)+ore+'<b id="oreSize"></b>');landscape();paint()}
 function furthest(){
  let i=0;
  while(i<goals.length&&s.runNodes[i]>=zoneGoal(i))i++;
@@ -8224,13 +8305,11 @@ function drawSpecimen(el,i){
  glow(c,x,31,35,'#fd9ead96');oMoon();
  function oMoon(){oval(c,x,31,16,16,'#ffa390');oval(c,x+3,34,13,12,'#df6888');for(let j=-16;j<16;j++)rect(c,x+j,31-j*.3,1,2,'#ffca9c');if(i%3===0)line(c,x-28,41,x+28,22,'#ffdeba',2)}
  for(let k=0;k<12;k++)stone(c,k*17,87,21,18+(k*13+i*3)%22,rockPal);
- rect(c,0,80,180,10,'#201638');glow(c,90,51,68,'#48dfffab');
- for(let j=3;j>=0;j--)for(let sign of j?[-1,1]:[1]){
- if(j===3&&i%2)continue;
- prism(c,90+sign*j*11,81,68-j*(11+i%4),13-j*2,sign*j*(6+i%4)+i%7-3,j)
- }
- for(let k=0;k<7;k++)stone(c,43+k*16,86,14,7+(k*17)%9,rockPal);
- shine(c,84,25,4);shine(c,108,53,3);el.style.filter='hue-rotate('+zones[i][4]+'deg)'
+ rect(c,0,80,180,10,'#201638');
+ const skyLayer=document.createElement('canvas');
+ tint(el,skyLayer,zones[i][4]);c.drawImage(skyLayer,0,0);
+ glow(c,90,51,68,minerals[i].palette[1]+'ab');
+ c.drawImage(mineralSample(i),45,-4)
 }
 function portrait(el,i,album=collection){
  const c=el.getContext('2d'),[b,o,p,l]=brush(c);
@@ -8381,7 +8460,7 @@ function completion(){
 }
 function statIcon(label){
  const zone=zones.findIndex(z=>z[0]===label),pet=petNames.indexOf(label);
- if(zone>=0)return icon('gem',zone);
+ if(zone>=0)return icon('mineral',zone);
  if(pet>=0)return icon('pet'+pet);
  const key=[[/gleaming/i,'prism'],[/card|drop/i,'cards'],[/pet/i,'pet1'],[/prestige/i,'core'],[/cosmetic/i,'cosmetics'],[/skill/i,'skills'],[/pickaxe/i,'pick'],[/critical/i,'bolt'],[/sale/i,'coin'],[/drone|automation/i,'bot'],[/dying|5×/i,'dying'],[/interval|speed|respawn/i,'clock'],[/star|flare/i,'star'],[/zone/i,'planet'],[/level|XP/i,'telemetry']].find(([re])=>re.test(label));
  return icon(key?.[1]||'gem')
@@ -8417,7 +8496,7 @@ function render(){
  if(!$('scenery').open)displaySky(s.pageSky);
  dirty=false;hud();showMail();if(mailDirty){mailDirty=false;save()}
  $('sound').setAttribute('aria-pressed',s.sound);$('sound').title=s.sound?'Mute audio':'Enable music and sound';
- put('sound',icon(s.sound?'sound':'mute'));put('damageIcon',controlArt(2));put('droneIcon',controlArt(1));put('creditIcon',icon('gem',s.z));put('starIcon',icon('star'));put('auto',icon('pick')+'Auto '+(!s.up[15]?'🔒':s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
+ put('sound',icon(s.sound?'sound':'mute'));put('damageIcon',controlArt(2));put('droneIcon',controlArt(1));put('creditIcon',icon('mineral',s.z));put('starIcon',icon('star'));put('auto',icon('pick')+'Auto '+(!s.up[15]?'🔒':s.auto?'ON':'OFF'));$('auto').classList.toggle('on',s.auto);
  put('travel',icon('planet')+'Auto travel '+(s.up[4]?(s.travel?'ON':'OFF'):'🔒'));
  $('travel').classList.toggle('on',!!s.travel);
  $('travel').title=s.up[4]?'Move to the newest unlocked zone':'Unlock for 425 credits';
@@ -8565,10 +8644,10 @@ if(a.startsWith('minePage')){miningPage=i;render();$('list').scrollTop=0;return}
 if(a==='supply'&&s.skills[8]){s.supply=!s.supply;render();save();return}
 if(a.startsWith('workshop')){workshop=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('batch')){batch=i;render();return}
-if(a==='marketBuy'||a==='marketSell'){buyMode=a==='marketBuy';render();return}
+if(/^market-(sellOre|sellBar|buyOre)$/.test(a)){marketMode=a.slice(7);render();$('list').scrollTop=0;return}
 if(a==='mineAll')return buyAllMining();
 if(['craftAll','sellOreAll','sellBars'].includes(a))return exchangeAll(a);
-if(/^(refine|sellOre|buyOre)\d+$/.test(a))return exchange(i,a.replace(/\d+$/,''));
+if(/^(refine|sellOre|sellBar|buyOre)\d+$/.test(a))return exchange(i,a.replace(/\d+$/,''));
 if(a==='travel'){
  if(!s.up[4])return dialog('Auto travel','<p>Move automatically to the newest zone as it unlocks. This upgrade survives prestige.</p>'+button('unlockTravel','Unlock · 425 credits',s.credits<425));
  s.travel=!s.travel;render();save();return
