@@ -2024,17 +2024,7 @@ function stone(c,x,y,w,h,pal){
  line(c,x-w*.12,y-h*.38,x+w*.62,y-h*.56,b)
 }
 const rockPal=['#c6c2ff','#746bb6','#484084','#302864','#110f32'];
- // Apply the deposit's hue rotation to the debris palette once per scene.
 let fragments;
-function fractureColors(hue){
- const swatches=document.createElement('canvas'),out=document.createElement('canvas');
- const colors=['#9fffff','#26d5fb','#118ae2','#2645b1','#101334'];
- swatches.width=colors.length;swatches.height=1;
- colors.forEach((color,i)=>rect(swatches.getContext('2d'),i,0,1,1,color));
- tint(swatches,out,hue);
- const data=out.getContext('2d').getImageData(0,0,colors.length,1).data;
- return colors.map((_,i)=>'#'+Array.from(data.slice(i*4,i*4+3),v=>v.toString(16).padStart(2,'0')).join(''))
-}
 function prism(c,x,y,h,w,t,phase=0){
  let a=x+t,b=y-h,v=h*.22;
  poly(c,'#121738',x-w-2,y,a-w-2,b+v,a,b-3,a+w+2,b+v-2,x+w+2,y);
@@ -2051,15 +2041,98 @@ function prism(c,x,y,h,w,t,phase=0){
  if(h>39){line(c,a-w*.8,b+v+2,a+1,b+v+5,'#fff');line(c,a+2,b+v+4,a+w,b+v-2,'#a9ffff');
  for(let j=0;j<12;j++){let u=(j*73+phase*11)%38/80+.31;rect(c,a-t*u+((j*5+phase)%9-4)*w/6,b+u*h,1,j%3+1,'#d3ffffbb')}}
 }
-let vein=document.createElement('canvas'),vc=vein.getContext('2d');vein.width=216;vein.height=165;
+// Clockwise outlines in local crystal coordinates, followed by the facet junction,
+// the lean of each crystal in a pair and the cut on its face.
+const minerals=[
+ // Cryolite • split spear
+ ['cfffff 48efff 159be9 2845ab',[-13,0,-15,54,0,75,15,54,12,0],[2,48],[-10,18],'ridge'],
+ // Emberite • hooked flame
+ ['fff6ac ff9146 e73c24 812050',[-18,0,-24,31,-10,24,-7,50,17,71,9,38,22,46,16,12,9,0],[1,21],[-2,7],'fire'],
+ // Glacium • stepped ice shelf
+ ['eefaff 99caff 537bee 34358f',[-19,0,-19,41,-12,41,-12,63,7,70,7,55,17,55,17,0],[-3,36],[-2,4],'bands'],
+ // Sunstone • honeycomb
+ ['ffffc1 ffdf50 f89316 a64032',[-24,17,-24,47,0,62,24,47,24,17,0,2],[0,32],[-3,8],'ring'],
+ // Amethyst • double terminated
+ ['ffe6ff d496ff 9140dc 432489',[-7,0,-21,36,-13,58,0,77,14,58,21,36,6,0],[0,42],[-12,16],'bands'],
+ // Viridium • serrated leaves
+ ['dcffbf 5affaa 0cb28a 115378',[-9,0,-22,28,-14,26,-17,49,-9,43,5,75,16,39,10,41,19,22,6,0],[0,29],[-17,24],'ridge'],
+ // Rose quartz • tulip
+ ['fff2ed ffafcb ef528f 982d76',[-9,0,-23,39,-20,58,-7,66,0,55,10,66,22,53,22,40,8,0],[0,29],[-5,13],'heart'],
+ // Astralite • four-pointed comet
+ ['ffffff a4fcff 50b1ff 6550dc',[-4,0,-10,30,-26,39,-9,46,0,80,9,46,26,39,10,30,4,0],[0,39],[-6,13],'star'],
+ // Voidglass • hollow black diamond
+ ['efcaff b574ff 5931b1 211445',[-5,0,-21,40,0,77,21,40,5,0],[0,39],[-3,5],'void'],
+ // Celestium • wing
+ ['ffffff fffab4 ecc473 8065ac',[-9,0,-17,41,-8,59,14,75,13,52,21,56,14,34,22,38,9,10,5,0],[-2,27],[-12,10],'ridge'],
+ // Pyroclast • broken volcanic column
+ ['ffde93 ff5641 a81e39 381835',[-18,0,-23,53,-13,64,2,54,18,69,21,21,12,0],[1,29],[-8,14],'crack'],
+ // Frostglass • antler
+ ['ffffff 89ffed 2cc8d0 2265a9',[-7,0,-8,26,-22,47,-20,60,-6,42,0,82,7,41,22,56,20,43,7,25,6,0],[0,34],[-6,13],'star'],
+ // Prismite • triangular wedge
+ ['fff8ff ff97fa b545e5 5942c8',[-25,4,4,73,25,4],[-1,23],[-14,13],'spectrum'],
+ // Solarium • solar corona
+ ['ffffdc ffc844 ff761b c43638',[-9,0,-25,23,-17,26,-27,48,-12,42,0,73,11,42,27,49,18,26,25,21,8,0],[0,30],[-4,7],'sun']
+].map(([colors,outline,focus,lean,cut])=>({palette:[...colors.split(' ').map(v=>'#'+v),'#100e30'],outline,focus,lean,cut}));
+const deposits={
+ 1:[[45,5,1]],
+ 2:[[87,14,1.08],[32,4,.9]],
+ 3:[[71,33,1.1],[115,6,.88],[28,5,.9]],
+ 5:[[86,58,1.13],[32,34,1],[143,33,.97],[119,5,.81],[54,4,.83]]
+};
+let oreKey=-1,formation;
+function ensureDeposit(){if(oreKey!==s.z*10+s.oreSize)deposit()}
 function deposit(){
- vc.clearRect(0,0,216,165);
- stone(vc,108,148,88,72,rockPal);
- let shift=(s.z%3-1)*7;
- for(let [i,k] of [[65,121,72,12,-25],[141,118,89,15,27],[85,105,78,14,-18],[110,117,108,19,6+shift],[156,132,61,12,30],[69,135,53,13,-23],[123,129,72,14,15],[95,137,55,12,-10]].entries())prism(vc,...k,i);
- for(let k of [[47,145,29,32],[162,146,34,29],[111,151,33,27],[76,150,25,20],[136,154,15,11],[28,151,13,14],[182,150,17,17]])stone(vc,...k,rockPal);
- for(let k of [[55,148,26,5,-6],[65,150,19,4,3],[154,151,29,6,6],[163,151,16,5,6],[96,153,23,5,-2]])prism(vc,...k);
- for(let k of [[44,133,59,131],[72,139,84,137],[101,137,117,134],[143,134,156,131],[168,140,177,139]])line(vc,...k,'#5becff')
+ const {palette,outline,focus,lean,cut}=minerals[s.z],pairs=deposits[s.oreSize];
+ const r=[0,45,60,71,0,88][s.oreSize],h=[0,39,49,59,0,73][s.oreSize];
+ formation={x:184+r,h,r,tips:[]};
+ oreKey=s.z*10+s.oreSize;
+ oreArt.width=184;oreArt.height=168;
+ const c=oreArt.getContext('2d'),[light,bright,mid,dark,ink]=palette;
+ oval(c,r,158,r-1,7,'#09082294');
+ stone(c,r,158,r-7,Math.max(23,2*h-57),rockPal);
+ function crystal(x,y,scale,tilt,flip){
+   const spread=pairs.length===1?1:pairs.length===2?.82:.72;
+   const point=(u,v)=>[round(x+(u*flip+tilt*v/72)*scale*spread),round(y-v*scale)];
+   const pts=[];
+   for(let j=0;j<outline.length;j+=2)pts.push(point(outline[j],outline[j+1]));
+   const center=point(...focus),tip=pts.reduce((a,b)=>a[1]<b[1]?a:b);
+   formation.tips.push([184+tip[0],158-tip[1]]);
+   const inset=(p,t)=>p.map((v,i)=>round(v+(center[i]-v)*t));
+   poly(c,ink,...pts.flat());
+   pts.forEach((a,j)=>{
+     const b=pts[(j+1)%pts.length],u=inset(a,.07),v=inset(b,.07);
+     const tone=(b[0]-a[0])*flip*.65+(a[1]-b[1])*flip;
+     const color=tone>23?bright:tone>0?mid:dark;
+     poly(c,color,...u,...v,...center);
+     poly(c,tone>0?light:mid,...u,...v,...inset(b,.23));
+     line(c,...u,...center,tone>0?light+'bb':bright+'88');
+     if(tone>12)line(c,...u,...v,'#fffefa');
+     if(['ring','void','bands','sun'].includes(cut)){
+       line(c,...inset(a,.38),...inset(b,.38),light);
+       line(c,...inset(a,.52),...inset(b,.52),dark)
+     }
+   });
+   const face=(color,...p)=>poly(c,color,...p.flatMap(([u,v])=>point(focus[0]+u,focus[1]+v)));
+   if(cut==='void'||cut==='sun'||cut==='ring'){
+     face(cut==='void'?ink:light,[0,16],[-8,0],[0,-15],[8,0]);
+     if(cut==='void')face(bright,[0,6],[-2,0],[0,-6],[2,0])
+   }
+   if(cut==='fire'||cut==='heart')face(light,[-8,11],[0,4],[6,14],[4,0],[-1,-10]);
+   if(cut==='ridge'||cut==='star')face(light,[0,14],[2,0],[0,-22],[-2,0]);
+   if(cut==='crack')face('#ffcc42',[-5,24],[5,5],[0,0],[4,-21],[-6,1],[0,6]);
+   if(cut==='spectrum') ['#ff658d','#ffe38b','#8affdf','#69baff'].forEach((color,i)=>face(color,[-15,i*3-8],[15,i*3-14],[15,i*3-10],[-15,i*3-5]));
+   shine(c,...center,cut==='star'?7:2,light)
+ }
+ for(const [x,lift,k] of pairs){
+   const y=158-lift;
+   stone(c,x,y,round(34*k),round(22*k),rockPal);
+   crystal(x+(lift<10&&pairs.length===5?17:12),y-3,k,lean[1],1);
+   crystal(x-(lift<10&&pairs.length===5?18:13),y-2,k*.75,lean[0],-1);
+   for(const [u,w,v] of [[-25,12,10],[20,15,14],[-6,17,11],[7,9,7]]){
+     stone(c,x+u,y+3,w,v,rockPal);
+     line(c,x+u-w/2,y+3-v,x+u+1,y+2-v,bright)
+   }
+ }
 }
 const nebula=document.createElement('canvas'),starfield=document.createElement('canvas'),boulders=[];
 function drift(time){
@@ -2144,7 +2217,7 @@ function landscape(){
  for(let [x,y,h] of [[45,D+7,37],[414,D+1,24],[472,D+9,51],[12,D+34,64],[506,D+37,55],[84,D+23,17]]){
  glow(ctx,x,y-h*.5,h,'#26ceffc4');prism(ctx,x,y,h,7,-7);prism(ctx,x+12,y,h*.7,6,5);prism(ctx,x-12,y,h*.55,6,-9)}
  oval(ctx,274,D+3,115,9,'#100c34aa');oval(ctx,144,D+2,42,5,'#100c34ba');
- glow(ctx,270,D-57,122,'#45dbff88');deposit();tint(bg,themed,zones[s.z][4]);tint(vein,oreArt,zones[s.z][4]);fragments=fractureColors(zones[s.z][4])
+ glow(ctx,270,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette
 }
 const pilot=document.createElement('canvas');pilot.width=70;pilot.height=84;
 function suit(a=pilot.getContext('2d'),variant=0){
@@ -2892,10 +2965,10 @@ function shatter(now){
  const palette=s.titanium?silver:fragments;
  const accel=1500*gravity[s.z]**1.3;
  debris=Array.from({length:19},(_,i)=>{
-   const offset=Math.random()*106-53,h=36+Math.random()*83;
+   const offset=(Math.random()-.5)*formation.r*1.3,h=14+Math.random()*formation.h*1.45;
    const vy=-(45+Math.random()*245)*Math.sqrt(gravity[s.z]);
    const landing=(Math.sqrt(vy*vy+2*accel*h)-vy)/accel;
-   return {now,offset,h,vy,accel,landing,palette,spin:Math.random()*10-5,
+   return {now,x:formation.x,offset,h,vy,accel,landing,palette,spin:Math.random()*10-5,
      vx:(Math.random()*250-125+offset*2)*Math.sqrt(gravity[s.z]),size:6+Math.random()*10,
      bounce:.15+Math.random()*.24,kind:i%3}
  })
@@ -2906,7 +2979,7 @@ function flyDebris(time){
    const after=Math.max(0,t-d.landing);
    const rebound=(d.vy+d.accel*d.landing)*d.bounce;
    const y=after?Math.min(0,-rebound*after+.5*d.accel*after*after):-d.h+d.vy*t+.5*d.accel*t*t;
-   const x=272+d.offset+d.vx*(Math.min(d.landing,t)+after*.23);
+   const x=d.x+d.offset+d.vx*(Math.min(d.landing,t)+after*.23);
    const opacity=Math.min(1,1.3-.65*t/d.landing)-after*2.7;
    if(opacity<=0)continue;
    g.save();g.globalAlpha=opacity;g.translate(round(x),round(D+y));g.rotate(t*d.spin);
@@ -2925,9 +2998,9 @@ function flyDebris(time){
 function scatter(broken,now){
  const accel=gravity[s.z]*(broken?1450:2350);
  for(let j=0;j<(broken?42:8);j++){
-   const h=broken?38+Math.random()*79:47;
+   const h=broken?14+Math.random()*formation.h*1.45:47;
    const vy=Math.random()*(broken?205:145);
-   dust.push({start:now,x:broken?222+Math.random()*99:200,h,vy,accel,
+   dust.push({start:now,x:broken?formation.x+(Math.random()-.5)*formation.r:200,h,vy,accel,
      vx:(Math.random()-.5)*(broken?580:250),size:broken?3+Math.random()*5:2,
      life:(vy+Math.sqrt(vy*vy+2*accel*h))/accel,col:(s.titanium?silver:fragments)[j%3],kind:j%3})
  }
@@ -2949,7 +3022,7 @@ function drawChips(time){
 function rubble(time){
  const t=bound((respawnTime()-s.rest)/respawnTime(),0,1);
  const pal=s.titanium?silver:fragments;
- g.save();g.globalAlpha=Math.min(1,t*6,(1-t)*3);
+ g.save();g.translate(formation.x,D);g.scale(formation.r/87,formation.r/87);g.translate(-272,-D);g.globalAlpha=Math.min(1,t*6,(1-t)*3);
  oval(g,272,D,80,8,'#08082399');
  for(let j=0;j<15;j++){
  let x=194+j*11+round(Math.sin(j*31)*5),y=D+((j*17)%11)-3-round(Math.sin(j*.223)*12);
@@ -2976,7 +3049,7 @@ function rubble(time){
 function drone(time,h){
  let x=round(396+Math.sin(time*.0011)*9),y=D-97+round(Math.sin(time*.003)*5);
  if(droneSpeed()>0&&h>0){let beam=['#72fffe','#ffffdb','#ffb939','#c088ff','#8cff79','#78ffdd','#ff9a42'][s.look[1]];
- g.globalAlpha=h;line(g,x,y+8,333,D-59,beam,2);line(g,x,y+8,333,D-59,'white');glow(g,333,D-59,19,beam+'d9');g.globalAlpha=1}
+ g.globalAlpha=h;line(g,x,y+8,formation.x+formation.r*.45,D-formation.h,beam,2);line(g,x,y+8,formation.x+formation.r*.45,D-formation.h,'white');glow(g,formation.x+formation.r*.45,D-formation.h,19,beam+'d9');g.globalAlpha=1}
  companion(g,s.look[1],x,y,time,droneSpeed()>0)
 }
 let lastPreview=0;
@@ -4047,31 +4120,32 @@ function draw(time){
  if(tab===6&&time-lastPreview>65){lastPreview=time;showSkins(time)}
  drift(time);
  let k=s.rest?0:Math.max(0,1-(time-bump)/180),hit=s.rest?0:Math.sin(Math.max(0,1-(time-axeHit)/180)*1.57);
+ ensureDeposit();
+ const {x:cx,h:rise,r}=formation;
  if(s.rest)rubble(time);
  else{
- if(s.radiated)glow(g,264,D-70,138,'#8cff42ad');
- if(s.gleaming)glow(g,265,D-78,125,'#f9b440c7');
- if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';glow(g,270,D-77,110,'#cdefffad')}
- g.drawImage(oreArt,164+round(3*k),D-151+round(2*k));
- if(s.titanium){
-   g.restore();
-   for(let j=0;j<4;j++)shine(g,219+j*31,D-62-38*Math.sin(j+time*.002),3+2*Math.sin(j+time*.006))
+ if(s.radiated)glow(g,cx,D-rise,1.6*r,'#8cff42ad');
+ if(s.gleaming)glow(g,cx,D-rise,1.5*r,'#f9b440c7');
+ if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';glow(g,cx,D-rise,1.4*r,'#cdefffad')}
+ g.drawImage(oreArt,184+round(3*k),D-158+round(2*k));
+ if(s.titanium)g.restore();
+ for(const [i,[x,y]] of formation.tips.entries()){
+   const n=1.5+Math.sin(time*.003+i*2.4)*2;
+   glow(g,x,D-y,9+n,s.titanium?'#ffffffaa':fragments[0]+'66');shine(g,x,D-y,n+(s.titanium?1:0))
  }
- for(let [i,[x,y]] of [[268,137],[313,110],[205,92],[300,68],[234,52],[330,51],[257,103]].entries()){
- let n=2+Math.sin(time*.003+i*2.4)*3;glow(g,x,D-y,9+n,s.titanium?'#ffffffaa':fragments[0]+'66');shine(g,x,D-y,n)}
  if(s.gleaming){
    for(let j=0;j<24;j++){
-     const u=(time*.00035+j*.38197)%1,x=263+Math.sin(2.4*j+u*.5)*(j%3?58:86),y=D-19-u*135;
+     const u=(time*.00035+j*.38197)%1,x=cx+Math.sin(2.4*j+u*.5)*r*(j%3?.7:1),y=D-9-u*rise*2;
      const size=Math.sin(Math.PI*u)**2*(j%4?3:7);
      glow(g,x,y,size*3+1,j%2?'#ffbb3099':'#fff5ab99');
      shine(g,x,y,size,j%2?'#ffe479':'#ffefff')
    }
    for(let j=0;j<3;j++){
      const t=time*.0015+2.094*j;
-     prismArt(g,263+88*Math.cos(t),D-80+38*Math.sin(t)-18*Math.cos(t),5+Math.sin(t*3))
+     prismArt(g,cx+r*Math.cos(t),D-rise+rise*.5*Math.sin(t)-rise*.25*Math.cos(t),5+Math.sin(t*3))
    }
  }
- if(s.radiated){radiation(g,264,D-78,86,time);radIcon(g,264,D-76,14)}
+ if(s.radiated){radiation(g,cx,D-rise,r,time);radIcon(g,cx,D-rise,round(r*.16))}
  }
  flyDebris(time);
  miner(151,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
@@ -6617,7 +6691,7 @@ function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
 const upgradeQuantities=[1,10,999];
-const key='stardrift.v1',start=()=>({bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,up:Array(17).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,oreSize:1,up:Array(18).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -6692,6 +6766,8 @@ function migrate(a){
  a.petPoints??=inventoryTotal(a.pets);
  if(a.petX.length===4)a.petX.push(petStart[4]);
  if(a.petDepth.length===4)a.petDepth.push(0);
+ a.oreSize??=1;
+ if(a.up.length===17)a.up.push(0);
  if(a.up.length===5)a.up.push(0);
  if(a.up.length===6){
    a.up.push(...defaults.up.slice(6));
@@ -6711,7 +6787,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release68","2026-12-22","Crownvale reforged","Fixed [Cosmetics,Mining] Dawnblade stays sharp as it swings.","Changed [Cosmetics,Mining] Forged silver frames, royal banners and gold fittings adorn the knight interface.","Changed [Cosmetics] Crownvale has a clifftop castle at the edge of the valley, new trees and a clearer view of the windmill.","Added [Cosmetics] A rare red dragon flies over Crownvale.","Fixed [Cosmetics] The Abyss Kraken now uses cached animation frames to reduce slowdowns."],
+["release69","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
+["cffe30e","2026-12-22","Crownvale reforged","Fixed [Cosmetics,Mining] Dawnblade stays sharp as it swings.","Changed [Cosmetics,Mining] Forged silver frames, royal banners and gold fittings adorn the knight interface.","Changed [Cosmetics] Crownvale has a clifftop castle at the edge of the valley, new trees and a clearer view of the windmill.","Added [Cosmetics] A rare red dragon flies over Crownvale.","Fixed [Cosmetics] The Abyss Kraken now uses cached animation frames to reduce slowdowns."],
 ["fe9be42","2026-12-22","Crownvale","Added [Cosmetics,Mining,Auction] Crown Knight grants +30% pickaxe damage and +20% ore and bar sell price.","Added [Cosmetics,Mining,Auction] Baby Dragon grants +5% pickaxe damage and +5% ore and bar sell price.","Added [Cosmetics,Auction] Dawnblade grants +5% ore and bar sell price.","Added [Cosmetics] Equip the Medieval UI for royal banners, a castle crest and gilded shields.","Added [Cosmetics,Skills] Visit Crownvale in the Medieval background with waving pennants, birds and a turning windmill."],
 ["1eb625a","2026-12-21","Remember upgrade quantity","Changed [Cosmetics,Skills] The Abyss reef now mixes branching staghorn, sea fans, layered plates, brain coral and finger coral.","Fixed [Mining,Stars,Prestige] Your upgrade quantity (×1, ×10 or Max) now stays selected through prestige and reloading."],
 ["b53dc9b","2026-12-21","Moonfang pixel scale","Changed [Cosmetics] Arcana, Coven and Abyss now share Moonfang’s pixel scale and stepped silhouettes while retaining the finer scenery details.","Changed [Cosmetics] Far Orbit’s stations and asteroids now use the same pixel scale, including a pixel-art card preview."],
@@ -6782,7 +6859,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.68';
+const bundledCount=flightLog.length,logCache='stardrift.history.69';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -6939,6 +7016,7 @@ const gleamPower=i=>s.evolved[i]>=2?petPower(i):0;
 const radPower=i=>s.evolved[i]===3?petPower(i):0;
 const stoneFactor=()=>1+radPower(0)*.001, doubleXP=()=>radPower(1)*.00001;
 const deckFactor=()=>s.evolved[3]===3?(petLevel(3)>=petCap(3)?2.5:2):1;
+const doubleOreChance=()=>s.up[17]/100;
 const tripleOreChance=()=>Math.min(1,gleamPower(0)*.0001);
 const xpReduction=()=>1-.999**gleamPower(1);
 const deckRankPercent=.0001,miningRankPercent=.005;
@@ -6952,7 +7030,7 @@ const petOdds=i=>Math.min(1,(1+.05*s.pu[9])*(petRates[i]*[1,.5,.2,.02][s.evolved
 const petUnlock=['Mine a node','Reach player level 2','Catch a shooting star','Find a card','20% on a pet level roll'];
 const petEffects=[[.20,.10,.01],[.10,.05,-.1],[.10,.01,.01],[.01,.01,deckRankPercent],[.05,.10,.01]];
 const gleamDescriptions=[
- '+0.01% Triple Ore Chance per level, including coated nodes.',
+ '+0.01% Triple Ore Chance per level, on spawn. Stacks with Double Ore for 5×.',
  '−0.1% Remaining XP Required per level, compounded down to a minimum of 1 XP.',
  '+0.01% Dying Star Yield per level.',
  '+'+deckRankPercent+'% Pickaxe Damage per level per collected album rank.',
@@ -7254,6 +7332,9 @@ const titaniumChance=()=>s.up[5]/1000+perk('titanium');
 const radChance=()=>s.du[5]/1000;
 const gleamOreChance=()=>s.su[9]/1000,gleamStarChance=()=>s.du[4]/1000;
 function spawnOre(){
+ const double=doubleOreChance()>0&&Math.random()<doubleOreChance();
+ const triple=tripleOreChance()>0&&Math.random()<tripleOreChance();
+ s.oreSize=(double*2+triple*3)||1;
  s.hp=health();s.titanium=titaniumChance()>0&&Math.random()<titaniumChance();
  s.gleaming=gleamOreChance()>0&&Math.random()<gleamOreChance();s.radiated=radChance()>0&&Math.random()<radChance()
 }
@@ -7275,14 +7356,13 @@ function applyPlayerLevels(offline=false){
 }
 function destroy(offline=false){
  // Carry fractional ore forward so even a 5% bonus pays out on small nodes.
- const tripled=s.evolved[0]>=2&&Math.random()<tripleOreChance();
- const z=s.z,raw=precise(oreYield(z,s.titanium,s.gleaming,s.radiated)*oreMultiplier()*(tripled?3:1)+s.oreCarry[z]),reward=Math.floor(raw);
+ const z=s.z,raw=precise(oreYield(z,s.titanium,s.gleaming,s.radiated)*oreMultiplier()*s.oreSize+s.oreCarry[z]),reward=Math.floor(raw);
  s.oreCarry[z]=precise(raw-reward);
  s.ores[z]+=reward;s.counts[z]++;s.runNodes[z]++;
  if(!offline&&s.runNodes[z]===zoneGoal(z))toast(zones[z+1][0]+' unlocked!');
  const doubled=doubleXP()>0&&Math.random()<doubleXP();
  s.xp=precise(s.xp+experience()*(doubled?2:1));
- if(!offline)float((doubled?'2× XP · ':'')+(tripled?'3× ':'')+(s.radiated?'☢ ':'')+(s.gleaming?'✦ ':'')+(s.titanium?'Ti +':'+')+reward+' '+zones[z][2],hues[z]);
+ if(!offline)float((doubled?'2× XP · ':'')+(s.oreSize>1?s.oreSize+'× ':'')+(s.radiated?'☢ ':'')+(s.gleaming?'✦ ':'')+(s.titanium?'Ti +':'+')+reward+' '+zones[z][2],hues[z]);
  petEvent(0,offline);
  rollCard(0,z,offline);
  applyPlayerLevels(offline);
@@ -7298,17 +7378,18 @@ function drawAlchemy(time){
  while(bottles.length&&time-bottles[0]>=bottleMS)bottles.shift();
  for(let shot of bottles){
  const u=Math.max(0,Math.min(1,(time-shot)/bottleMS));
- const x=180+75*u,y=D-43-34*u-174*u*(1-u);
+ const dx=formation.x-180,dy=formation.h-43;
+ const x=180+dx*u,y=D-43-dy*u-174*u*(1-u);
  for(let j=1;j<6;j++){
  let a=u-j*.035;if(a<0)break;
- rect(g,180+75*a+Math.sin(j*6+u*17)*4,D-43-34*a-174*a*(1-a),3,3,j%2?'#c5ff5c':'#77fac5')}
+ rect(g,180+dx*a+Math.sin(j*6+u*17)*4,D-43-dy*a-174*a*(1-a),3,3,j%2?'#c5ff5c':'#77fac5')}
  g.save();g.translate(round(x),round(y));g.rotate(Math.round(u*4)*Math.PI/2);implement(g,4,-9,17,time,0);g.restore()
  }
  for(let i=splashes.length-1;i>=0;i--){
  let u=(time-splashes[i])/460;
  if(u>=1){splashes.splice(i,1);continue}
  if(u<0)continue;
- g.save();g.translate(255,D-77);g.globalAlpha=1-u;
+ g.save();g.translate(formation.x,D-formation.h);g.globalAlpha=1-u;
  glow(g,0,0,58,'#aeff42e8');
  for(let j=0;j<22;j++){
  let a=j*2.4,r=(j%3===0?64:42)*(1-(1-u)**3),x=r*Math.cos(a),y=r*Math.sin(a)+30*u*u;
@@ -7327,7 +7408,7 @@ function strike(bot=false){
 }
 function impact(hit,lucky,potion,bot){
  if(s.rest||s.hp<=0)return;
- bump=performance.now();if(bot)droneHit=bump;else axeHit=bump;
+ ensureDeposit();bump=performance.now();if(bot)droneHit=bump;else axeHit=bump;
  if(potion){lastThrow=bump;bottles.push(bump);splashes.push(bump+bottleMS)}
  s.hp=precise(s.hp-hit);if(!colonyMode){playSound(3,lucky);if(s.hp<=0)playSound(4)}
  if(lucky>1&&s.hp<=0)float('✦'+lucky+'  −'+valueText(hit),'#ffb4fa');
@@ -7514,7 +7595,8 @@ const basic=[
 ['Double sale','coin',75,1,10,()=>'+1% per rank · '+s.up[13]+'% per ore or bar to earn double'],
 ['Mining upgrade caps','skills',150,1,10,()=>'+1 max rank for other temporary upgrades · +'+s.up[14]+' now'],
 ['Auto pickaxe','pick',100,1,1,()=>'Swing automatically, even offline. Toggle on the field.'],
-['Unlock Stars','star',10000,1,1,()=>'Start shooting star waves and open the Stars tab']];
+['Unlock Stars','star',10000,1,1,()=>'Start shooting star waves and open the Stars tab'],
+['Double Ore Chance','gem',75,1,10,()=>'+1% per rank · '+s.up[17]+'% now<br>2× ore on spawn · 5× with Triple Ore']];
 const stellar=[
 ['Star yield','star',1,1.75,25,()=>valueText(starYield())+' dust per catch • +1 base'],
 ['Meteor shower','bolt',2,1.7,14,()=>starTime().toFixed(2)+'s between waves'+(s.su[1]<14?' → '+(starTime()*.88).toFixed(2)+'s':'')],
@@ -7764,7 +7846,7 @@ function miningQuote(i){
  }
  return result
 }
-const miningPages=[[0,3,6,7,8,9],[2,5,10,11,12,13,14],[1,15,4,16]];
+const miningPages=[[0,3,6,7,8,9],[2,5,17,10,11,12,13,14],[1,15,4,16]];
 const permanent=i=>miningPages[2].includes(i);
 const miningCap=(i,state=s)=>basic[i][4]+(i===14||permanent(i)?0:state.up[14]);
 function grantMining(i,n){
@@ -7874,6 +7956,7 @@ function hud(){
  $('nextZone').title=s.z<last?'Next · '+zones[s.z+1][0]:s.z===zones.length-1?'Final zone':'Mine '+zoneGoal(s.z)+' nodes to advance';
  $('prevZone').title=s.z?'Previous · '+zones[s.z-1][0]:'First zone';
 for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=id==='pp'?points(s.pp):s[id]>=1000?fmt(s[id]):String(+s[id].toFixed(2));el.title=el.querySelector('small').textContent+' · '+(id==='pp'?points(s.pp):valueText(s[id]))}
+ $('oreSize').textContent=!s.rest&&s.oreSize>1?s.oreSize+'×':'';
  $('ore').classList.toggle('titanium',s.titanium&&!s.rest);
  $('ore').classList.toggle('radOre',s.radiated&&!s.rest);
  $('ore').classList.toggle('gleamOre',s.gleaming&&!s.rest);
@@ -7887,7 +7970,7 @@ put('target',routeText());$('goal').max=zoneGoal(s.z)||1;$('goal').value=zoneGoa
 $('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+valueText(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
 const cycle=Math.ceil(health()/expectedHit())/rate()+respawnTime();
 const statText=v=>v>=1000?fmt(v):String(+v.toFixed(3));
-put('dmg',statText(power()));put('income',rate()?statText(oreYield(s.z)*(1+titaniumChance()/2)*(1+1.5*gleamOreChance())*(1+4*radChance())*oreMultiplier()*(1+2*tripleOreChance())/cycle):'0');
+put('dmg',statText(power()));put('income',rate()?statText(oreYield(s.z)*(1+titaniumChance()/2)*(1+1.5*gleamOreChance())*(1+4*radChance())*oreMultiplier()*(1+doubleOreChance()+2*tripleOreChance()+doubleOreChance()*tripleOreChance())/cycle):'0');
 put('frequency',s.up[16]?statText(60/starTime()*(1+2*triple()/100)):'Locked');
 put('hits',statText(rate()));
 if(s.up[16])put('hint','Next wave in '+Math.max(0,starTime()-s.clock).toFixed(1)+'s  •  '+triple()+'% triple chance')
@@ -7901,7 +7984,7 @@ function updateStarCounters(){
    put('fallStatus',left>0?'Starfall cooldown · '+left+'s':s.fallQueue?'Starfall · '+s.fallQueue+' incoming':'')
  }
 }
-function scene(){clearAttacks();debris=[];bottles.length=splashes.length=dust.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore);landscape();paint()}
+function scene(){clearAttacks();debris=[];bottles.length=splashes.length=dust.length=0;lastThrow=-1000;let [place,kind,ore]=zones[s.z];put('zone','Zone '+String(s.z+1).padStart(2,'0')+'  /  '+kind);put('place',place);put('ore',icon('gem',s.z)+ore+'<b id="oreSize"></b>');landscape();paint()}
 function furthest(){
  let i=0;
  while(i<goals.length&&s.runNodes[i]>=zoneGoal(i))i++;
@@ -8245,7 +8328,7 @@ function statsPanel(){
  }
  if(statsTab===2)return block('Expeditions',[['Highest level',s.highest],['Prestiges',s.runs],['Nodes mined',inventoryTotal(s.counts)],['Stars caught',s.caught],['Cards collected',inventoryTotal(cardGroups().flat())],['Pet levels',inventoryTotal(s.pets)],['Pet Points',s.petPoints],['Evolved Pets',s.evolved.filter(Boolean).length],['Gleaming Pets',s.evolved.filter(n=>n>=2).length],['Radiated Pets',s.evolved.filter(n=>n===3).length]])+block('Nodes mined by zone',zones.map(([place],i)=>[place,s.counts[i]]));
  return block('Mining · '+zones[s.z][0],[
- ['Pickaxe damage',valueText(power())],['Critical chance',pct(crit())],['Critical damage',mul(critDamage())],['Pickaxe swings / second',valueText(axeSpeed())],['Drone hits / second',droneSpeed()],['Damage from cards',pct(cardDamage())],['Triple Ore Chance',pct(tripleOreChance())],['Radiated Ore Chance',pct(radChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(s.skills[9]/100+radPower(4)*.0001)],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple craft',pct(s.up[12]/100)],['Double sale',pct(s.up[13]/100)],['Node health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Titanium chance',pct(titaniumChance())],['Gleaming ore',pct(gleamOreChance())],['Ore multiplier',mul(oreMultiplier())],['Sale multiplier',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per ore',valueText(sellPrice(s.z))+' cr'],['XP / node',valueText(experience())],['Zone requirement',pct(1-s.skills[9]/100)]])+
+ ['Pickaxe damage',valueText(power())],['Critical chance',pct(crit())],['Critical damage',mul(critDamage())],['Pickaxe swings / second',valueText(axeSpeed())],['Drone hits / second',droneSpeed()],['Damage from cards',pct(cardDamage())],['Double Ore Chance',pct(doubleOreChance())],['Triple Ore Chance',pct(tripleOreChance())],['Radiated Ore Chance',pct(radChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(s.skills[9]/100+radPower(4)*.0001)],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple craft',pct(s.up[12]/100)],['Double sale',pct(s.up[13]/100)],['Node health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Titanium chance',pct(titaniumChance())],['Gleaming ore',pct(gleamOreChance())],['Ore multiplier',mul(oreMultiplier())],['Sale multiplier',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per ore',valueText(sellPrice(s.z))+' cr'],['XP / node',valueText(experience())],['Zone requirement',pct(1-s.skills[9]/100)]])+
  block('Stars',[['Wave interval',valueText(starTime())+' s'],['Spawn speed',mul(33/starTime())],['Stars / min (no Starfall)',valueText(60/starTime()*(1+2*triple()/100))],['Stardust gain',mul(starYield())],['Triple flare',triple()+'%'],['Dying star chance',pct(s.su[5]*.001)],['Dying star yield',mul(dyingYield())],['5× chance',pct(quintChance())],['Gleaming dying star',pct(gleamStarChance())],['Starfall',pct(s.su[6]*.001)]])+
  block('Prestige & cards',[['Prestige points now',gain()],['Prestige multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005))],['Mineral drop chance',pct(cardChance())],['Card effects',mul(cardScale())]])+
  block('Planets',[['Stone multiplier from Golem',mul(stoneFactor())],['Meteor chance per check',pct(meteorOdds())],['Meteor check interval',valueText(meteorInterval(base()))+' s'],['Meteor yield',mul(meteorYield(base()))],...planetNames.flatMap((name,p)=>planetOpen(base(),p)?[[name+' meteors',meteorCount(base(),p)+' / '+meteorCap(base())]]:[]),['Meteor Shards',fmt(base().shards)]])+
@@ -8336,7 +8419,7 @@ $('modal').addEventListener('click',e=>{
 });
 function prestige(){
  if(!gain())return;
- let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;
+ let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;s.oreSize=1;
  $('modal').close();tab=5;prestigeTab=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
@@ -8345,7 +8428,7 @@ function generalSettings(){
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
  paint($('modal'));
  $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
+if(![1,2,3,5].includes(a.oreSize)||!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
