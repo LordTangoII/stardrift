@@ -1787,6 +1787,31 @@ body[data-ui=medieval]:not(.onPlanet){
 }
 [data-family="medieval"]{--rim:#ffcc68;--base:#272650;--detail:repeating-linear-gradient(90deg,#ffc96a 0 5px,#942541 5px 10px)}
 
+
+/* The compact view stays outside the canvas so it never obscures the mine. */
+main>section:first-child{position:relative}
+.onPlanet #nodeStats,#nodeStats[hidden]{display:none}
+#nodeStats{
+ position:absolute;right:20px;top:138px;width:162px;z-index:3;pointer-events:none;
+ display:grid;gap:2px;padding:8px;border:1px solid var(--rim,#8594c4);border-radius:8px;
+ color:#e6eeff;background:linear-gradient(150deg,#202947f5,#0b1029f5);
+ box-shadow:inset 0 1px #ffffff25,0 2px 5px #07082188;
+ font:600 12px/1.4 system-ui;font-variant-numeric:tabular-nums
+}
+#nodeStats strong,#nodeStats span{display:flex;align-items:center;gap:5px;padding:2px 4px;border-radius:4px}
+#nodeStats strong{color:#fff;border-bottom:1px solid #acbfff40;letter-spacing:.04em}
+#nodeStats b,#nodeStats em{margin-left:auto;font:700 12px Consolas,monospace;color:#cbd8f7}
+#nodeStats strong b{color:#ffdd87}
+#nodeStats i{width:11px;text-align:center;color:#94a4c7;font-style:normal}
+#nodeStats .applied{background:#36d6a627}
+#nodeStats .applied :is(i,em){color:#73ffcd}
+@media(max-width:910px){#nodeStats{right:12px;top:109px}}
+@media(max-width:720px),(min-width:911px) and (max-width:1220px),(max-height:825px){
+ #nodeStats{position:static;width:100%;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;flex:none;border-radius:0;font-size:11px}
+ #nodeStats strong,#nodeStats span{gap:3px;letter-spacing:0}
+ #nodeStats b,#nodeStats em{font-size:11px}
+}
+@media(max-width:465px),(min-width:911px) and (max-width:1010px){#nodeStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body data-ui="explorer"><canvas id="realmSky" aria-hidden="true"></canvas><canvas id="millSky" aria-hidden="true"></canvas><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -1794,6 +1819,7 @@ body[data-ui=medieval]:not(.onPlanet){
 <button class="square" id="sound" aria-label="Toggle sound"></button><button class="square" id="settings" aria-label="Settings"></button></div></header>
 <div class="wrap"><main><section class="panel"><div id="field"><canvas id="sky"></canvas><aside id="alerts" aria-live="polite"></aside><aside id="petBox" hidden aria-label="Pet notifications" aria-live="polite"><button id="nextPet" title="Dismiss this notification"></button><button id="clearPets" title="Dismiss all pet notifications"></button></aside><div class="location"><div class="systemLabel">Solar System 1</div><div id="zone" class="tag"></div><h1 id="place"></h1></div><div class="zoneSteps"><button id="nextZone" aria-label="Next zone">▲</button><button id="prevZone" aria-label="Previous zone">▼</button></div><button class="flex" id="map">Zones ›</button><button id="auto" aria-label="Toggle auto mining"></button><button id="travel" aria-label="Auto travel"></button>
 <div class="hp"><div id="respawn" hidden></div><div class="flex between"><div id="ore" class="flex"></div><span id="health"></span></div><div class="track"><div class="fill" id="hp"></div><i style="left:20%"></i><i style="left:50%"></i><i style="left:75%"></i></div></div></div>
+<aside id="nodeStats" aria-label="Node Stats" hidden></aside>
 <div id="route"><span id="target"></span><progress id="goal" aria-label="Next zone progress"></progress></div>
 <div id="controls"><div class="stat"><span id="damageIcon"></span><div><span class="small">Damage</span><b class="" id="dmg"></b></div></div><div class="stat"><span id="creditIcon"></span><div><span class="small">Ore/s</span><b class="gold" id="income"></b></div></div><div class="stat"><span id="starIcon"></span><div><span class="small">Stars/min</span><b class="gold" id="frequency"></b></div></div><div class="stat"><span id="droneIcon"></span><div><span class="small">Hits/s</span><b class="mint" id="hits"></b></div></div></div></section>
 <section class="panel" id="dock"><div class="title" id="head"></div><div class="grow" style="position:relative"><div id="list"></div></div></section><nav id="nav"></nav></main>
@@ -6709,7 +6735,7 @@ function pauseAudio(){
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{})
 }
 const upgradeQuantities=[1,10,999];
-const key='stardrift.v1',start=()=>({bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,oreSize:1,up:Array(18).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0],radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,estimatedOdds:false,nodeOdds:[0,0,0,0,0],oreSize:1,up:Array(18).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -6785,6 +6811,9 @@ function migrate(a){
  if(a.petX.length===4)a.petX.push(petStart[4]);
  if(a.petDepth.length===4)a.petDepth.push(0);
  a.oreSize??=1;
+ a.showNodeStats??=false;
+ a.estimatedOdds??=!a.nodeOdds;
+ a.nodeOdds??=defaults.nodeOdds;
  if(a.up.length===17)a.up.push(0);
  if(a.up.length===5)a.up.push(0);
  if(a.up.length===6){
@@ -6805,7 +6834,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release72","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
+["release73","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
+["f5e2d02","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
 ["54ed46f","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
 ["57f68de","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
 ["c888046","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
@@ -6880,7 +6910,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.72';
+const bundledCount=flightLog.length,logCache='stardrift.history.73';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7352,12 +7382,12 @@ function power(){return precise((1+deckDamage())*(1+s.up[7]/1000)*(1+cardDamage(
 const titaniumChance=()=>s.up[5]/1000+perk('titanium');
 const radChance=()=>s.du[5]/1000;
 const gleamOreChance=()=>s.su[9]/1000,gleamStarChance=()=>s.du[4]/1000;
+const rollChances=()=>[doubleOreChance(),tripleOreChance(),titaniumChance(),gleamOreChance(),radChance()];
 function spawnOre(){
- const double=doubleOreChance()>0&&Math.random()<doubleOreChance();
- const triple=tripleOreChance()>0&&Math.random()<tripleOreChance();
+ s.estimatedOdds=false;s.nodeOdds=rollChances();
+ const [double,triple,titanium,gleaming,radiated]=s.nodeOdds.map(chance=>chance>0&&Math.random()<chance);
  s.oreSize=(double*2+triple*3)||1;
- s.hp=health();s.titanium=titaniumChance()>0&&Math.random()<titaniumChance();
- s.gleaming=gleamOreChance()>0&&Math.random()<gleamOreChance();s.radiated=radChance()>0&&Math.random()<radChance()
+ s.hp=health();s.titanium=titanium;s.gleaming=gleaming;s.radiated=radiated
 }
 const oreYield=(z,coated=false,gleaming=false,radiated=false)=>(2+2*Math.floor(z/4))*(coated?1.5:1)*(gleaming?2.5:1)*(radiated?5:1);
 function sellPrice(z){
@@ -7971,7 +8001,23 @@ function buy(i){
  if(k==='dying'&&i===1&&!s.rest)s.hp=Math.min(health(),precise(s.hp/oldHP*health()));
  playSound(9);render();save()
 }
+const nodeEffects=['Double Ore','Triple Ore','Titanium','Gleaming','Radiated'];
+let displayedOdds;
+function showNodeRolls(){
+ const panel=$('nodeStats');
+ panel.hidden=!s.showNodeStats;
+ // The same snapshot survives mining, the break animation and the respawn timer.
+ if(panel.hidden||displayedOdds===s.nodeOdds)return;
+ displayedOdds=s.nodeOdds;
+ const hits=[s.oreSize===2||s.oreSize===5,s.oreSize===3||s.oreSize===5,s.titanium,s.gleaming,s.radiated];
+ const multiple=s.oreSize*oreYield(0,s.titanium,s.gleaming,s.radiated)/oreYield(0);
+ panel.innerHTML='<strong>Node Stats<b>'+multiple+'×</b></strong>'+nodeEffects.map((name,i)=>{
+   const on=hits[i],odds=(s.estimatedOdds?'~':'')+ +(s.nodeOdds[i]*100).toFixed(3)+'%';
+   return '<span class="'+(on?'applied':'')+'"><i aria-label="'+(on?'Applied':'Inactive')+'">'+(on?'✓':'–')+'</i>'+name+'<em>'+odds+'</em></span>'
+ }).join('')
+}
 function hud(){
+ showNodeRolls();
  const last=furthest();
  $('nextZone').disabled=s.z>=last;$('prevZone').disabled=!s.z;
  $('nextZone').title=s.z<last?'Next · '+zones[s.z+1][0]:s.z===zones.length-1?'Final zone':'Mine '+zoneGoal(s.z)+' nodes to advance';
@@ -8440,16 +8486,16 @@ $('modal').addEventListener('click',e=>{
 });
 function prestige(){
  if(!gain())return;
- let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;s.oreSize=1;
+ let n=gain();s.pp=precise(s.pp+n);s.runs++;s.credits=0;s.ores.fill(0);s.oreCarry.fill(0);s.bars.fill(0);s.runNodes.fill(0);s.rest=0;s.z=0;s.lv=1;s.xp=0;s.hp=health();s.up=s.up.map((v,i)=>permanent(i)?v:0);clearAttacks();s.titanium=s.gleaming=s.radiated=false;s.oreSize=1;s.estimatedOdds=false;s.nodeOdds=[0,0,0,0,0];
  $('modal').close();tab=5;prestigeTab=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
- const options=[['classic','bell','Classic Notifications'],['hideMax','skills','Hide Maxed Upgrades'],['roam','slimeIcon','Pet Free Roam']];
+ const options=[['classic','bell','Classic Notifications'],['hideMax','skills','Hide Maxed Upgrades'],['roam','slimeIcon','Pet Free Roam'],['showNodeStats','telemetry','Node Stats']];
  const controls=options.map(([key,art,label])=>'<button class="roamSwitch" data-do="'+key+'" aria-pressed="'+s[key]+'">'+icon(art)+label+'<i></i></button>').join('');
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
  paint($('modal'));
  $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every(n=>valid(n,0)):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(![1,2,3,5].includes(a.oreSize)||!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
+if(!Array.isArray(a.nodeOdds)||a.nodeOdds.some(v=>v>1)||![1,2,3,5].includes(a.oreSize)||!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=450&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=5&&Math.floor(code/5)<=a.pets[code%5]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||a.evolved.some((n,i)=>![0,1,2,3].includes(n)||(!Number.isInteger(a.petLook[i])||a.petLook[i]<0||!validPetLook(a.petLook[i],n))||(n&&(!a.skills[11]||a.petCards[i]!==10||a.pets[i]<petCap(i,n-1))))||a.fusionCards.some((v,i)=>!Number.isInteger(v)||v>10||(!a.evolved[i]&&v)||(a.evolved[i]>=2&&(v!==10||!a.skills[12])))||a.radCards.some((v,i)=>!Number.isInteger(v)||v>30||(a.evolved[i]<2&&v)||(a.evolved[i]===3&&(v!==30||!a.skills[13])))||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||[a.cards,a.petCards,a.starCards,a.miscCards].some(group=>group.some(n=>!Number.isInteger(n)||n>10))||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
@@ -8540,6 +8586,7 @@ if(a.startsWith('album')){collection=i;render();$('list').scrollTop=0;return}
 if(a.startsWith('inspect'))return inspectCard(i);
 if(a.startsWith('visit')){$('modal').close();go(i);return}
 if(a==='system1')return $('list').querySelector('.current')?.scrollIntoView({block:'nearest'});
+if(a==='showNodeStats'){s.showNodeStats=!s.showNodeStats;save();render();generalSettings();return}
 if(a==='classic'){s.classic=!s.classic;save();render();generalSettings();return}
 if(a==='hideMax'){
  s.hideMax=!s.hideMax;save();render();if($('modal').open)generalSettings()
@@ -8628,5 +8675,6 @@ document.addEventListener('visibilitychange',()=>{
  else{tick();if(audio&&s.sound){enableAudio();mixer.apply()}}
 });
 window.addEventListener('pagehide',()=>{pauseAudio();save()});
+if(s.estimatedOdds&&s.nodeOdds.every(v=>v===0))s.nodeOdds=rollChances();
 sprite($('logo'),'planet');put('map',icon('zoneChart')+'Zones');put('settings',icon('gear'));offline((Date.now()-s.last)/1000);scene();render();save();new ResizeObserver(()=>{landscape()}).observe(sky);requestAnimationFrame(draw);setInterval(tick,40)
 </script></body></html>
