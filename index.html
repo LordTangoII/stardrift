@@ -1723,7 +1723,7 @@ body:is([data-ui=arcana],[data-ui=coven],[data-ui=abyss]):not(.onPlanet){
   & #nav button.future{background:var(--night)}
  }
 }
-#realmSky{position:fixed;inset:0;width:100%;height:100%;image-rendering:auto;pointer-events:none;z-index:-1;display:none}
+#realmSky{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:-1;display:none}
 body:is([data-sky=arcana],[data-sky=coven],[data-sky=abyss]):not(.onPlanet){
  & #realmSky{display:block}
  &:before,& #orbitSky,& .jumpLane{display:none}
@@ -1747,7 +1747,7 @@ body[data-ui=explorer]:not(.onPlanet){
  @media(max-width:1050px){& #field:after{background-size:46px auto,100% 15px,100% 9px}}
  @media(max-width:620px){& #field:after{background-size:35px auto,100% 15px,100% 9px}& #route:before,& #route:after{width:13%}}
 }
-#orbitSky #satellites,.themeCard [data-realm-art]{image-rendering:auto}
+#orbitSky #satellites,.themeCard [data-realm-art]{image-rendering:pixelated}
 
 .themeCard[data-design^=pageSky]{position:relative}
 body #list .themeCard .viewSky{position:absolute;right:9px;top:9px;z-index:3;background:#0d102bd9;color:white;border:1px solid #d3e6ff98;box-shadow:0 2px 4px #05052488;padding:6px 10px;font-size:12px;border-radius:6px}
@@ -4119,7 +4119,10 @@ function drawOrbitMap(el){
  if(el.width===W&&el.height===H&&el.painted)return;
  el.width=W;el.height=H;el.painted=true;
  const c=el.getContext('2d');c.scale(W/w,H/h);farStars(c,w,h);
- if(el.closest('.themeCard'))orbitalObjects(c,w,h,4,true)
+ if(el.closest('.themeCard')){
+  const layer=document.createElement('canvas');layer.width=320;layer.height=160;
+  orbitalObjects(layer.getContext('2d'),320,160,4,true);c.imageSmoothingEnabled=false;c.drawImage(layer,0,0,w,h)
+ }
 }
 const orbitObserver=new ResizeObserver(entries=>{for(const {target} of entries)drawOrbitMap(target)});
 function paintOrbit(el){
@@ -4224,7 +4227,7 @@ function drawMoonfangPage(){
  cancelAnimationFrame(moonFrame);
  const el=$('moonSky');
  if(!el.clientWidth)return;
- const scale=Math.max(2,el.clientWidth/800);
+ const scale=scenePixelSize(el.clientWidth);
  el.width=round(el.clientWidth/scale);el.height=round(el.clientHeight/scale);
  const perch=$('perch').getBoundingClientRect();
  const radius=Math.min(perch.width*.44,innerWidth>910?28:18);
@@ -4392,18 +4395,33 @@ const realms=[
  ['abyss','Abyss','Abyss Diver','Sunken arches and glowing jellyfish',['#051831','#084561','#16a7b0','#70ffe1','#b2eaff']]
 ];
 // Landscape art uses a common 160-unit horizon. Paint distant scenery once per size.
-// Keep composition in world coordinates. Rasterize paths directly at display density.
-function sceneDensity(w,h){
- return Math.min(devicePixelRatio||1,2,Math.sqrt(5000000/(w*h)))
-}
+// Match Moonfang's logical pixels at every display density.
+function scenePixelSize(width){return Math.max(2,width/800)}
 function sceneBrush(c){
  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
- const ellipse=(x,y,a,b,color)=>{c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill()};
- const polygon=(color,x,y,...points)=>{
-  c.fillStyle=color;c.beginPath();c.moveTo(x,y);
-  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
-  c.closePath();c.fill()
+ // Align filled silhouettes to the pixel grid, even inside mirrored cottages.
+ const ellipse=(x,y,a,b,color)=>{
+  c.fillStyle=color;
+  if(a<1.5||b<1.5){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill();return}
+  const m=c.getTransform();
+  if(m.b||m.c){c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill();return}
+  const cy=y*m.d+m.f,r=b*m.d;
+  for(let j=round(cy-r);j<round(cy+r);j++){
+   const dx=a*Math.sqrt(Math.max(0,1-((j+.5-cy)/r)**2));
+   const left=round((x-dx)*m.a+m.e),right=round((x+dx)*m.a+m.e);
+   c.fillRect((left-m.e)/m.a,(j-m.f)/m.d,(right-left)/m.a,1/m.d)
+  }
  };
+ function polygon(color,...points){
+  const m=c.getTransform();
+  if(m.b||m.c||typeof color!=='string'){
+   c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+   c.closePath();c.fillStyle=color;c.fill();return
+  }
+  // Use the same integer scanlines as the Moonfang landscape.
+  for(let i=0;i<points.length;i+=2){points[i]=points[i]*m.a+m.e;points[i+1]=points[i+1]*m.d+m.f}
+  c.save();c.resetTransform();poly(c,color,...points);c.restore()
+ }
  function stroke(x,y,X,Y,color,width=1){
   c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=width;c.strokeStyle=color;c.stroke()
  }
@@ -4425,7 +4443,7 @@ function realmArt(c,w,h,id){
  colors.forEach((v,i)=>sky.addColorStop(i/4,v));
  b(0,0,W+1,H+1,sky);
  const dark=sea?'#04142f':witch?'#180e28':'#211745';
- for(let i=0;i<W*H/60;i++)o(rnd(W),rnd(H*.67),.2,.2,i%3?'#fff4ff66':'#acfaffaa');
+ for(let i=0;i<W*H/82;i++)b(round(rnd(W)*z)/z,round(rnd(H*.67)*z)/z,1/z,1/z,i%3?'#fff4ff66':'#acfaffaa');
  function jewel(x,y,r,col){
   p(col,x,y-r,x+r*.56,y,x,y+r,x-r*.56,y);
   p('#ffffff95',x,y-r,x,y,x-r*.56,y);p('#35189088',x,y,x+r*.56,y,x,y+r);
@@ -4455,7 +4473,7 @@ function realmArt(c,w,h,id){
    for(let x=0;x<=W+1;x++)c.lineTo(x,y+2.8*Math.sin(x*.044+j*.65));
    c.lineTo(W,H);c.closePath();c.fillStyle=g(0,y,0,y+H*.08,colors[j],colors[j+1]);c.fill()
   }
-  for(let i=0;i<W*32;i++){
+  for(let i=0;i<W*21;i++){
    const d=rnd(1),x=rnd(W),y=H*(.58+d*.42),a=.1+.52*d*d;
    if(Math.abs(x-river(d))<bank(d))continue;
    l(x,y,x+a*.4,y-a*2,'#24147372',a*.6);
@@ -4696,8 +4714,9 @@ function realmArt(c,w,h,id){
     o(X,Y,.52,1.05,a<2?'#bfff6c':'#ffde62');o(X,Y-.34,.34,.39,'white');c.globalAlpha=1
    }else{
     const X=x+Math.cos(phase)*3,Y=(H+y-(t*3%H))%H;
-    const a=1.33+.6*Math.sin(phase);
-    p('#fef7fc',X-a,Y,X-.24,Y-.24,X,Y-a*1.5,X+.24,Y-.24,X+a,Y,X+.24,Y+.24,X,Y+a*1.5,X-.24,Y+.24)
+    c.save();c.resetTransform();
+    c.globalAlpha=.7+.3*Math.sin(phase);
+    shine(c,round(X*z),round(Y*z),a>5?2:1,'#fef7fc');c.restore()
    }
   }
   if(witch)for(let j=0;j<10;j++){
@@ -4824,7 +4843,7 @@ function drawRealm(){
  cancelAnimationFrame(realmFrame);
  const el=$('realmSky'),id=+el.dataset.realm;
  if(!el.clientWidth||!id)return;
- const scale=1/sceneDensity(el.clientWidth,el.clientHeight);
+ const scale=scenePixelSize(el.clientWidth);
  const base=document.createElement('canvas'),w=el.width=base.width=round(el.clientWidth/scale),h=el.height=base.height=round(el.clientHeight/scale);
  const c=el.getContext('2d'),paint=realmArt(c,w,h,id),visit=id===5?null:realmVisitor(c,w,h,id);
  // Keep the HUD legible independent of the equipped interface.
@@ -4854,9 +4873,9 @@ function realmPreviews(){
  for(const el of document.querySelectorAll('[data-realm-art]')){
   if(el.done)continue;
   el.done=true;const id=+el.dataset.realmArt,c=el.getContext('2d');c.imageSmoothingEnabled=false;
-  el.width=960;el.height=480;
+  el.width=320;el.height=160;
   realmArt(c,el.width,el.height,id)(0);
-  c.scale(3,3);c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled=false;
   if(category===4){
    const shade=c.createLinearGradient(0,0,245,0);shade.addColorStop(0,'#0a0920');shade.addColorStop(.62,'#10091ee8');shade.addColorStop(1,'#10091e00');
    rect(c,0,0,245,160,shade);c.drawImage(pilots[id],170,1,139,152)
@@ -4960,7 +4979,7 @@ let satelliteFrame;
 function satellites(){
  cancelAnimationFrame(satelliteFrame);
  const el=$('satellites'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
- const scale=sceneDensity(w,h);
+ const scale=1/scenePixelSize(w);
  el.width=round(w*scale);el.height=round(h*scale);
  const c=el.getContext('2d');c.scale(el.width/w,el.height/h);
  let last=-100;
@@ -6231,7 +6250,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release64","2026-12-21","Finer skies and seas","Changed [Cosmetics] Far Orbit has sharper rotating stations and faceted asteroids. Both now appear in the background card.","Changed [Cosmetics,Skills] Arcana now draws finer roof tiles, glowing windows, flowers and riverbanks.","Changed [Cosmetics,Skills] Coven cottages now have individual shingles, timber and window details.","Changed [Cosmetics,Skills] Abyss now has carved ruins, branching coral, translucent jellyfish, reflective bubbles and detailed fish.","Changed [Cosmetics] Arcana, Coven and Abyss render at higher resolution across the page and previews, including the wyrm and Kraken."],
+["release65","2026-12-21","Moonfang pixel scale","Changed [Cosmetics] Arcana, Coven and Abyss now share Moonfang’s pixel scale and stepped silhouettes while retaining the finer scenery details.","Changed [Cosmetics] Far Orbit’s stations and asteroids now use the same pixel scale, including a pixel-art card preview."],
+["4693348","2026-12-21","Finer skies and seas","Changed [Cosmetics] Far Orbit has sharper rotating stations and faceted asteroids. Both now appear in the background card.","Changed [Cosmetics,Skills] Arcana now draws finer roof tiles, glowing windows, flowers and riverbanks.","Changed [Cosmetics,Skills] Coven cottages now have individual shingles, timber and window details.","Changed [Cosmetics,Skills] Abyss now has carved ruins, branching coral, translucent jellyfish, reflective bubbles and detailed fish.","Changed [Cosmetics] Arcana, Coven and Abyss render at higher resolution across the page and previews, including the wyrm and Kraken."],
 ["d2b21ae","2026-12-21","Confirm Planets","Added [Planets] Opening Planets now asks for confirmation. Cancel or press Escape to stay on the current tab."],
 ["13fc331","2026-12-21","Wyrms and Wonders","Added [Mining] Explorer now has a winged helmet crest and mirrored trim on the zone bar.","Fixed [Cosmetics] UI and Background now count all available designs. The gear total also follows the catalog.","Added [Cosmetics] Rotating stations and drifting asteroids orbit among the stars in Far Orbit.","Added [Cosmetics] Preview any background full screen without changing the equipped design.","Removed [Cosmetics] The wolf and ledge from the Moonfang landscape, leaving an open lake.","Fixed [Cosmetics] Foundry carts now run on the track behind the guardrail.","Changed [Cosmetics,Skills] Arcana has a single wizard tower, fields of luminous flowers and a winding river.","Added [Cosmetics] A winged wyrm occasionally flies through Arcana.","Changed [Cosmetics,Skills] Coven cottages now have shingled roofs, glowing windows, pumpkins, mystical fireflies and a few more bats.","Changed [Cosmetics,Skills] Abyss now has a ruined palace, cracked arches, branching coral, glassy bubbles, more jellyfish and schools of fish.","Added [Cosmetics] A giant Kraken makes rare visits to the Abyss."],
 ["d558fc2","2026-12-21","Enchanted Skies","Changed [Cosmetics] Clockwork Pilot now wears a feathered top hat and brass goggles with a curled moustache.","Changed [Cosmetics] Steam Engine is now a miniature airship with a spinning propeller, steam trail and lit gondola.","Added [Cosmetics] Arcana UI frames the Wizard Construct set in sapphire crystals and gold.","Added [Cosmetics,Skills] Arcana scenery features floating towers, crystal falls and drifting sparks.","Added [Cosmetics] Coven UI pairs the Moonlit Witch with a winged eye, crescents and rose trim.","Added [Cosmetics,Skills] Bats and fireflies cross the Coven village under a blood moon.","Added [Cosmetics] Abyss UI pairs the Abyss Diver with a pearl crest and sea glass frames.","Added [Cosmetics,Skills] Jellyfish and bubbles drift through the sunken ruins of the Abyss."],
@@ -6298,7 +6318,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.64';
+const bundledCount=flightLog.length,logCache='stardrift.history.65';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
