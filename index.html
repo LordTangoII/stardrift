@@ -110,7 +110,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(382px,34vw,550px) cl
 main>section:first-child{display:flex;flex-direction:column;overflow:hidden}
 .panel,#nav{background:linear-gradient(130deg,#23284b,#111630 60%);border:2px solid #485784;border-radius:12px;box-shadow:0 5px #03071a,0 0 0 2px #080a1c,inset 0 0 0 3px #161b39}
 #field{flex:1;min-height:0;height:auto;border:0;background:#110f32}
-#field:before{background:linear-gradient(140deg,#070926af,transparent 30%),linear-gradient(transparent 80%,#0a0a25e8 100%)}
+#field:before{background:linear-gradient(140deg,#070926af,transparent 30%),linear-gradient(transparent 82%,#0a0a2540 100%)}
 #field:after{display:none}
 #map{display:flex;align-items:center;gap:8px;font:700 13px Consolas,monospace;letter-spacing:1px;text-transform:uppercase;padding:6px 12px}
 .location{left:4%;top:5%;text-shadow:0 3px #21103d}.location .tag{color:#91fff6;font-size:13px}h1{font-size:clamp(26px,2.6vw,42px);font-weight:900;letter-spacing:-1px;text-shadow:0 4px 0 #372260,0 6px 15px #070723}
@@ -2163,8 +2163,11 @@ function landscape(){
  if(!sky.clientWidth)return;
  H=Math.max(270,Math.min(640,round(W*sky.clientHeight/Math.max(1,sky.clientWidth))));
  D=round(H*.788);sky.width=bg.width=W;sky.height=bg.height=H;g.imageSmoothingEnabled=false;seed=128+s.z*87;lights=[];
- const hudTop=(document.querySelector('.hp').getBoundingClientRect().top-sky.getBoundingClientRect().top)*H/Math.max(1,sky.clientHeight);
- groundSpan=bound(Math.floor(hudTop-D-15),6,48);
+ const hud=document.querySelector('.hp').getBoundingClientRect(),field=sky.getBoundingClientRect();
+ const top=Math.floor((hud.top-field.top)*H/Math.max(1,field.height));
+ // Reserve a walkable strip above the HP panel on short fields.
+ D=Math.min(D,top-30);
+ petGround={back:Math.min(D+20,top-10),front:top-6,side:(field.width-hud.width)*W/(2*field.width)};
  let grad=ctx.createLinearGradient(0,0,0,D);
  ['#080d2d','#191746','#37247d','#7742b8','#e581ba','#ffb79c'].forEach((v,i)=>grad.addColorStop(i/5,v));rect(ctx,0,0,W,H,grad);
  // Layered clouds of interstellar gas, broken into stepped flecks.
@@ -3639,8 +3642,15 @@ const petStart=[48,94,398,445,349],petHeights=[40,28,35,36,40];
 const petHeight=i=>s.petLook[i]&(APEX|ASCENDED)?[46,45,44,47,46][i]:(s.petLook[i]&FORM)?[40,40,35,40,41][i]:petHeights[i];
 const walkers=petStart.map((x,i)=>({x,y:0,depth:0,vx:0,vy:0,air:false,dir:i%2?1:-1,wait:0,steps:0,hop:0,button:null}));
 const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
-let groundSpan=24;
-const floorAt=p=>D+10+p.depth*groundSpan;
+let petGround={back:D+20,front:D+44,side:0};
+const petCeiling=i=>petHeight(i)+11;
+// Keep saved depth normalized as the floor curves around the HP panel.
+function groundSpan(x){
+ const {back,front,side}=petGround;
+ const u=bound((side-Math.min(x,W-x)-25)/Math.max(36,side-52),0,1);
+ return front-back+(H-9-front)*u*u*(3-2*u)
+}
+const floorAt=p=>petGround.back+p.depth*groundSpan(p.x);
 const hearts=[];
 let carry=null,petFrame=0;
 function petLove(i){
@@ -3671,7 +3681,7 @@ function dropPet(cancel=false,t=performance.now()){
    let vx=(last.x-first.x)*gain,vy=(last.y-first.y)*gain;
    const scale=Math.min(1,660/(Math.hypot(vx,vy)||1));
    p.vx=vx*scale;p.vy=vy*scale;
-   if(p.y>=D+10)p.depth=bound((p.y-D-10)/groundSpan,0,1);
+   if(p.y>=petGround.back)p.depth=bound((p.y-petGround.back)/groundSpan(p.x),0,1);
    p.air=p.y<floorAt(p)||p.vy<0;
    if(!p.air)p.vy=0;
    if(!cancel)rollCard(3,Math.hypot(p.vx,p.vy)>=155?2:1);
@@ -3698,7 +3708,7 @@ function petTarget(i){
  let [x,y]=petPointer(e),p=walkers[i];
   if(!carry.moved&&Math.hypot(x-carry.x,y-carry.y)<4)return;
  carry.moved=true;el.classList.add('lifted');
-  p.x=bound(x+carry.dx,22,W-22);p.y=bound(y+carry.dy,petHeight(i)+3,D+10+groundSpan);
+  p.x=bound(x+carry.dx,22,W-22);p.y=bound(y+carry.dy,petCeiling(i),petGround.back+groundSpan(p.x));
   const prev=carry.path[carry.path.length-1];
   if(Math.hypot(p.x-prev.x,p.y-prev.y)>.7)sampleDrag(p,e.timeStamp)
  }
@@ -3718,7 +3728,7 @@ function stepPet(p,i,time,dt){
  p.x+=p.vx*dt;
  if(p.air){
    p.y+=p.vy*dt;p.vy+=1150*dt;
-   if(p.y<petHeight(i)+3){p.y=petHeight(i)+3;p.vy=Math.abs(p.vy)*.35}
+   if(p.y<petCeiling(i)){p.y=petCeiling(i);p.vy=Math.abs(p.vy)*.35}
    if(p.y>=floorAt(p)){
      p.y=floorAt(p);p.vx*=.78;
      p.vy=p.vy>150?-p.vy*.28:0;p.air=p.vy<0
@@ -3763,7 +3773,7 @@ function groundPets(time){
  const active=[];
  for(let i=0;i<walkers.length;i++)if(s.pets[i]){
    const p=walkers[i];
-   if(!p.button){p.i=i;p.button=petTarget(i);p.depth=s.petDepth[i];p.y=floorAt(p);p.x=s.petX[i]}
+   if(!p.button){p.i=i;p.button=petTarget(i);p.depth=s.petDepth[i];p.x=s.petX[i];p.y=floorAt(p)}
    stepPet(p,i,time,dt);active.push(p)
  }
  bumpPets(active,dt);
@@ -6795,7 +6805,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release71","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
+["release72","2026-12-22","Pets on the lower ground","Changed [Pets,Mining] Pets walk lower and can reach the bottom corners while staying clear of the HP panel.","Changed [Mining] Softened the shadow along the bottom edge to keep pets visible.","Changed [Mining] Short fields leave more room for pets below the ore.","Changed [Pets] Lowered the maximum drag and toss height by eight canvas pixels."],
+["54ed46f","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
 ["57f68de","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
 ["c888046","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
 ["cffe30e","2026-12-22","Crownvale reforged","Fixed [Cosmetics,Mining] Dawnblade stays sharp as it swings.","Changed [Cosmetics,Mining] Forged silver frames, royal banners and gold fittings adorn the knight interface.","Changed [Cosmetics] Crownvale has a clifftop castle at the edge of the valley, new trees and a clearer view of the windmill.","Added [Cosmetics] A rare red dragon flies over Crownvale.","Fixed [Cosmetics] The Abyss Kraken now uses cached animation frames to reduce slowdowns."],
@@ -6869,7 +6880,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.71';
+const bundledCount=flightLog.length,logCache='stardrift.history.72';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
