@@ -2277,6 +2277,8 @@ function drift(time){
 }
 // Cache the exact tinted silhouettes, leaving the surrounding glow behind the pets.
 const frontCrystals=document.createElement('canvas');
+const crystalTop=48;
+let crystalBases=[34,37];
 function crystalCluster(c,x,y,h){
  prism(c,x,y,h,7,-7);prism(c,x+12,y,h*.7,6,5);prism(c,x-12,y,h*.55,6,-9)
 }
@@ -2340,16 +2342,19 @@ function landscape(){
  }
  for(let i=0;i<1350;i++){let y=D-9+rand()*(H-D+12);rect(ctx,rand()*W,y,rand()*12+1,rand()*2,y<D+17?['#51408c','#9164ba','#392b6c'][i%3]:['#191541','#4a3782','#2e265e'][i%3])}
  for(let i=0;i<75;i++){let x=rand()*W,y=D+rand()*60;if(x>110&&x<380&&y<D+10)continue;let size=2+rand()*10;stone(ctx,x,y,size,size*.7,rockPal)}
- const front=[[12,D+34,64],[506,D+37,55]];
+ // Leave a continuous path in front even where the HP panel narrows the ground.
+ const maxBase=petGround.front-D;
+ crystalBases=[Math.min(34,maxBase-2),Math.min(37,maxBase)];
+ const front=[[12,D+crystalBases[0],64],[506,D+crystalBases[1],55]];
  for(let [x,y,h] of [[45,D+7,37],[414,D+1,24],[472,D+9,51],...front,[84,D+23,17]]){
  glow(ctx,x,y-h*.5,h,'#26ceffc4');crystalCluster(ctx,x,y,h)}
  oval(ctx,274,D+3,115,9,'#100c34aa');oval(ctx,144,D+2,42,5,'#100c34ba');
  glow(ctx,W/2,D-57,122,'#45dbff88');tint(bg,themed,zones[s.z][4]);fragments=minerals[s.z].palette;
- frontCrystals.width=W;frontCrystals.height=76;
+ frontCrystals.width=W;frontCrystals.height=crystalTop+40;
  const mask=frontCrystals.getContext('2d');
- for(const [x,y,h] of front)crystalCluster(mask,x,y-D+36,h);
+ for(const [x,y,h] of front)crystalCluster(mask,x,y-D+crystalTop,h);
  mask.globalCompositeOperation='source-in';
- mask.drawImage(themed,0,36-D)
+ mask.drawImage(themed,0,crystalTop-D)
 }
 const pilot=document.createElement('canvas');pilot.width=70;pilot.height=84;
 function suit(a=pilot.getContext('2d'),variant=0){
@@ -3778,6 +3783,23 @@ function groundSpan(x){
  return front-back+(H-9-front)*u*u*(3-2*u)
 }
 const floorAt=p=>petGround.back+p.depth*groundSpan(p.x);
+// Allow for the outermost shard and a full pet half-width on either side.
+const nearCluster=x=>Math.min(x,W-x)<64;
+const clusterBase=x=>D+crystalBases[Number(x>W/2)];
+function behindCluster(p){
+ return nearCluster(p.x)&&round(floorAt(p))<clusterBase(p.x)
+}
+// Walk sideways until the entire sprite clears the shards. The ground curves
+// near the corners, so preserve the foot position rather than normalized depth.
+function followCrystalEdge(p){
+ if(p.edgeFloor==null||!nearCluster(p.x))return;
+ const span=groundSpan(p.x),base=clusterBase(p.x);
+ if(round(p.edgeFloor)<base){
+   p.depth=bound((p.edgeFloor-petGround.back)/span,0,1)
+ }else if(round(floorAt(p))<base){
+   p.depth=bound((base-petGround.back)/span,0,1)
+ }
+}
 const hearts=[];
 let carry=null,petFrame=0;
 function petLove(i){
@@ -3866,11 +3888,14 @@ function stepPet(p,i,time,dt){
    if(s.roam&&time>p.wait){
      const distance=(18+i*2)*dt;
      p.x+=p.dir*distance;p.steps+=distance;
-     if(p.goal==null)p.goal=p.depth<.5?.65+Math.random()*.35:Math.random()*.35;
-     p.depth+=bound(p.goal-p.depth,-dt*.38,dt*.38);
-     if(p.steps>78+i*10){
-       p.steps=0;p.wait=time+500+Math.random()*950;p.goal=null;
-       if(Math.random()<.18)p.dir*=-1
+     const clearing=p.edgeFloor!=null&&round(p.edgeFloor)<clusterBase(p.x);
+     if(!clearing){
+       if(p.goal==null)p.goal=p.depth<.5?.65+Math.random()*.35:Math.random()*.35;
+       p.depth+=bound(p.goal-p.depth,-dt*.38,dt*.38);
+       if(p.steps>78+i*10){
+         p.steps=0;p.wait=time+500+Math.random()*950;p.goal=null;
+         if(Math.random()<.18)p.dir*=-1
+       }
      }
    }
  }
@@ -3901,12 +3926,17 @@ function groundPets(time){
  for(let i=0;i<walkers.length;i++)if(s.pets[i]){
    const p=walkers[i];
    if(!p.button){p.i=i;p.button=petTarget(i);p.depth=s.petDepth[i];p.x=s.petX[i];p.y=floorAt(p)}
+   p.edgeFloor=nearCluster(p.x)&&!p.air&&carry?.i!==i?floorAt(p):null;
    stepPet(p,i,time,dt);active.push(p)
  }
  bumpPets(active,dt);
- const layer=p=>carry?.i===p.i?3:p.air?2:p.depth;
+ for(const p of active)followCrystalEdge(p);
+ const layer=p=>carry?.i===p.i&&carry.moved?3:p.air?2:behindCluster(p)?-2+p.depth:p.depth;
  active.sort((p,q)=>layer(p)-layer(q));
+ let overlay=false;
  for(const [rank,p] of active.entries()){
+   if(layer(p)<0)overlay=true;
+   else if(overlay){g.drawImage(frontCrystals,0,D-crystalTop);overlay=false}
    const i=p.i,floor=round(floorAt(p));
    if(carry?.i!==i&&!p.air){
      p.y=floorAt(p);
@@ -3921,7 +3951,7 @@ function groundPets(time){
    p.button.style.height=(petHeight(i)+7)/H*100+'%';
    p.button.style.zIndex=rank+1
  }
- if(active.length&&frontCrystals.width===W)g.drawImage(frontCrystals,0,D-36);
+ if(overlay)g.drawImage(frontCrystals,0,D-crystalTop);
  for(let k=hearts.length-1;k>=0;k--){
  let heart=hearts[k],u=(time-heart.t)/930;
  if(u>=1){hearts.splice(k,1);continue}if(u<0)continue;
@@ -6936,7 +6966,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release76","2026-12-22","Pets behind the crystals","Changed [Pets,Mining] Pets now walk behind the two front crystal clusters on the left and right edges of the mining field."],
+["release77","2026-12-22","Around the crystal edges","Fixed [Pets,Mining] Pets stand in front of a crystal when their feet are level with its base or lower.","Fixed [Pets,Mining] Roaming pets behind a crystal walk clear of its edge before changing depth.","Changed [Mining] On short fields the two foreground clusters sit slightly higher so pets have a clear path in front."],
+["418f17e","2026-12-22","Pets behind the crystals","Changed [Pets,Mining] Pets now walk behind the two front crystal clusters on the left and right edges of the mining field."],
 ["7115800","2026-12-22","Prismite in full spectrum","Changed [Mining,Cards] Prismite now shifts from rose through gold, green and blue to violet across its facets, including ore icons and mineral cards.","Changed [Refinery,Auction] Prismite bars carry the rainbow gradient through the metal and beveled edges."],
 ["1356e0e","2026-12-22","Ore and bar markets","Added [Auction] Sell Bars lists each metal separately with ×1, ×10 and Max sales. Bars keep their five-ore value and Double Sale rolls.","Changed [Auction] Sell Ore, Sell Bars and Buy Ore have separate tabs. Sell All only affects the selected material type.","Changed [Mining,Refinery,Auction] All 14 ore icons now show their two-crystal formations in the field, prices, inventory and stats.","Added [Refinery,Auction,Mining] Each bar has its own metal finish and a stamped design inspired by the ore.","Changed [Cards] Mineral cards now show the same formations as the mining field."],
 ["fe3ec6f","2026-12-22","Node Stats at a glance","Added [Settings,Mining] Turn on Node Stats in General Settings to see spawn odds and checkmarks for Double Ore, Triple Ore, Titanium, Gleaming and Radiated.","Added [Mining] The panel shows the combined node multiplier and keeps the last results until the next spawn, including through reloads.","Added [Mining] Older saves use estimated odds (~) for the existing node until a new one spawns.","Added [Mining] Compact layouts show the stats below the field to keep the mine visible."],
@@ -7015,7 +7046,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.76';
+const bundledCount=flightLog.length,logCache='stardrift.history.77';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
