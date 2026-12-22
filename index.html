@@ -1889,6 +1889,11 @@ body[data-ui=explorer] #modal .stationLabels{color:white;text-shadow:0 1px 2px #
  body[data-ui]:not(.onPlanet) #nav button:is([data-tab="4"],[data-tab="9"]) .icon{width:14px;height:14px;padding:0}
  #modal .petPicker .mineSections button{font-size:10px}
 }
+body:not(.onPlanet) :is(#head,#list,#modal,#nav [data-tab],#cardTip) canvas.icon{image-rendering:auto}
+#list .talent small{top:-3px;bottom:auto}
+.skillZoom :is(#zoomIn,#zoomOut){display:flex;align-items:center;justify-content:center;font-size:0}
+.skillZoom :is(#zoomIn,#zoomOut):after{content:"";width:14px;height:3px;background:currentColor;border-radius:1px}
+.skillZoom #zoomIn:after{height:14px;clip-path:polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%)}
 </style></head><body data-ui="explorer"><canvas id="realmSky" aria-hidden="true"></canvas><canvas id="millSky" aria-hidden="true"></canvas><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -2024,57 +2029,160 @@ function gameIcon(canvas,type,color){
  b(14,19,4,3,ink);b(15,22,2,1,ink);break;
  }
 }
-/* Shared pixel symbols for the workshop and stat readouts. */
-const toolSprites=new Map();
+const faceted=new Set(['pick','coin','star','dying','cards','telemetry','clock','bolt','gear','zoneChart','bot','skills']);
+// Draw once at 3x. Keep the 36-unit layout grid independent of display size.
+const symbolCache=new Map();
 function toolSymbol(canvas,key){
- canvas.width=canvas.height=36;
- const c=canvas.getContext('2d'),[b,o,p,l]=brush(c);
- const ink='#0c1029',steel='#8498ce',snow='#f5ffff',aqua='#54f6fa',mint='#68ffb9',gold='#ffcf54',fire='#ff6047',pink='#ff95eb';
- c.imageSmoothingEnabled=false;
+ if(!symbolCache.has(key)){
+   const art=document.createElement('canvas');
+   art.width=art.height=108;
+   const ctx=art.getContext('2d');
+   ctx.scale(3,3);ctx.lineJoin='round';ctx.lineCap='round';
+   drawSymbol(ctx,key);
+   symbolCache.set(key,art)
+ }
+ const art=symbolCache.get(key);
+ canvas.width=canvas.height=art.width;
+ canvas.getContext('2d').drawImage(art,0,0)
+}
+function drawSymbol(c,key){
+ const ink='#0a102b',steel='#8498ce',snow='#f5ffff',aqua='#54f6fa',mint='#68ffb9',gold='#ffcf54',fire='#ff6047',pink='#ff95eb';
+ function shape(d,fill,stroke,w=1.5){
+   const path=new Path2D(d);
+   if(fill){c.fillStyle=fill;c.fill(path)}
+   if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke(path)}
+ }
+ function shade(top,bottom,y=2,end=32){
+   const g=c.createLinearGradient(0,y,0,end);
+   g.addColorStop(0,top);g.addColorStop(1,bottom);return g
+ }
+ function o(x,y,rx,ry,t){
+   c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*Math.PI);c.fillStyle=t;c.fill()
+ }
+ function b(x,y,w,h,t){c.fillStyle=t;c.fillRect(x,y,w,h)}
+ function l(x,y,u,v,t,w=1){shape('M'+x+' '+y+'L'+u+' '+v,null,t,w)}
+ function p(t,...pts){shape('M'+pts.join(' ')+'Z',t)}
  function image(type,x=0,y=0,n=36){
-   if(!toolSprites.has(type)){
+   const id='art:'+type;
+   if(!symbolCache.has(id)){
      const el=document.createElement('canvas');
-     if(type==='ore')materialIcon(el,0,false);
-     else if(type==='metal')materialIcon(el,3,true);
-     else sprite(el,type);
-     toolSprites.set(type,el)
+     if(type==='ore')symbolCache.set(id,mineralSample(0));
+     else{
+       if(faceted.has(type))toolSymbol(el,type);
+       else if(type==='metal')materialIcon(el,3,true);
+       else sprite(el,type);
+       symbolCache.set(id,el)
+     }
    }
-   c.drawImage(toolSprites.get(type),x,y,n,n)
+   c.drawImage(symbolCache.get(id),x,y,n,n)
  }
- // Outlined five-row lettering stays legible over bright metal and dark skies.
- function mark(text,color=mint,x=34,y=23){
-   const glyph={'+':'000010111010000','2':'111001111100111','3':'111001111001111','5':'111100111001111','×':'101101010101101',X:'101101010101101',P:'110101110100100'};
-   const wide=text==='+';
-   const scale=wide?3:2;
-   if(wide){x=Math.min(34,x+2);y-=3}
-   for(const edge of [2,0])Array.from(text).forEach((ch,j)=>{
-     for(let i=0;i<15;i++)if(glyph[ch][i]==='1')b(x-((text.length-j)*4-1)*scale+i%3*scale-edge,y+Math.floor(i/3)*scale-edge,scale+edge*2,scale+edge*2,edge?ink:color)
-   })
- }
- function percent(x,y){
-   for(const [w,k] of [[6,ink],[3,gold]]){
-     const d=w>>1;
-     l(x-d,y+10-d,x+10-d,y-d,k,w);
-     for(const [u,v] of [[x,y],[x+10,y+10]])o(u,v,w-1,w-1,k)
+ // One corner, shape and color per modifier. Hand-lettered to avoid font substitution.
+ function badge(sign){
+   const wide=sign.startsWith('×'),x=wide?10:16;
+   c.save();c.translate(x,16);
+   c.beginPath();c.roundRect(.8,.8,34-x+.4,18,4.4);
+   c.fillStyle=shade('#27365c','#080d26',1,18);c.fill();
+   c.lineWidth=1.6;c.strokeStyle='#080c20';c.stroke();
+   c.lineWidth=.65;c.strokeStyle='#7184b1';c.stroke();
+   if(wide){
+     shape('M4 7L10 13M4 13L10 7',null,snow,2.5);
+     const digit={'2':'M14 6Q14 4 17.5 4Q21 4 21 7C21 10 14 11 14 15H21',
+       '3':'M14 4H21L16.5 9C23 8 22 17 14 15',
+       '5':'M21 4H14.5L14 9C22 6 24 17 14 15'}[sign[1]];
+     shape(digit,null,gold,2.55)
+   }else if(sign==='%'){
+     l(5.5,15,14.5,5,gold,2.45);
+     for(const [u,v] of [[5.5,6],[14.5,14]]){o(u,v,2.7,2.7,gold);o(u,v,.92,.92,ink)}
+   }else if(sign==='up'){
+     shape('M4.5 14.5L10 10.5L15.5 14.5M4.5 9L10 5L15.5 9',null,aqua,2.65)
+   }else{
+     const t=sign==='+'?mint:'#ff917d';
+     l(4.7,10,15.3,10,t,3.6);
+     if(sign==='+')l(10,4.7,10,15.3,t,3.6)
    }
+   c.restore()
  }
- function arrows(x,y,color,down=false){
-   for(const dy of [6,0]){
-     const sy=down?-1:1,Y=y+dy*sy;
-     for(const [w,t] of [[5,ink],[3,color],[1,snow]])for(const d of [-1,1])l(x-(w>>1),Y-(w>>1),x+6*d-(w>>1),Y+5*sy-(w>>1),t)
-   }
+ function xp(){
+   shape('M1 6L5 2H26L30 6V22L26 26H5L1 22Z',shade('#185b84','#253266'),ink,2);
+   shape('M3 7L6 4H25L28 7',null,aqua,1.4);
+   shape('M6 8L13 20M13 8L6 20M18 20V8H22C27 8 27 15 22 15H18',null,mint,2.9)
  }
- function burst(x,y){
-   for(const [r,t] of [[12,ink],[11,fire],[8,gold]]){
-     const pts=[];
-     for(let j=0;j<16;j++){const a=j*Math.PI/8,d=r*(j%2?.48:1);pts.push(round(x+d*Math.cos(a)),round(y+d*Math.sin(a)))}
-     p(t,...pts)
-   }
-   shine(c,x,y,3,snow)
- }
- function ore(){image('ore',0,0,33)}
+ function ore(){image('ore',-1,-2,34)}
  switch(key){
- case 'upgrades':image('gear',0,6,28);image('pick',3,0,32);arrows(26,19,mint);break;
+ case 'pick':
+   shape('M2 30L25 5L31 10L7 35H4L2 33Z',shade('#ffe185','#df752d'),ink,1.9);
+   shape('M5 30L23 11',null,'#fff0ae',1.6);
+   shape('M3 29L10 22L15 27L8 34Z','#844053',ink,1.3);
+   shape('M6 28L10 31M9 25L13 28',null,'#ffb455',1.65);
+   shape('M2 9Q14 -4 28 8Q36 15 33 29L26 19L17 12Z',shade('#dcffff','#4789df'),ink,2);
+   shape('M3 9L15 6L26 11L33 28L25 18L17 12Z','#42579b');
+   shape('M6 6Q16 0 25 7L30 13',null,snow,1.65);
+   shape('M16 11L22 4L29 10L23 17Z','#256397',ink,1.6);
+   shape('M18 11L22 6L27 10L23 15Z',aqua);p(snow,18,11,22,6,23,10);break;
+ case 'coin':
+   o(18,18,17,17,ink);o(18,18,15.4,15.4,'#ac4524');
+   o(18,16.6,15,14.3,shade('#fff6a1','#ff9a20'));
+   o(18,17,11.5,11.3,'#ab501c');o(18,18,10,10,shade('#f58418','#ffcd31'));
+   shape('M7 11Q11 4 19 4',null,snow,2.2);
+   shape('M18 9L24 17L18 25L12 17Z','#fff593','#c57013',1.4);
+   p('#ffba1a',12,17,24,17,18,25);p(snow,12,17,18,9,18,17);break;
+ case 'star':
+   shape('M18 1L23 12L35 14L26 22L28 34L18 28L7 34L10 22L1 14L13 12Z',shade('#ffffbb','#ff952b'),ink,1.9);
+   p('#fffed6',18,3,18,19,3,14,14,13);p('#fff7a1',18,19,33,14,25,21,27,32);
+   p('#ed7625',18,19,27,32,18,26,9,32);p('#ffd14c',18,19,18,26,9,32);
+   shape('M6 14L14 13L18 5',null,snow,1.5);break;
+ case 'dying':
+   shape('M18 1L22 11L30 6L26 15L35 18L25 22L30 30L21 26L18 35L15 26L6 30L11 21L1 18L10 14L6 6L15 10Z','#ff5860',ink,1.8);
+   o(18,18,10.6,10.6,shade('#ffef78','#ff7228'));o(18,18,8,8,shade('#a12558','#331342'));o(16,16,5.6,5.6,'#311033');
+   shape('M10 13Q14 6 21 9',null,snow,1.6);break;
+ case 'cards':
+   shape('M1 9L23 7L25 33L3 35Z','#314baf',ink,1.7);
+   shape('M4 12L7 32L19 31',null,aqua,2);
+   shape('M10 2H33V30H10Z',shade('#734bb9','#271758'),ink,2);
+   shape('M12 4H31V28H12Z',null,pink,2);
+   image('star',13,7,17);break;
+ case 'telemetry':
+   for(let i=0;i<3;i++){
+     const x=2+i*11,y=21-8*i,t=[mint,aqua,'#bb91ff'][i];
+     b(x-1,y-1,11,35-y,ink);b(x,y,9,33-y,shade(t,['#0b977e','#3675cf','#6d40c6'][i],y,33));b(x,y,9,2,snow)
+   }break;
+ case 'clock':
+   o(18,18,17,17,ink);o(18,18,15,15,shade(snow,'#4b99ed'));o(18,18,12,12,'#172458');
+   shape('M18 9V18L25 22',null,snow,3);o(18,18,2.4,2.4,gold);break;
+ case 'bolt':
+   shape('M15 2H32L22 14H31L8 34L13 21H4Z',shade('#fffda6','#ff8027'),ink,2);
+   p(snow,16,4,27,4,10,17);break;
+ case 'gear':{
+   const teeth=[];
+   for(let i=0;i<8;i++)for(const [offset,r] of [[-1.4,12.6],[-.72,17],[.72,17],[1.4,12.6]]){
+     const a=(i*4+offset)*Math.PI/16;
+     teeth.push(18+r*Math.cos(a),18+r*Math.sin(a))
+   }
+   shape('M'+teeth.join(' ')+'Z',shade('#faffff','#708bcd'),ink,1.7);
+   o(18,18,11,11,'#5b6eb2');o(18,17,10,10,shade(snow,'#88bfff'));
+   o(18,18,8,8,ink);o(18,18,6,6,shade(snow,'#009bed',12,24));o(16,16,2,2,snow);break
+ }
+ case 'bot':
+   l(18,4,18,10,ink,4);o(18,4,3.5,3.5,ink);o(18,4,2,2,aqua);
+   for(const x of [1,28]){
+     b(x,13,7,15,ink);b(x+1,14,5,12,shade(snow,'#6978bb',14,26));b(x+2,27,3,3,aqua)
+   }
+   o(18,19,14,13,ink);o(18,19,12.6,11.5,shade(snow,'#6f86c5',9,28));
+   o(18,20,11.7,8,ink);l(13,18,13,22,aqua,3);l(23,18,23,22,aqua,3);b(15,29,6,2,gold);break;
+ case 'zoneChart':
+   shape('M6 29L11 8L22 12L30 6',null,ink,6);shape('M6 29L11 8L22 12L30 6',null,aqua,2.8);
+   for(const [x,y] of [[6,29],[11,8],[22,12],[30,6]]){
+     const r=x===22?4:5.5;
+     o(x,y,r,r,ink);o(x,y,r-1.2,r-1.2,x===30?gold:aqua);o(x-1,y-1,1.7,1.7,snow)
+   }break;
+ case 'skills':
+   shape('M6 10L18 19L30 10M18 5V31',null,ink,5);
+   shape('M6 10L18 19L30 10M18 5V31',null,'#af87fd',2.6);
+   for(const [x,y] of [[6,10],[18,5],[30,10],[18,31],[18,19]]){
+     const r=y===19?7:5;
+     o(x,y,r,r,ink);o(x,y,r-1.1,r-1.1,shade(snow,y===19?'#12dcd5':'#a45aff',y-r,y+r));o(x-1,y-1,1.6,1.6,snow)
+   }break;
+ case 'upgrades':image('gear',10,12,25);image('pick',0,0,33);break;
  case 'auction':
    image('coin',0,14,22);
    l(12,10,31,29,ink,5);l(13,11,32,30,'#ad552e',3);l(14,11,33,30,gold);
@@ -2091,29 +2199,29 @@ function toolSymbol(canvas,key){
    p(fire,11,27,10,20,15,23,18,13,21,22,24,19,23,28);
    p(gold,13,27,15,21,17,23,19,18,22,27);b(16,24,4,4,snow);
    b(3,28,28,4,'#3b4570');b(4,28,26,2,'#e89754');image('metal',15,17,21);break;
- case 'base':image('pick',0,0,32);mark('+',mint,30,22);break;
- case 'damage':image('pick',0,0,32);percent(19,20);break;
- case 'crit':
-   image('pick',-1,-1,30);burst(24,23);b(23,16,3,9,ink);b(23,27,3,3,ink);break;
- case 'critPower':
-   burst(14,14);image('pick',0,0,28);image('bolt',15,13,23);break;
- case 'speed':
-   for(let i=0;i<3;i++)l(1,10+i*5,12-i*2,10+i*5,aqua,2);
-   image('pick',7,0,29);arrows(26,19,aqua);break;
+ case 'base':image('pick',0,0,32);badge('+');break;
+ case 'damage':image('pick',0,0,32);badge('%');break;
+ case 'crit':case 'critPower':
+   image('pick',0,0,29);
+   shape('M24 11L27 17L34 14L31 22L35 26L29 28L28 35L23 31L16 35L17 28L11 25L16 21L14 14L21 17Z',shade('#ff874a','#d82246',12,32),ink,1.5);
+   if(key==='crit'){l(23.5,18,23.5,24,snow,3.6);o(23.5,28,1.9,1.9,snow)}
+   else image('bolt',14,14,19);
+   break;
+ case 'speed':image('pick',0,0,30);badge('up');break;
  case 'cardPower':image('cards',-1,0,31);image('pick',12,12,24);break;
- case 'trade':image('coin',-1,-1,33);mark('+',mint,31,22);break;
- case 'sale':image('coin',0,-1,33);mark('×2',snow,31,17);break;
+ case 'trade':image('coin',-1,-1,33);badge('+');break;
+ case 'sale':image('coin',0,-1,33);badge('×2');break;
  case 'titanium':
    image('ore');c.save();c.beginPath();c.moveTo(22,0);c.lineTo(36,0);c.lineTo(36,36);c.lineTo(12,36);c.closePath();c.clip();
    c.filter='grayscale(1) brightness(1.35) contrast(1.25)';image('ore');c.restore();
    c.globalCompositeOperation='source-atop';b(0,0,36,36,'#cedcff26');l(20,6,13,32,snow);c.globalCompositeOperation='source-over';shine(c,27,10,3);break;
- case 'ore2':case 'ore3':ore();mark(key==='ore2'?'×2':'×3',key==='ore2'?mint:pink);break;
- case 'craft':image('metal',0,-3,35);mark('×3',gold);break;
- case 'xp':image('telemetry',0,0,30);mark('XP',mint);break;
- case 'prestige':image('core',0,0,31);mark('+',pink,31,22);break;
+ case 'ore2':case 'ore3':ore();badge(key==='ore2'?'×2':'×3');break;
+ case 'craft':image('metal',0,-3,35);badge('×3');break;
+ case 'xp':c.translate(0,2);c.scale(1.15,1.15);xp();break;
+ case 'prestige':image('core',0,0,31);badge('+');break;
  case 'caps':
    for(let j=0;j<3;j++){b(2,25-8*j,16,7,ink);b(3,26-8*j,14,4,[steel,aqua,mint][j]);b(3,26-8*j,14,1,snow)}
-   b(2,3,31,3,gold);arrows(25,14,mint);break;
+   b(2,3,31,3,gold);badge('up');break;
  case 'drone':image('bot',0,-2,33);l(11,23,7,32,aqua,2);shine(c,8,31,3);break;
  case 'auto':image('pick',0,0,31);image('gear',13,13,23);break;
  case 'travel':image('planet',0,1,32);p(ink,17,21,33,12,29,33,25,25);p(mint,20,21,31,15,28,30,26,23);l(17,31,23,25,snow,2);break;
@@ -2122,29 +2230,29 @@ function toolSymbol(canvas,key){
  case 'radiated':ore();image('rad',13,13,23);break;
  case 'oreValue':ore();image('coin',13,14,22);break;
  case 'barValue':image('metal',0,-3,34);image('coin',13,14,22);break;
- case 'yield':ore();arrows(25,19,gold);break;
- case 'hp':ore();b(3,26,30,9,ink);b(5,28,26,5,fire);b(5,28,26,2,'#ffb4a4');break;
+ case 'yield':ore();badge('up');break;
+ case 'hp':ore();shape('M25 34L16 25C10 17 20 11 25 18C30 11 40 17 34 25Z',shade('#ff8b8b','#eb285a',15,32),ink,1.6);break;
  case 'respawn':ore();image('clock',13,13,23);break;
- case 'xp2':image('telemetry',0,0,30);mark('XP',mint,19,6);mark('×2',gold,32,22);break;
- case 'xpCut':image('telemetry',0,0,30);mark('XP',mint,18,10);arrows(26,28,pink,true);break;
- case 'zoneCut':image('zoneChart',0,0,30);arrows(26,28,mint,true);break;
+ case 'xp2':c.save();c.scale(.95,.74);xp();c.restore();badge('×2');break;
+ case 'xpCut':c.save();c.scale(.95,.74);xp();c.restore();badge('−');break;
+ case 'zoneCut':image('zoneChart',0,0,30);badge('−');break;
  case 'deck':image('cards',0,0,29);image('bolt',14,11,22);break;
  case 'wave':image('clock',0,0,30);image('star',16,14,20);break;
- case 'starSpeed':image('star',0,0,28);arrows(26,20,aqua);break;
+ case 'starSpeed':image('star',0,0,28);badge('up');break;
  case 'starRate':image('star',-1,3,31);image('clock',16,15,20);break;
- case 'dust':image('star',0,0,32);mark('+',gold,31,22);break;
- case 'flare':image('star',0,0,31);mark('×3',gold);break;
- case 'dyingChance':image('dying',-1,0,32);percent(19,20);break;
- case 'dyingYield':image('dying',0,0,31);mark('+',fire,31,22);break;
- case 'fiveStars':image('star',0,0,32);mark('×5',mint);break;
+ case 'dust':image('star',0,0,32);badge('+');break;
+ case 'flare':image('star',0,0,31);badge('×3');break;
+ case 'dyingChance':image('dying',-1,0,32);badge('%');break;
+ case 'dyingYield':image('dying',0,0,31);badge('+');break;
+ case 'fiveStars':image('dying',0,0,32);badge('×5');break;
  case 'gleamStar':image('dying');shine(c,23,12,10,gold);shine(c,23,12,6);break;
  case 'starfall':image('star',0,14,22);image('star',16,1,19);l(2,17,17,2,aqua,2);l(18,29,26,21,gold,2);break;
  case 'mineralDrop':image('cards',0,0,30);image('ore',12,12,24);break;
- case 'cardBonus':image('cards',0,0,32);mark('+',mint,31,22);break;
- case 'stoneBoost':image('pet0',0,0,30);arrows(25,19,mint);break;
- case 'meteorOdds':image('meteor',0,0,33);percent(19,20);break;
+ case 'cardBonus':image('cards',0,0,32);badge('+');break;
+ case 'stoneBoost':image('pet0',0,0,32);badge('up');break;
+ case 'meteorOdds':image('meteor',0,0,33);badge('%');break;
  case 'meteorTime':image('meteor',0,0,31);image('clock',15,15,21);break;
- case 'meteorGain':image('meteor',0,0,32);mark('+',mint,31,22);break;
+ case 'meteorGain':image('meteor',0,0,32);badge('+');break;
  case 'shards':image('meteor',0,0,29);image('violetGem',15,14,21);break;
  case 'meteor0':case 'meteor1':case 'meteor2':
    image('planet',0,0,30);c.fillStyle=[aqua,fire,gold][+key.at(-1)]+'70';c.globalCompositeOperation='source-atop';c.fillRect(0,0,36,36);c.globalCompositeOperation='source-over';image('meteor',13,13,23);break;
@@ -2165,17 +2273,17 @@ function toolSymbol(canvas,key){
      b(x,7,10,15,ink);b(x+1,8,8,14,fire);b(x+1,8,8,6,steel);b(x+2,8,6,3,snow);b(x+2,15,2,7,'#ffabb1')
    }
    starArt(c,17,8,7);break;
- case 'solar':image('star',-2,-1,27);image('pick',9,7,27);image('coin',18,18,18);break;
- case 'petUp':image('pet1',-3,-4,37);arrows(26,19,mint);break;
+ case 'solar':image('star',0,0,29);image('pick',12,12,24);break;
+ case 'petUp':image('pet1',-3,-4,37);badge('up');break;
  case 'bond':image('pet1',-3,-2,34);p(ink,14,21,20,15,24,18,29,15,35,21,25,34);
    p(pink,16,22,20,17,24,20,29,17,33,22,25,31);b(19,20,3,2,snow);break;
- case 'evolve':image('pet0',-2,-1,34);arrows(26,19,aqua);break;
+ case 'evolve':image('pet0',-2,-1,34);image('core',15,13,21);break;
  case 'petGleam':image('pet0');shine(c,23,10,9,gold);shine(c,23,10,6);break;
  case 'petRad':image('pet0',-2,-1,34);image('rad',14,13,22);break;
  case 'supply':image('metal',0,-5,32);image('coin',15,12,21);break;
  case 'allStars':image('star',0,0,28);image('dying',12,11,24);break;
- case 'ascend':image('core',-1,0,32);arrows(26,19,pink);break;
- case 'cardScale':image('cards',0,0,32);percent(19,20);break;
+ case 'ascend':image('core',-1,0,32);badge('up');break;
+ case 'cardScale':image('cards',0,0,32);badge('%');break;
  case 'paw':
    for(const [x,y] of [[5,15],[13,8],[23,8],[31,15]]){
      o(x,y,5,7,ink);o(x,y,4,5,'#d771ac');o(x,y-1,4,4,pink);b(x-2,y-3,3,2,snow)
@@ -2211,15 +2319,15 @@ function toolSymbol(canvas,key){
    b(5,2,26,32,ink);b(7,4,22,28,'#724bab');b(10,4,18,25,'#ab85ff');b(9,27,20,4,snow);
    for(const y of [7,14,21]){b(3,y,9,4,ink);b(4,y,7,2,gold)}
    b(15,9,11,3,snow);b(15,15,9,2,'#432977');b(15,20,6,2,'#432977');b(22,26,4,8,fire);break;
- case 'special':image('skills');starArt(c,18,17,9);break;
+ case 'special':image('skills');image('star',9,9,18);break;
  case 'petAlbum':image('cards',0,0,30);image('pet1',9,7,30);break;
  case 'starAlbum':image('cards',0,0,30);image('star',14,13,22);break;
  case 'miscAlbum':image('cards',0,0,30);image('gear',14,13,22);break;
  case 'system':image('planet',0,6,30);starArt(c,26,8,9);break;
  case 'system2':image('planet',4,0,31);image('dying',0,15,21);break;
- case 'petPoints':image('pet1',-1,-2,32);mark('+',pink,31,22);break;
- case 'mined':image('ore',0,0,30);image('pick',9,4,26);break;
- case 'high':image('telemetry',-2,0,32);arrows(25,18,gold);break;
+ case 'petPoints':image('pet1',-3,-5,37);badge('+');break;
+ case 'mined':image('ore',0,3,32);image('pick',10,0,26);break;
+ case 'high':image('telemetry',-2,0,32);badge('up');break;
  case 'audio':
    for(const [x,y] of [[6,10],[17,23],[28,15]]){
      b(x-2,3,5,30,ink);b(x,5,1,26,steel);b(x-5,y-5,11,11,ink);b(x-4,y-4,9,9,aqua);b(x-3,y-3,7,4,snow)
@@ -2235,10 +2343,11 @@ function toolSymbol(canvas,key){
    o(16,17,15,15,ink);o(16,17,13,13,steel);o(16,16,12,12,aqua);
    c.globalCompositeOperation='destination-out';o(23,10,13,13,ink);c.globalCompositeOperation='source-over';
    starArt(c,26,9,8);shine(c,32,23,4);break;
- case 'coreBoost':image('core',0,0,32);percent(19,20);break;
+ case 'coreBoost':image('core',0,0,32);badge('%');break;
  }
 }
 function sprite(c,type,color='#64eaff'){
+ if(faceted.has(type)&&c.matches('.icon')&&!c.closest('#planetary,[data-do=land]')&&!document.body.classList.contains('onPlanet'))return toolSymbol(c,type);
  if(type.startsWith('tool-'))return toolSymbol(c,type.slice(5));
  if(type==='mineral'||type==='ingot')return materialIcon(c,+c.dataset.i,type==='ingot');
  if(type==='bar'){
@@ -7263,7 +7372,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release80","2026-12-22","Illustrated menus across the ship","Changed [Stars,Prestige,Cards,Cosmetics,Stats,Zones,Settings] Large illustrated buttons have clickable labels above them. Locked destinations stay grey.","Changed [Stars,Prestige,Pets] Secondary choices use a slim row with an underline marking the active option.","Changed [Mining,Skills,Stars,Pets,Cards,Prestige,Cosmetics,Stats] The main navigation puts names above the icons where space allows. On phones, switching menus keeps the labels clear of the navigation. Planets keeps its original layout.","Changed [Stars,Prestige] Larger upgrade icons identify each effect and match the related stats.","Changed [Skills] The skill tree uses larger icons for damage, income, evolution and other bonuses.","Changed [Pets,Cards] Pet effects, card previews and card details share stat symbols. Pet Points have their own icon.","Changed [Cosmetics] Gear bonuses use matching stat icons and the illustrated categories keep their collection counts.","Changed [Stats] Completion and Records have larger, more specific symbols.","Changed [Zones] Each zone shows its ore icon beside the name and HP. The pinned selector leaves the current zone visible.","Changed [Settings] Larger General Settings icons and a new zone symbol in the changelog.","Changed [Sound] Larger mixer icons include a music note and a crescent moon for ambience."],
+["release81","2026-12-22","Clearer icons and stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Higher resolution icons have clearer shapes, shading and outlines at small sizes.","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Matching corner badges distinguish increases, reductions, percentages and multipliers. XP and critical strikes have clearer symbols.","Changed [Skills] Skill markers sit above the artwork to keep bonuses visible. Zoom controls use matching plus and minus signs."],
+["f2f6157","2026-12-22","Illustrated menus across the ship","Changed [Stars,Prestige,Cards,Cosmetics,Stats,Zones,Settings] Large illustrated buttons have clickable labels above them. Locked destinations stay grey.","Changed [Stars,Prestige,Pets] Secondary choices use a slim row with an underline marking the active option.","Changed [Mining,Skills,Stars,Pets,Cards,Prestige,Cosmetics,Stats] The main navigation puts names above the icons where space allows. On phones, switching menus keeps the labels clear of the navigation. Planets keeps its original layout.","Changed [Stars,Prestige] Larger upgrade icons identify each effect and match the related stats.","Changed [Skills] The skill tree uses larger icons for damage, income, evolution and other bonuses.","Changed [Pets,Cards] Pet effects, card previews and card details share stat symbols. Pet Points have their own icon.","Changed [Cosmetics] Gear bonuses use matching stat icons and the illustrated categories keep their collection counts.","Changed [Stats] Completion and Records have larger, more specific symbols.","Changed [Zones] Each zone shows its ore icon beside the name and HP. The pinned selector leaves the current zone visible.","Changed [Settings] Larger General Settings icons and a new zone symbol in the changelog.","Changed [Sound] Larger mixer icons include a music note and a crescent moon for ambience."],
 ["a515573","2026-12-22","Larger mining icons and the Prestige crystal","Changed [Mining] Larger upgrade symbols sit beside the description and costs. On phones the purchase button shares the cost row.","Changed [Stats] Enlarged the upgrade symbols in Basic stats.","Changed [Mining,Auction,Refinery] Mining Upgrades, Auction House and Refinery now have larger icon buttons with clickable labels above them.","Changed [Prestige,Mining,Stats,Skills,Stars,Pets] Prestige Points use the faceted crystal from the Prestige screen without the orbiting stars."],
 ["c2ace88","2026-12-22","Mining menu and stat icons","Changed [Mining] Mining Upgrades, Auction House and Refinery now have illustrated buttons in that order.","Changed [Mining,Auction] Upgrade categories and auction modes use a slim row with an illuminated underline for the active choice.","Changed [Mining] All 18 upgrades have distinct pixel icons and title case labels.","Changed [Mining] Trade Contracts is now Ore and Bar Sell Price and shows the current base price bonus.","Changed [Stats] Mining readouts share their upgrade icons, with separate symbols for other node effects.","Changed [Stats] Star, card and meteor readouts in Basic have individual symbols.","Added [Stats] Basic stats now include base pickaxe damage, the price per bar, extra upgrade ranks and permanent unlocks."],
 ["62adabd","2026-12-22","Around the crystal edges","Fixed [Pets,Mining] Pets stand in front of a crystal when their feet are level with its base or lower.","Fixed [Pets,Mining] Roaming pets behind a crystal walk clear of its edge before changing depth.","Changed [Mining] On short fields the two foreground clusters sit slightly higher so pets have a clear path in front."],
@@ -7346,7 +7456,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.80';
+const bundledCount=flightLog.length,logCache='stardrift.history.81';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
