@@ -2079,13 +2079,14 @@ const deposits={
  3:[[71,33,1.1],[115,6,.88],[28,5,.9]],
  5:[[86,58,1.13],[32,34,1],[143,33,.97],[119,5,.81],[54,4,.83]]
 };
+const minerX=112; // Leave room for the widest formation and the equipped tool.
 let oreKey=-1,formation;
 function ensureDeposit(){if(oreKey!==s.z*10+s.oreSize)deposit()}
 function deposit(){
  const {palette,outline,focus,lean,cut}=minerals[s.z],pairs=deposits[s.oreSize];
  const r=[0,45,60,71,0,88][s.oreSize],h=[0,39,49,59,0,73][s.oreSize];
  const x=W/2,left=x-r;
- formation={x,left,minerX:left-33,h,r,tips:[]};
+ formation={x,left,impactX:left+19,h,r,tips:[]};
  oreKey=s.z*10+s.oreSize;
  oreArt.width=184;oreArt.height=168;
  const c=oreArt.getContext('2d'),[light,bright,mid,dark,ink]=palette;
@@ -3001,7 +3002,7 @@ function scatter(broken,now){
  for(let j=0;j<(broken?42:8);j++){
    const h=broken?14+Math.random()*formation.h*1.45:47;
    const vy=Math.random()*(broken?205:145);
-   dust.push({start:now,x:broken?formation.x+(Math.random()-.5)*formation.r:formation.minerX+49,h,vy,accel,
+   dust.push({start:now,x:broken?formation.x+(Math.random()-.5)*formation.r:formation.impactX,h,vy,accel,
      vx:(Math.random()-.5)*(broken?580:250),size:broken?3+Math.random()*5:2,
      life:(vy+Math.sqrt(vy*vy+2*accel*h))/accel,col:(s.titanium?silver:fragments)[j%3],kind:j%3})
  }
@@ -4149,8 +4150,14 @@ function draw(time){
  if(s.radiated){radiation(g,cx,D-rise,r,time);radIcon(g,cx,D-rise,round(r*.16))}
  }
  flyDebris(time);
- miner(formation.minerX,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
- if(k&&s.look[2]!==4)glow(g,formation.minerX+46,D-46,29,'#dfffffb0');
+ miner(minerX,D+2,time,hit);drone(time,s.rest?0:Math.max(0,1-(time-droneHit)/180));drawAlchemy(time);groundPets(time);
+ if(hit&&s.look[2]!==4){
+   const end=formation.impactX,y=D-46;
+   g.save();g.globalAlpha=hit**3;
+   line(g,minerX+48,y+7,end,y,fragments[1]+'99',3);
+   line(g,minerX+48,y+8,end,y+1,'#e6ffff');
+   glow(g,end,y,23,'#dfffffb0');g.restore()
+ }
  for(let j=0;j<34;j++){
  let u=(time*.00017+j*.371)%1,x=(j*113+Math.sin(time*.001+j)*8+W)%W;
  g.globalAlpha=Math.sin(u*Math.PI)*.76;rect(g,x,D+6-u*86,1+j%2,1+j%2,'#a7f8ff')}
@@ -6788,7 +6795,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release70","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
+["release71","2026-12-22","Steady mining stance","Fixed [Mining] The miner stays to the left of every centered ore formation, even when node size changes.","Changed [Mining] A short flash connects swings to the ore and loose chips fly from the deposit."],
+["57f68de","2026-12-22","Centered ore formations","Fixed [Mining] All four node sizes now sit at the center of the field, including two-crystal deposits.","Changed [Mining] The miner stands beside each formation so swings, potion throws and hit effects stay aligned."],
 ["c888046","2026-12-22","Crystal formations and fivefold strikes","Changed [Mining] All 14 ores have distinct formations, starting with just two crystals on a smaller base.","Added [Mining] Double Ore Chance in Other grants 1% per rank to spawn four crystals worth 2× ore.","Changed [Pets,Mining] The Gleaming Ore Golem rolls Triple Ore Chance at spawn. Six crystals give 3× ore.","Added [Mining] Both rolls together produce ten crystals worth 5× ore. Coatings still stack.","Added [Mining] Bonus nodes keep their multiplier through saves and offline mining. The HP panel shows the multiplier.","Changed [Mining] Drone beams, bottle hits, sparkles, coating effects and debris follow the formation size.","Added [Mining] Stats show Double Ore Chance and the ore rate includes combined rolls."],
 ["cffe30e","2026-12-22","Crownvale reforged","Fixed [Cosmetics,Mining] Dawnblade stays sharp as it swings.","Changed [Cosmetics,Mining] Forged silver frames, royal banners and gold fittings adorn the knight interface.","Changed [Cosmetics] Crownvale has a clifftop castle at the edge of the valley, new trees and a clearer view of the windmill.","Added [Cosmetics] A rare red dragon flies over Crownvale.","Fixed [Cosmetics] The Abyss Kraken now uses cached animation frames to reduce slowdowns."],
 ["fe9be42","2026-12-22","Crownvale","Added [Cosmetics,Mining,Auction] Crown Knight grants +30% pickaxe damage and +20% ore and bar sell price.","Added [Cosmetics,Mining,Auction] Baby Dragon grants +5% pickaxe damage and +5% ore and bar sell price.","Added [Cosmetics,Auction] Dawnblade grants +5% ore and bar sell price.","Added [Cosmetics] Equip the Medieval UI for royal banners, a castle crest and gilded shields.","Added [Cosmetics,Skills] Visit Crownvale in the Medieval background with waving pennants, birds and a turning windmill."],
@@ -6861,7 +6869,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.70';
+const bundledCount=flightLog.length,logCache='stardrift.history.71';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7380,7 +7388,7 @@ function drawAlchemy(time){
  while(bottles.length&&time-bottles[0]>=bottleMS)bottles.shift();
  for(let shot of bottles){
  const u=Math.max(0,Math.min(1,(time-shot)/bottleMS));
- const origin=formation.minerX+29,dx=formation.x-origin,dy=formation.h-43;
+ const origin=minerX+29,dx=formation.x-origin,dy=formation.h-43;
  const x=origin+dx*u,y=D-43-dy*u-174*u*(1-u);
  for(let j=1;j<6;j++){
  let a=u-j*.035;if(a<0)break;
