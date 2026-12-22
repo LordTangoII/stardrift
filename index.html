@@ -1756,6 +1756,8 @@ body:has(#scenery[open]){overflow:hidden}
 dialog#scenery[open]{display:grid;position:fixed;inset:0;place-items:end center;margin:0;max-width:none;max-height:none;width:100%;height:100%;padding:20px;border:0;background:transparent;box-shadow:none}
 dialog#scenery::backdrop{background:transparent}
 #scenery button{padding:10px 18px;color:white;background:#101833e0;border:1px solid #d4e7ff;border-radius:9px}
+dialog#modal:has(.planetPrompt){width:min(360px,94%)}
+#modal .planetPrompt button{margin:0;padding:10px 4px}
 </style></head><body data-ui="explorer"><canvas id="realmSky" aria-hidden="true"></canvas><canvas id="millSky" aria-hidden="true"></canvas><canvas id="moonSky" aria-hidden="true"></canvas><div id="orbitSky" aria-hidden="true"></div>
 <header><div class="wrap"><div class="brand"><canvas width="18" height="18" style="max-width:48px;width:8vw" id="logo"></canvas><canvas id="word" width="195" height="9" aria-label="Idle Star Slopper"></canvas></div>
 <div class="flex level"><div class="grow"><div class="flex between"><b id="lv"></b><span class="small" id="xp"></span></div><div class="track"><div class="fill" id="bar"></div></div></div>
@@ -6070,7 +6072,8 @@ function settingsTabs(page){
  return '<div class="tabs settingsTabs">'+['General Settings','Sound','Changelog'].map((name,i)=>'<button data-do="'+['generalTab','audioTab','logTab'][i]+'" class="'+(+page===i?'selected':'')+'">'+name+'</button>').join('')+'</div>'
 }
 const flightLog=[
-["release62","2026-12-21","Wyrms and Wonders","Added [Mining] Explorer now has a winged helmet crest and mirrored trim on the zone bar.","Fixed [Cosmetics] UI and Background now count all available designs. The gear total also follows the catalog.","Added [Cosmetics] Rotating stations and drifting asteroids orbit among the stars in Far Orbit.","Added [Cosmetics] Preview any background full screen without changing the equipped design.","Removed [Cosmetics] The wolf and ledge from the Moonfang landscape, leaving an open lake.","Fixed [Cosmetics] Foundry carts now run on the track behind the guardrail.","Changed [Cosmetics,Skills] Arcana has a single wizard tower, fields of luminous flowers and a winding river.","Added [Cosmetics] A winged wyrm occasionally flies through Arcana.","Changed [Cosmetics,Skills] Coven cottages now have shingled roofs, glowing windows, pumpkins, mystical fireflies and a few more bats.","Changed [Cosmetics,Skills] Abyss now has a ruined palace, cracked arches, branching coral, glassy bubbles, more jellyfish and schools of fish.","Added [Cosmetics] A giant Kraken makes rare visits to the Abyss."],
+["release63","2026-12-21","Confirm Planets","Added [Planets] Opening Planets now asks for confirmation. Cancel or press Escape to stay on the current tab."],
+["13fc331","2026-12-21","Wyrms and Wonders","Added [Mining] Explorer now has a winged helmet crest and mirrored trim on the zone bar.","Fixed [Cosmetics] UI and Background now count all available designs. The gear total also follows the catalog.","Added [Cosmetics] Rotating stations and drifting asteroids orbit among the stars in Far Orbit.","Added [Cosmetics] Preview any background full screen without changing the equipped design.","Removed [Cosmetics] The wolf and ledge from the Moonfang landscape, leaving an open lake.","Fixed [Cosmetics] Foundry carts now run on the track behind the guardrail.","Changed [Cosmetics,Skills] Arcana has a single wizard tower, fields of luminous flowers and a winding river.","Added [Cosmetics] A winged wyrm occasionally flies through Arcana.","Changed [Cosmetics,Skills] Coven cottages now have shingled roofs, glowing windows, pumpkins, mystical fireflies and a few more bats.","Changed [Cosmetics,Skills] Abyss now has a ruined palace, cracked arches, branching coral, glassy bubbles, more jellyfish and schools of fish.","Added [Cosmetics] A giant Kraken makes rare visits to the Abyss."],
 ["d558fc2","2026-12-21","Enchanted Skies","Changed [Cosmetics] Clockwork Pilot now wears a feathered top hat and brass goggles with a curled moustache.","Changed [Cosmetics] Steam Engine is now a miniature airship with a spinning propeller, steam trail and lit gondola.","Added [Cosmetics] Arcana UI frames the Wizard Construct set in sapphire crystals and gold.","Added [Cosmetics,Skills] Arcana scenery features floating towers, crystal falls and drifting sparks.","Added [Cosmetics] Coven UI pairs the Moonlit Witch with a winged eye, crescents and rose trim.","Added [Cosmetics,Skills] Bats and fireflies cross the Coven village under a blood moon.","Added [Cosmetics] Abyss UI pairs the Abyss Diver with a pearl crest and sea glass frames.","Added [Cosmetics,Skills] Jellyfish and bubbles drift through the sunken ruins of the Abyss."],
 ["84af2f4","2026-12-21","Clockwork Foundry","Changed [Cosmetics] Clockwork Pilot wears a brass pressure helmet, a red scarf and a steam pack.","Changed [Cosmetics] Steam Engine now flies on articulated wings with a glowing lens and a steam trail.","Changed [Cosmetics] Gearbreaker has a curved brass head, a turning gear and a luminous grip.","Added [Cosmetics,Mining] Equip the free Clockwork UI for a winged clock, cogwheel frames and brass instruments.","Added [Cosmetics,Skills] Equip the independent Clockwork factory background with moving ore carts, steam and softened menu scenery.","Changed [Cosmetics] Moonfang stars drift above swaying pines and moonlight ripples across the lake. Background motion respects reduced motion settings."],
 ["d465678","2026-12-21","Explorer helmet frames","Changed [General] Explorer menu icons now sit behind dark visor glass with silver armor, orange trim and cyan lights.","Changed [General] Active buttons glow amber, locked icons turn silver and unused desktop slots have sealed hatches.","Changed [Stats,Cards] Both buttons now have compact Explorer frames on phones.","Changed [General,Settings] Explorer submenus have beveled switches and small corner lights.","Changed [Mining,Refinery,Auction] Upgrade and stock icons now use matching visor frames."],
@@ -6135,7 +6138,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.62';
+const bundledCount=flightLog.length,logCache='stardrift.history.63';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'planet',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7728,7 +7731,12 @@ if(b.dataset.preview!==undefined){
  if(!s.mix[0]||!s.mix[+b.dataset.preview])return toast('Raise the master and effect volumes to preview');
  enableAudio();mixer?.effect(+b.dataset.preview,0,true);return
 }
-if(a==='land')return land();if(b.dataset.col!==undefined){if(b.closest('#modal'))colonyAction(b.dataset.col);return}
+if(a==='land'){
+ held=false;
+ return dialog('Open Planets?','<div class="confirmActions planetPrompt"><button autofocus data-do="close">Cancel</button><button class="selected" data-do="confirmLand">Open Planets</button></div>')
+}
+if(a==='confirmLand'){$('modal').close();return land()}
+if(b.dataset.col!==undefined){if(b.closest('#modal'))colonyAction(b.dataset.col);return}
 if(a.startsWith('ppTab')||a.startsWith('discipline')){if(a.startsWith('ppTab'))prestigeTab=i;else discipline=i;render();$('list').scrollTop=0;return}
 if(a==='recap')return showInbox(tab,!mailFor(tab).length);
 if(a.startsWith('statsTab')){statsTab=i;render();$('list').scrollTop=0;return}
