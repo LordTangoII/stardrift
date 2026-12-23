@@ -1933,6 +1933,8 @@ body:not(.onPlanet) :is(#head,#list,#modal,#nav [data-tab],#cardTip) canvas.icon
 #modal .oddsPanel p{margin:8px 10px;font:700 14px/1.3 system-ui;text-align:left;color:white}
 #modal .oddsPanel dl{margin:0 10px;padding:5px 0;border-top:1px solid #344266;font-size:12px;color:#c9d9f7}
 #modal .oddsPanel dl div{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0}
+#modal .oddsPanel .firstCopy{color:#ffdf86}
+#modal .oddsPanel .firstCopy dd{color:inherit}
 #modal .oddsPanel dd{margin:0;color:var(--tone);font:bold 13px Consolas,monospace;white-space:nowrap}
 #modal .oddsPanel .oddsNote{display:block;padding:7px 10px;background:#151f3d;color:#cbd9f6;font:500 13px/1.4 system-ui}
 @media(max-width:370px){#modal .oddsPanel header b{font-size:14px}}
@@ -7650,7 +7652,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release90","2026-12-23","Chance-based first drops","Changed [Cards] Removed the guaranteed first mineral card by node 25. Every node now uses the current mineral drop chance, including all bonuses.","Changed [Pets,Stats] Pets now use their current level odds from the first unlock attempt. Pet details, matching card odds and Stats reflect this from the start."],
+["release91","2026-12-23","First copy bonus","Added [Cards] Every undiscovered card gets +100% of its base drop chance. Other bonuses apply once. Each card returns to its normal rate after the first copy.","Changed [Cards,Pets] Card details highlight the first copy bonus. Matching card chances in pet details and fusion update when the card drops.","Changed [Stats,Prestige] Stats and Prospector show separate mineral card chances for first and repeat copies."],
+["07bc47d","2026-12-23","Chance-based first drops","Changed [Cards] Removed the guaranteed first mineral card by node 25. Every node now uses the current mineral drop chance, including all bonuses.","Changed [Pets,Stats] Pets now use their current level odds from the first unlock attempt. Pet details, matching card odds and Stats reflect this from the start."],
 ["a3f3fca","2026-12-23","Live pet and card chances","Added [Pets] Select a pet to see how to unlock it, what earns levels, which bonuses affect the roll and how often its matching card drops.","Added [Cards] Open any card for its source and current drop odds. See mineral bonuses and first-copy progress, pet rolls, star types and the actions that earn misc cards.","Changed [Pets,Cards] Odds refresh while details are open. Capped pets and cards explain what can still drop and how to continue.","Changed [Stats] Pet odds show guaranteed first unlocks and the current roll chance for each pet."],
 ["20f82a9","2026-12-23","Card polishing and evolution finishes","Added [Cards,Skills] New cards start at 1/1 on discovery. Learn Card Polishing after Supernova for 5 credits to collect duplicates up to rank 10 across all four albums.","Added [Cards] Polish a 10/10 card for free from the album or its details to give it a gold finish and prepare it for Titanium.","Changed [Cards] Titanium has brushed silver and cyan edges, Gleaming has rainbow foil and Radiated has green rays. Each finish appears immediately on evolution and shines brighter at max rank.","Changed [Cards,Pets] Card details point to the new skill and pet fusion explains how to reach rank 10.","Changed [Cards,Skills] Older saves keep partial ranks, existing gold finishes and evolutions. Players with Card Evolution already learned receive Card Polishing automatically."],
 ["7f89782","2026-12-23","Mineral cards and independent respawns","Changed [Cards] Maxed Titanium cards have a silver and cyan finish. Evolve eligible cards directly in the album for the displayed credit cost.","Changed [Cards,Zones] Mineral cards show a centered travel button, matching node health and respawn time. Card effects are labeled by evolution stage.","Changed [Cards,Mining] Each mineral rank adds 0.01% matching ore. Titanium removes 0.1% node HP per rank, Gleaming removes 1% respawn time per rank and Radiated adds 0.01% quadruple ore chance per rank. These rates are fixed.","Changed [Mining,Zones,Prestige,Stars,Cosmetics] Each zone counts down independently during travel and offline. Global respawn upgrades still affect every zone.","Added [Mining,Stats,Settings] Quadruple stacks with double and triple up to 9×. New formations, node stats and income estimates reflect the combined rolls.","Added [Cards,Stars] Gleaming catches have a 1% chance to drop a Gleaming Star card. Improve gleaming yield, then gleaming chance, 5× chance and Starfall chance.","Changed [Cards,Pets] Pet card ranks boost the matching pet’s base effect, then one more matching effect per evolution. Removed the generic speed, XP and prestige bonuses."],
@@ -7743,7 +7746,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.90';
+const bundledCount=flightLog.length,logCache='stardrift.history.91';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -8018,7 +8021,7 @@ function evolutionView(i,reveal=false,preview,appearance=false){
  const intro='<div class="forgeInfo"><b>'+desc+'</b><br>'+hint+'</div>';
  const controls=editing?'<div class="forgeInfo"><b id="revealText">'+(reveal?'Fusing '+goal+' cards + '+cost+' points…':'Appearance')+'</b></div>'+picker:
    picker+'<div class="forgePrice">'+requirement('pet'+i,'Pet Level',petLevel(i),petCap(i))+requirement('cards',target>1?'New Matching Cards':'Matching Cards',fusionRank(i),goal)+requirement('tool-petPoints','Pet Points',s.petPoints,cost)+'</div>'+
-   '<div class="forgeInfo">'+(target===1&&!s.skills[polishSkill]&&cardCap(1,i)===1?'Learn Card Polishing in Skills to reach rank 10. ':oddsText(petCardChance)+' per successful level roll, even at max. ')+(target>1?'Only new cards earned after Stage '+roman[stage]+' count.':'Your album keeps its card ranks and bonuses.')+'</div>'+
+   '<div class="forgeInfo">'+(target===1&&!s.skills[polishSkill]&&cardCap(1,i)===1?'Learn Card Polishing in Skills to reach rank 10. ':'<span class="fusionOdds">'+matchingRate(i)+'</span> per successful level roll, even at max. ')+(target>1?'Only new cards earned after Stage '+roman[stage]+' count.':'Your album keeps its card ranks and bonuses.')+'</div>'+
    (!s.skills[11+stage]?button('evoSkill','Unlock in Skills → '+skills[11+stage].name):'<button class="price forgeButton" data-do="fusePet'+i+'" '+(canFuse(i)?'':'disabled')+'>Fuse '+goal+' Cards · '+cost+' Points</button>');
  dialog(petNames[i]+' · '+petStageNames[target],scene+intro+controls,third?'#b7ff78':second?'#ffdd92':'#9deaff');
  paint();drawFusion(performance.now());
@@ -8236,8 +8239,16 @@ function evolveCard(i){
  save();render();playSound(8)
 }
 const cardName=(group,i)=>[zones[i]?.[2],petNames[i],['Shooting Star','Dying Star','Gleaming Star'][i],miscNames[i]][group];
-const petCardChance=.10;
-const cardDropChance=(g,i)=>g===0?cardChance():g===1?petCardChance:g===2 ? .01:miscOdds[i];
+// Double only the base rate until this specific card is discovered.
+function cardParts(g,i,first=s[cardFields[g]][i]===0){
+ const base=g===0 ? .045:g===1 ? .10:g===2 ? .01:miscOdds[i];
+ const parts=[['Base',base]];
+ if(first)parts.push(['First Copy Bonus',base]);
+ if(g===0)parts.push(['Prospector',.001*s.pu[10]],['Collector',s.skills[6]*.005],['Deck of Cards',petPower(3)*.0001]);
+ return parts
+}
+const cardDropChance=(g,i,first)=>Math.min(1,sumOdds(cardParts(g,i,first)));
+const cardChance=(first=false)=>cardDropChance(0,0,first);
 function rollCard(group,i,offline=false){
  const ranks=cardGroups()[group],cap=cardCap(group,i);
  const odds=cardDropChance(group,i);
@@ -8286,8 +8297,6 @@ function cardScale(){
  const base=skillBonus(3)*petLevel(3)*.0001,factor=deckFactor();
  return factor*(1+base)/(1-factor*base*petBoostRate(3,1))
 }
-const mineralParts=()=>[['Base',.045],['Prospector',.001*s.pu[10]],['Collector',s.skills[6]*.005],['Deck of Cards',petPower(3)*.0001]];
-function cardChance(){return Math.min(1,sumOdds(mineralParts()))}
 // Keep fractions in the save so even the smallest per-level boosts accumulate.
 const precise=n=>Number(n.toFixed(8));
 const valueText=n=>n>=1000?fmt(n):String(+n.toFixed(4));
@@ -8619,7 +8628,7 @@ const prestigeShop=[
 ['Fracture','tool-critPower',2,1,40,()=>'+0.05× per crit • '+valueText(critDamage())+'× now'],
 ['Rich seams','tool-yield',2,1,30,()=>'+5% ore per rank • +'+5*s.pu[8]+'%'],
 ['Bonding','tool-petUp',2,1,20,()=>'+5% relative pet level odds per rank • +'+5*s.pu[9]+'%'],
-['Prospector','tool-mineralDrop',2,1,25,()=>'+0.1% mineral card chance • '+(100*cardChance()).toFixed(2)+'% total'],
+['Prospector','tool-mineralDrop',2,1,25,()=>'+0.1% mineral card chance • '+oddsText(cardChance(true))+' first • '+oddsText(cardChance())+' repeat'],
 ['Ember harvest','tool-dyingYield',2,1,20,()=>'+5% dying star yield per rank • +'+5*s.pu[11]+'%']
 ];
 let prestigeTab=0,discipline=0;
@@ -9236,22 +9245,23 @@ const triggerNotes=[
 ];
 function oddsPanel(art,title,rate,action,rows=[],note=''){
  return '<section class="oddsPanel"><header>'+icon(art)+'<span>'+title+'</span><b>'+oddsText(rate)+'</b></header><p>'+action+'</p>'+
-   (rows.length?'<dl>'+rows.map(([name,value])=>'<div><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>':'')+
+   (rows.length?'<dl>'+rows.map(([name,value])=>'<div'+(name==='First Copy Bonus'?' class="firstCopy"':'')+'><dt>'+name+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>':'')+
    (note?'<div class="oddsNote">'+note+'</div>':'')+'</section>'
 }
 function chanceRows(parts){
  return parts.filter(([,n])=>n>0).map(([label,n],j)=>[label,(j?'+':'')+oddsText(n)])
 }
+const matchingRate=i=>oddsText(cardDropChance(1,i))+(s.petCards[i]?'':' for the first copy');
 function petGuide(i){
  const lv=petLevel(i),full=lv===petCap(i),stage=s.evolved[i];
  const rows=chanceRows(petParts(i));
  if(s.pu[9])rows.push(['Bonding','×'+valueText(bondFactor())]);
  const hint=full?(stage===3?'Final level reached. ':'Evolve to gain more levels. ')+'Rolls still count for card drops'+(i===4?'.':' and Milk.'):
    !lv?'The first successful roll unlocks this pet.':'Each level earns 1 Pet Point.';
- const card=petOdds(i)*petCardChance;
+ const drop=cardDropChance(1,i),card=petOdds(i)*drop;
  return '<div class="cardBand">'+petStageNames[stage]+'<strong>'+(lv?'Level '+lv+' / '+petCap(i):'Undiscovered')+'</strong></div>'+
    oddsPanel('tool-petUp',!lv?'Unlock Chance':full?'Roll at Max':'Level Chance',petOdds(i),petTriggers[i],rows,hint+' '+triggerNotes[i])+
-   oddsPanel('cards','Matching Card',petCardChance,'Per successful level roll',[['Per '+petUnits[i],oddsText(card)]],cardLimit(1,i))
+   oddsPanel('cards','Matching Card',drop,s.petCards[i]?'Per successful level roll':'First copy · 2× base per successful roll',[['Per '+petUnits[i],oddsText(card)]],cardLimit(1,i))
 }
 function inspectBuddy(i){
  dialog(petNames[i],'<div class="habitat petPortrait"><canvas data-buddy="'+i+'" width="106" height="56"></canvas></div><div id="dropGuide" data-pet="'+i+'"></div>'+
@@ -9271,20 +9281,20 @@ function cardAction(g,i){
  return g===0?'Mine '+zones[i][2]+' in '+zones[i][0]:g===1?petNames[i]+' · Successful level roll':g===2?'Catch a '+starTypes[i]+' star':miscTriggers[i]
 }
 function cardGuide(i){
- const g=collection,base=cardDropChance(g,i);
- let rows=[],note='',art=['tool-mineralDrop','tool-petAlbum','tool-starAlbum','tool-miscAlbum'][g];
+ const g=collection,rate=cardDropChance(g,i),first=!s[cardFields[g]][i];
+ const rows=first||g===0?chanceRows(cardParts(g,i)):[];
+ let note='',art=['tool-mineralDrop','tool-petAlbum','tool-starAlbum','tool-miscAlbum'][g];
  if(g===0){
-   rows=chanceRows(mineralParts());
    note='One roll per node, even with multiple ores.'
  }else if(g===1){
-   rows=[[petTriggers[i],oddsText(petOdds(i))],['Card per '+petUnits[i],oddsText(base*petOdds(i))]];
+   rows.push([petTriggers[i],oddsText(petOdds(i))],['Card per '+petUnits[i],oddsText(rate*petOdds(i))]);
    note='Unlocks and successful rolls at max level count.'
  }else if(g===2){
    if(i)rows.push(['Dying per Spawn',oddsText(dyingStarChance())]);
    if(i===2)rows.push(['Gleaming per Dying Star',oddsText(gleamStarChance())]);
    note=['All catches count, including Dying and Gleaming stars.','Gleaming stars also count.','Only Gleaming catches count.'][i]
  }else if(i===3)note='Automatic travel and card shortcuts do not count.';
- return oddsPanel(art,g===0?'Drop per Node':g===1?'Matching Drop':g===2?'Drop per Catch':'Drop Chance',base,cardAction(g,i),rows,[note,cardLimit(g,i)].filter(Boolean).join(' '))
+ return oddsPanel(art,g===0?'Drop per Node':g===1?'Matching Drop':g===2?'Drop per Catch':'Drop Chance',rate,cardAction(g,i),rows,[note,cardLimit(g,i)].filter(Boolean).join(' '))
 }
 function refreshGuide(){
  const guide=$('dropGuide');
@@ -9509,7 +9519,7 @@ function statsPanel(){
  ['Pickaxe Base Damage',valueText(basePickDamage())],['Pickaxe Damage',valueText(power())],['Critical Chance',pct(crit())],['Critical Damage',mul(critDamage())],['Pickaxe Swings / Second',valueText(axeSpeed())],['Drone Hits / Second',droneSpeed()],['Damage from Cards',pct(cardDamage())],['Double Ore Chance',pct(doubleOreChance())],['Triple Ore Chance',pct(tripleOreChance())],['Quadruple Ore Chance',pct(quadrupleOreChance())],['Radiated Ore Chance',pct(radChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(s.skills[9]/100+radPower(4)*.0001)],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple Refinery Craft',pct(s.up[12]/100)],['Double Sale',pct(s.up[13]/100)],['Node Health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Titanium Chance',pct(titaniumChance())],['Gleaming Ore',pct(gleamOreChance())],['Ore Multiplier',mul(oreMultiplier())],['Ore and Bar Sell Price',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per Ore',valueText(sellPrice(s.z))+' cr'],['Sale per Bar',valueText(saleUnit(s.z,true))+' cr'],['XP / Node',valueText(experience())],['Zone Requirement',pct(1-s.skills[9]/100)]])+
  block('Mining Upgrades',[['Mining Upgrade Caps','+'+s.up[14]],['Auto Pickaxe',s.up[15]?(s.auto?'On':'Off'):'Locked'],['Auto Travel',s.up[4]?(s.travel?'On':'Off'):'Locked'],['Unlock Stars',s.up[16]?'Unlocked':'Locked']])+
  block('Stars',[['Wave interval',valueText(starTime())+' s'],['Spawn speed',mul(33/starTime())],['Stars / min (no Starfall)',valueText(60/starTime()*(1+2*triple()/100))],['Stardust gain',mul(starYield())],['Triple flare',triple()+'%'],['Dying star chance',pct(s.su[5]*.001)],['Dying star yield',mul(dyingYield())],['5× chance',pct(quintChance())],['Gleaming dying star',pct(gleamStarChance())],['Gleaming star yield',mul(gleamingYield())],['Starfall',pct(starfallChance())]])+
- block('Prestige & cards',[['Prestige Points Now',gain()],['Prestige Multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005)*(1+evolvedBonus(3,3)))],['Mineral drop chance',pct(cardChance())],['Card effects',mul(cardScale())]])+
+ block('Prestige & cards',[['Prestige Points Now',gain()],['Prestige Multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005)*(1+evolvedBonus(3,3)))],['Mineral Card · First Copy',oddsText(cardChance(true))],['Mineral Card · Repeat',oddsText(cardChance())],['Card effects',mul(cardScale())]])+
  block('Planets',[['Stone multiplier from Golem',mul(stoneFactor())],['Meteor chance per check',pct(meteorOdds())],['Meteor check interval',valueText(meteorInterval(base()))+' s'],['Meteor yield',mul(meteorYield(base()))],...planetNames.flatMap((name,p)=>planetOpen(base(),p)?[[name+' meteors',meteorCount(base(),p)+' / '+meteorCap(base())]]:[]),['Meteor Shards',fmt(base().shards)]])+
  block('Pet unlock or level roll per trigger',petNames.map((name,i)=>[name,oddsText(petOdds(i))]))
 }
@@ -9587,6 +9597,7 @@ function render(){
    $('modal').querySelectorAll('.forgePrice div').forEach((el,j)=>{
      el.classList.toggle('met',counts[j]>=goals[j]);el.querySelector('b').textContent=counts[j]+' / '+goals[j]
    });
+   const rate=$('modal').querySelector('.fusionOdds');if(rate)rate.textContent=matchingRate(i);
    const button=$('modal').querySelector('.forgeButton');if(button)button.disabled=!canFuse(i)
  }
 }
