@@ -4057,7 +4057,9 @@ const petTracks=new Map();
 function drawWalkingPet(c,id,look,x,y,floor,t,dir){
  // Shoulder smoke and sparks pass in front of the crystals. Ground trails stay behind.
  if(id!==0)walkingTrail(c,id,look,x,y,floor,t,dir);
- petArt(c,id,x,y,t,look);
+ if(id===5&&walkers[id].facing<0){
+   c.save();c.translate(x,y);c.scale(-1,1);petArt(c,id,0,0,t,look);c.restore()
+ }else petArt(c,id,x,y,t,look);
  if(id===0)walkingTrail(c,id,look,x,y,floor,t,dir)
 }
 function walkingTrail(c,id,look,x,y,floor,t,dir){
@@ -4223,33 +4225,149 @@ function starCompanions(c,t,front,ti){
    }
  }
 }
-// Each segment follows the same travelling wave, including the plating.
-function wormArt(c,t,blink,bob,ti,evolved,third,apex){
- const [b,o,p,l]=brush(c),ink='#190f32',shell=ti?'#61bff1':apex?'#e7489a':'#ff7f9f',shade=ti?'#395397':'#ad3669',light=ti?'#dfffff':'#ffd0bc';
- for(let j=6;j>0;j--){
-   const x=round(9-j*4.4),y=round(-5-(1+Math.sin(t*.006+j))*(j===6?0:third?4:2))-(j===1?2:0),r=j===6?3:5;
-   o(x,y,r+1,r+1,ink);o(x,y,r,r,shade);o(x,y-1,r,r-1,shell);b(x-2,y-r+1,3,1,light);
+// A travelling wave lifts the belly. Older worms rear up on a curled, barbed tail.
+function wormArt(c,t,blink,bob,ti,evolved,third,apex,cosmic){
+ const [b,o,p,l]=brush(c),ink='#180d2c',ivory='#fff1ba',bone='#ff9964';
+ const scale=ti?'#66cef8':cosmic?'#c84dfa':apex?'#aa3681':third?'#da427c':'#ff809d';
+ const shade=ti?'#324280':cosmic?'#46218c':apex?'#56205b':'#a52757';
+ const light=ti?'#c8ffff':cosmic?'#fe91e9':apex?'#ff6690':'#ffcebb';
+ const venom=cosmic?'#ff6945':apex?'#bbff39':third?'#ffdc43':'#ffefe3';
+ const wave=t*.005;
+ function spine(x,y,h,d){
+   p(ink,x-5,y+1,x+d,y-h,x+3,y-1,x+2,y+3);
+   p(bone,x-3,y,x+d,y-h+2,x+2,y);l(x+d,y-h+2,x,y-2,ivory)
+ }
+ function segment(x,y,r){
+   o(x,y,r+1,r+1,ink);o(x,y,r,r,shade);o(x,y-1,r,r-1,scale);
    if(evolved){
-     p(ink,x-5,y-2,x-2,y-8,x+4,y-5,x+4,y-2,x-2,y+1);
-     p(third?'#8d5dec':'#6692d4',x-4,y-2,x-2,y-7,x+3,y-4,x-2,y);
-     b(x-2,y-6,2,2,'#fff7cc');
-     if(apex&&j%2)p('#87ff89',x-3,y-6,x-6,y-14,x+1,y-6)
+     p(ink,x-r,y-1,x-2,y-r-2,x+r,y-3,x+2,y+2,x-3,y+3);
+     p(scale,x-r+1,y-1,x-2,y-r,x+r-1,y-3,x,y+1);
+     l(x-r+1,y-1,x-2,y-r,light);b(x-2,y-r,3,1,ivory);
+     if(third)b(x-2,y,3,2,venom)
+   }else b(x-2,y-r+1,3,2,light)
+ }
+ if(apex){
+   const tail=cosmic?[[-27,-36],[-30,-30],[-29,-24],[-26,-18],[-22,-12],[-16,-8],[-9,-7],[-2,-7],[5,-8],[11,-11],[9,-16],[2,-18],[-4,-22],[-3,-28],[2,-31]]:
+     [[-21,-19],[-23,-13],[-19,-8],[-13,-7],[-6,-7],[1,-7],[8,-9],[9,-14],[3,-17],[-3,-21],[-2,-25],[3,-27]];
+   for(const [j,[xx,y]] of tail.entries()){
+     const x=xx+round(Math.sin(wave-j*.55)*(j<3?2:1)),r=Math.min(7,3+j);
+     if(!j){
+       p(ink,x-5,y+1,x-7,y-10,x+5,y-17,x+1,y-8,x+6,y-3,x,y+5);
+       p(venom,x-4,y,x-5,y-9,x+3,y-14,x-1,y-7,x+4,y-3,x,y+3);l(x-4,y-8,x+2,y-13,ivory)
+     }
+     if(j%2===1)spine(x,y-r+1,8+j%4,-7);
+     segment(x,y,r)
+   }
+ }else{
+   for(let j=6;j>0;j--){
+     const x=round(10-j*(third?5:4.5)),r=j===6?3:third?6:5;
+     const y=-r-round((1+Math.sin(wave+j))*(j===6?0:2))-(j<3?(3-j)*(third?5:evolved?3:1):0);
+     if(evolved&&j%2)spine(x,y-r+2,third?10:6,-4);
+     segment(x,y,r)
    }
  }
- c.save();c.translate(9,bob-(third?20:evolved?15:12));
- if(third){
+ c.save();c.translate(apex?10:9,bob-(cosmic?29:apex?26:third?21:evolved?17:13));
+ if(!third){
+   if(evolved){spine(-5,-6,12,-7);spine(5,-6,11,5)}
+   o(0,0,10,10,ink);o(0,0,9,9,shade);o(0,-1,9,8,scale);o(1,2,7,5,light);
+   b(-5,-6,5,2,light);
+   for(const x of [-3,5]){b(x-1,-2,3,blink?1:5,ink);if(!blink)b(x-1,-2,2,2,'white');b(x-2,4,4,1,'#ff7093')}
+ }else{
+   // A smooth face framed by swept horns and ridges of thorns.
    for(const d of [-1,1]){
-     l(d*4,-6,d*7,-12,ink,2);o(d*7,-12,3,3,ink);o(d*7,-12,2,2,apex?'#97ff61':'#ffca5c');b(d*7,-13,1,1,'white')
+     c.save();c.scale(d,1);
+     const reach=cosmic?21:apex?17:14,h=cosmic?23:apex?20:16;
+     p(ink,3,-6,8,-13,reach,-h,reach-2,-10,11,-2);
+     p(bone,6,-7,9,-12,reach-1,3-h,reach-4,-10,10,-4);
+     l(9,-12,reach-2,3-h,ivory,2);l(9,-10,12,-8,shade);
+     if(apex)spine(12,-3,8,7);
+     if(cosmic)spine(14,2,6,9);
+     c.restore()
    }
+   o(0,0,14,13,ink);o(0,0,13,12,shade);o(1,-2,12,11,scale);
+   o(2,2,10,9,light);o(2,3,10,8,scale);
+   for(const d of [-1,1]){
+     c.save();c.translate(2,0);c.scale(d,1);
+     p(ink,1,-3,11,-7,10,1,7,4,3,3);
+     p(venom,2,-2,10,-5,8,1,6,2,4,1);
+     b(6,-3,1,5,ink);b(4,-2,2,2,'#fffbed');
+     l(2,-5,9,-9,light,2);
+     if(apex){
+       p(ink,8,5,13,0,18,1,12,7,7,9);
+       p(shade,9,5,13,2,16,2,11,6);l(10,5,15,2,light);
+       if(cosmic)b(10,-7,2,2,venom)
+     }
+     c.restore()
+   }
+   p(ink,-5,-10,2,-14,8,-10,2,-4);p(venom,-3,-10,2,-13,6,-10,2,-6);b(1,-11,2,3,ink)
  }
- o(0,0,10,10,ink);o(0,0,9,9,shade);o(0,-1,9,8,shell);o(1,2,7,5,light);
- if(evolved){
-   p(ink,-10,-2,-9,-8,0,-11,8,-8,10,-2,0,-4);
-   p(apex?'#42bb87':third?'#9455de':'#71acdb',-9,-4,-8,-7,0,-10,7,-7,8,-4,0,-6);
-   b(-4,-8,7,1,'#ffeaad');shine(c,0,-7,3,'#fff')
- }else b(-5,-6,5,2,light);
- for(const x of [-4,4]){b(x,-2,2,blink?1:4,ink);if(!blink)b(x,-2,1,1,'white');b(x-1,3,3,1,'#ff7093')}
- b(0,3,3,1,ink);b(0,2,1,1,ink);b(2,2,1,1,ink);c.restore()
+ c.restore()
+}
+// Regalia follow the same small integer grid as the faces below them.
+function singularCrown(c,id,phase){
+ const [b,o,p,l]=brush(c),ink='#120d2e',gold='#ffb73e',light='#fff4ad',ice='#bcfeff';
+ c.save();c.translate(id===5?10:0,(id===5?-45:-47)+round(Math.sin(phase)));
+ function jewel(x,y,r,a,z){
+   p(ink,x-r-1,y,x,y-r-2,x+r+1,y,x,y+r+2);
+   p(a,x-r,y,x,y-r-1,x+r,y,x,y+r+1);p(z,x-r,y,x,y-r,x,y+r);b(x-1,y-1,2,1,'white')
+ }
+ if(id===0){
+   // A jagged vein set into a stepped gunmetal band.
+   for(const d of [-1,1]){
+     c.save();c.scale(d,1);
+     p(ink,1,4,4,-5,12,-8,10,1,7,5);
+     p('#3178bb',3,2,6,-4,11,-6,8,1);p('#72ffff',4,0,6,-4,10,-6);
+     b(0,0,11,5,ink);b(1,1,9,3,'#556098');b(5,1,5,1,ice);b(8,2,2,2,gold);c.restore()
+   }
+   p(ink,-5,0,-4,-7,0,-11,5,-6,4,1,0,5);
+   p('#00c5fc',-4,-1,-3,-6,0,-9,4,-5,3,0,0,3);
+   p(ice,-4,-1,-3,-6,0,-9,0,-2);p('#3371cc',0,-2,4,-5,3,0,0,3);b(-2,-6,2,3,'white')
+ }else if(id===1){
+   // A translucent coronet with floating beads and a dripping lip.
+   o(0,1,11,5,ink);o(0,1,10,4,'#2798a0');o(0,0,9,3,'#a7ffd2');
+   for(let j=-1;j<=1;j++){
+     const x=8*j,y=j?-4:-7;
+     b(x-2,y,5,6,ink);b(x-1,y,3,7,'#66f6a3');
+     o(x,y,4,4,ink);o(x,y,3,3,'#66f6a3');b(x-2,y-2,2,2,'white')
+   }
+   b(-6,2,3,5,'#50edac');b(-6,3,1,2,ice);jewel(1,1,3,'#965afd','#ffcffb')
+ }else if(id===2){
+   // A sunburst with an eclipsed centre and a broken gold halo.
+   for(let j=-2;j<=2;j++){
+     const x=j*6,y=Math.abs(j)*3-10;
+     p(ink,x*.5-4,2,x,y-2,x*.5+4,2);
+     p(gold,x*.5-2,1,x,y,x*.5+2,1);l(x*.5,0,x,y+1,light)
+   }
+   o(0,1,14,3,ink);o(0,1,13,2,gold);o(0,1,10,1,ink);
+   o(0,-2,6,6,ink);o(0,-2,5,5,'#ff873a');o(0,-2,4,4,light);o(1,-3,3,3,'#6a285a');shine(c,3,-4,3,'white')
+ }else if(id===3){
+   // A royal flush miniature, with a heart-shaped clasp.
+   for(const j of [-1,1,0]){
+     c.save();c.translate(j*7,j?-1:-4);c.rotate(j*.39);
+     b(-5,-6,10,13,ink);b(-4,-5,8,11,gold);b(-3,-4,6,9,j?'#fff7ed':'#452451');
+     p(j?ink:'#ff557b',0,-3,3,0,0,3,-3,0);c.restore()
+   }
+   b(-10,2,21,4,ink);b(-9,3,19,2,gold);
+   p(ink,-6,0,-3,-3,0,-1,3,-3,6,0,0,8);p('#ff275e',-5,0,-3,-2,0,1,3,-2,5,0,0,6);b(-3,0,2,1,'white')
+ }else if(id===4){
+   // Whipped cream, a strawberry and its leaves between the horns.
+   o(0,2,11,4,ink);o(0,1,10,3,gold);
+   for(const x of [-7,0,7]){o(x,-1,4,4,ink);o(x,-1,3,3,'#ffd1e6');o(x,-2,2,2,'white')}
+   p(ink,-6,-4,-4,-8,4,-8,6,-4,0,5);p('#ff4071',-5,-4,-3,-7,3,-7,5,-4,0,3);
+   p('#3ff5a2',0,-5,-6,-9,-1,-8,0,-11,2,-8,6,-9);
+   for(const x of [-3,0,2])b(x,x?-4:-1,1,2,light);
+   b(-8,3,17,1,light)
+ }else{
+   // Inward-curving ivory barbs guard a slit pupil.
+   for(const d of [-1,1]){
+     c.save();c.scale(d,1);
+     p(ink,0,5,7,-1,12,-10,13,-2,10,4,4,7);
+     p('#ef5173',2,4,8,0,12,-7,10,2,5,5);l(9,0,11,-5,light,2);
+     p(ink,1,0,3,-9,7,-11,5,-6,6,2);p('#ff9a4e',2,0,4,-8,6,-10,4,-4,5,1);c.restore()
+   }
+   jewel(0,0,5,'#ff365d','#ffb143');b(-1,-3,3,7,ink);b(0,-2,1,3,'#fff3ae')
+ }
+ c.restore()
 }
 // The singular forms keep the pet's original face in front of the new silhouette.
 const petLayer=document.createElement('canvas');petLayer.width=80;petLayer.height=70;
@@ -4263,7 +4381,7 @@ function petArt(c,id,x,y,t,look=petStyle(id)){
  if(voidAura){
    glow(c,0,-23,37,'#973fffaa');riftDisk(c,0,-26,11,t*.001)
  }
- if(cosmic){
+ if(cosmic&&id!==5){
    for(const d of [-1,1]){
      c.save();c.scale(d,1);c.translate(0,round(Math.sin(phase)));
      if(id===0){ // Detached obsidian gauntlets, each powered by a little star.
@@ -4305,11 +4423,6 @@ function petArt(c,id,x,y,t,look=petStyle(id)){
          const y=-20+j*5,x=35-2*j;
          p(ink,12,y,x,y-15,x-3,y,14,y+6);p(j%2?gem:'#b297ff',14,y,x-1,y-13,x-4,y-1,14,y+4);l(15,y,x-2,y-12,white)
        }
-     }else{ // A serpentine tail coils up through the portal.
-       if(d<0)for(let j=0;j<9;j++){
-         const x=round(15+11*Math.sin(.35*j+.2*Math.sin(phase))),y=-39+j*4;
-         p('#713bd4',x,y-4,x+9,y-6,x+4,y+3);o(x,y,5,5,ink);o(x,y,4,4,j%2?'#a851e7':'#f85b9e');b(x-1,y-3,3,2,gem)
-       }
      }
      c.restore()
    }
@@ -4320,7 +4433,8 @@ function petArt(c,id,x,y,t,look=petStyle(id)){
  if(cosmic){
    const sky=g.createLinearGradient(0,12,0,61);
    for(const [n,col] of [[0,'#6b21fca0'],[.43,'#ff59b122'],[.62,'#5511cf44'],[1,'#230959dc']])sky.addColorStop(n,col);
-   rect(g,0,0,80,70,sky)
+   if(id===5)g.globalAlpha=.53;
+   rect(g,0,0,80,70,sky);g.globalAlpha=1
  }
  if(look&GOLD){
    const u=(t/23+id*19)%140-35;
@@ -4329,10 +4443,7 @@ function petArt(c,id,x,y,t,look=petStyle(id)){
  }
  g.restore();c.drawImage(petLayer,-40,-60);
  if(cosmic){
-   const x=id===5?9:0,y=round(Math.sin(phase))-(id===5?40:48);
-   p(ink,x-10,y-4,x-4,y-2,x,y-9,x+4,y-2,x+10,y-4,x+6,y+4,x-6,y+4);
-   p(gold,x-8,y-2,x-4,y,x,y-7,x+4,y,x+8,y-2,x+5,y+3,x-5,y+3);
-   o(x,y,4,4,ink);o(x,y,3,3,gem);shine(c,x,y,2,white);
+   singularCrown(c,id,phase);
    for(let j=0;j<5;j++)shine(c,round(23*Math.cos(phase+j*1.26)),-7+round(4*Math.sin(phase+j*1.26)),2,gem)
  }
  if(look&GOLD)for(let j=0;j<4;j++)shine(c,round(17*Math.cos(phase+j*1.57)),-16+round(14*Math.sin(phase+j*1.57)),1.7+Math.sin(phase*2+j),white);
@@ -4359,7 +4470,7 @@ function petBody(c,id,x,y,t,look){
    for(let j=0;j<3;j++)shine(c,(j%2?1:-1)*(17+j*2),-5-((t*.011+j*14)%35),1.5+Math.sin(t*.006+j),'#ceffff')
  }
  if((look&RAD)||(id===0&&s.radiated))radiation(c,0,-22,26,t);
- if(id===5){wormArt(c,t,blink,bob,ti,evolved,third,apex);c.restore();return}
+ if(id===5){wormArt(c,t,blink,bob,ti,evolved,third,apex,look&COSMIC);c.restore();return}
  if(third&&id===4){strawberryCalf(c,t,bob,blink,u,pulse,ti,apex);c.restore();return}
  if(id===1&&evolved){
    tideSlime(c,t,bob,blink,u,pulse,ti);
@@ -4626,7 +4737,12 @@ function petBody(c,id,x,y,t,look){
  c.restore()
 }
 const petStart=[48,94,398,445,349,148],petHeights=[40,28,35,36,40,20];
-const petHeight=i=>petStyle(i)&COSMIC?51:petStyle(i)&(APEX|ASCENDED)?[46,45,44,47,46,36][i]:(petStyle(i)&FORM)?[40,40,35,40,41,27][i]:petHeights[i];
+function petHeight(i){
+ const look=petStyle(i);
+ if(look&COSMIC)return 58;
+ if(i===5)return look&APEX?47:look&ASCENDED?38:look&FORM?34:23;
+ return look&(APEX|ASCENDED)?[46,45,44,47,46][i]:look&FORM?[40,40,35,40,41][i]:petHeights[i]
+}
 const walkers=petStart.map((x,i)=>({x,y:0,depth:0,vx:0,vy:0,air:false,dir:i%2?1:-1,wait:0,steps:0,hop:0,button:null}));
 const bound=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 let petGround={back:D+20,front:D+44,side:0};
@@ -4775,6 +4891,14 @@ function bumpPets(active,dt){
    if((p.vx-q.vx)*dx>=0){p.vx-=impulse;q.vx+=impulse}
  }
 }
+// Track real displacement after collisions and dragging. Hold the last heading at rest.
+function faceTravel(p){
+ if(p.turnX==null){p.turnX=p.x;p.facing=p.dir}
+ const dx=p.x-p.turnX;
+ if(dx*p.facing>0||Math.abs(dx)>=1){
+   p.facing=Math.sign(dx);p.turnX=p.x
+ }
+}
 function groundPets(time){
  const dt=bound((time-petFrame)/1000,0,.06);petFrame=time;
  const active=[];
@@ -4793,6 +4917,7 @@ function groundPets(time){
    if(layer(p)<0)overlay=true;
    else if(overlay){g.drawImage(frontCrystals,0,D-crystalTop);overlay=false}
    const i=p.i,floor=round(floorAt(p));
+   if(i===5)faceTravel(p);
    if(carry?.i!==i&&!p.air){
      p.y=floorAt(p);
      if(s.roam&&time>p.wait)p.y-=Math.abs(round(2*Math.sin(p.steps/6)));
@@ -8221,7 +8346,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release96","2026-12-23","Pet evolutions and the cosmic worm","Added [Pets,Skills] Pet Polishing after Trailblazer. Grow past level 1, then polish for free at the first cap to double it. Toggle the gold shimmer in Appearance.","Changed [Pets] Titanium, Gleaming and Radiated to II, III and IV. Existing pets keep their progress, looks, fusion cards and bonuses.","Added [Pets,Skills] Singularity V with six final forms, higher level caps and an event horizon effect. Earlier finishes start off at V and can be layered back on in Appearance. Fuse 60 fresh matching cards and 1,000 Pet Points at the Radiated cap.","Changed [Pets] the crew panels to match each evolution with animated habitats, foil frames and max-level badges.","Added [Pets,Cards] Worm and its matching card. Each mined node has an 80% base chance to level Worm. Its rolls skip Milk.","Added [Pets,Cards] Preview finishes on Worm to try all five max looks on the field, in Pets and on its card without changing earned progress.","Changed [Stats,Alerts] progression totals and reward notices to include Worm, all five evolutions and the final fusion track."],
+["release97","2026-12-23","Singularity crowns and thorned worms","Changed [Pets,Cards] every Singularity crown to match its pet, from the Golem’s crystal crest to Milk’s strawberry and cream crown. Taller portraits keep the tips visible.","Changed [Pets,Cards] Worm to have a mouthless face at every stage. Its friendly eyes become a fierce stare as it grows horns, thorns and a barbed tail.","Fixed [Pets] Worm facing the wrong way. It now turns when walking, dragging or flying and holds its last direction at rest."],
+["eec866b","2026-12-23","Pet evolutions and the cosmic worm","Added [Pets,Skills] Pet Polishing after Trailblazer. Grow past level 1, then polish for free at the first cap to double it. Toggle the gold shimmer in Appearance.","Changed [Pets] Titanium, Gleaming and Radiated to II, III and IV. Existing pets keep their progress, looks, fusion cards and bonuses.","Added [Pets,Skills] Singularity V with six final forms, higher level caps and an event horizon effect. Earlier finishes start off at V and can be layered back on in Appearance. Fuse 60 fresh matching cards and 1,000 Pet Points at the Radiated cap.","Changed [Pets] the crew panels to match each evolution with animated habitats, foil frames and max-level badges.","Added [Pets,Cards] Worm and its matching card. Each mined node has an 80% base chance to level Worm. Its rolls skip Milk.","Added [Pets,Cards] Preview finishes on Worm to try all five max looks on the field, in Pets and on its card without changing earned progress.","Changed [Stats,Alerts] progression totals and reward notices to include Worm, all five evolutions and the final fusion track."],
 ["d974947","2026-12-23","Smoother star showers","Added [Stars,Settings] Group Stars is on by default in General Settings. In crowded skies, stars of one type can share a target marked ×N. Tap once to catch the group. Toggle it anytime to split or regroup stars in flight.","Changed [Stars] Grouped stars keep their individual lifetimes, magnet timing, rewards, card rolls, pet rolls and Starfall chances. Group catches display a combined reward.","Changed [Stars] With grouping off, dense waves share a drawing layer and cached star artwork while keeping individual click targets.","Changed [Stars] Batched HUD and layout updates and limited simultaneous catch flashes to reduce lag. Spawn rates and upgrade values are unchanged."],
 ["f2f10ad","2026-12-23","Singularity card depth","Changed [Cards] Singularity V cards have clearer silhouettes and slightly larger artwork. The Dying Star has sharper rays and less glare.","Added [Cards] Two small fragments orbit the artwork, passing behind it and just beyond the animated frame. Reduced motion keeps them still."],
 ["4034e43","2026-12-23","Singularity in motion","Changed [Mining] Singularity nodes draw crystal light and fragments into a blazing disk. A polar jet rises above the shadow, sparks orbit the ore and the disk collapses when the node breaks.","Changed [Cards] Singularity V artwork now floats in front of a moving disk, with orbiting sparks and a shifting frame in all four albums. Reduced motion keeps the new effects still.","Added [Settings] Turn on Classic Singularity in General Settings to restore the previous ore and card effects. The choice is saved and has no effect on rewards."],
@@ -8320,7 +8446,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.96';
+const bundledCount=flightLog.length,logCache='stardrift.history.97';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -8536,14 +8662,14 @@ function wormSwitch(i){
 }
 function wormLooks(){
  dialog('Worm · Finish preview','<div class="forgeInfo">Try a maxed look on your worm, pet panel and matching card. Levels, stats and unlocks stay the same.</div><div class="wormGrid">'+petStageNames.map((label,j)=>
-   '<button aria-pressed="'+(j===s.wormPreview)+'" data-do="wormSet'+j+'"><div class="habitat '+foilClass(j,true)+'"><canvas width="106" height="64" data-buddy="5" data-tier="'+j+'"></canvas>'+foilSparks(j,true)+'</div>'+(j?label:'Earned look')+'</button>').join('')+'</div>',petColors[5]);
+   '<button aria-pressed="'+(j===s.wormPreview)+'" data-do="wormSet'+j+'"><div class="habitat '+foilClass(j,true)+'"><canvas width="106" height="70" data-buddy="5" data-tier="'+j+'"></canvas>'+foilSparks(j,true)+'</div>'+(j?label:'Earned look')+'</button>').join('')+'</div>',petColors[5]);
  showBuddies(performance.now())
 }
 function paintHabitat(c,i,time,tier){
  if(!tier)return;
  const t=stillCat.matches?0:time*.001,color=cardColors[tier];
  if(tier===5){
-   rect(c,0,-8,106,64,'#0b042b');riftDisk(c,53,17,19,t);riftDebris(c,53,17,19,t,35);
+   rect(c,0,-14,106,70,'#0b042b');riftDisk(c,53,17,19,t);riftDebris(c,53,17,19,t,35);
    return
  }
  glow(c,53,21,49,color+'66');
@@ -8571,7 +8697,7 @@ function paintHabitat(c,i,time,tier){
 }
 function petPortrait(i,detail=false){
  const stage=petTier(i),max=previewing(i)||petLevel(i)===petCap(i);
- return '<div class="habitat '+(detail?'petPortrait ':'')+foilClass(stage,max)+'"><canvas data-buddy="'+i+'" width="106" height="64"></canvas>'+foilSparks(stage,max)+'</div>'
+ return '<div class="habitat '+(detail?'petPortrait ':'')+foilClass(stage,max)+'"><canvas data-buddy="'+i+'" width="106" height="70"></canvas>'+foilSparks(stage,max)+'</div>'
 }
 function petEntry(i){
  const lv=petLevel(i),max=petCap(i),full=lv===max,unit=showUnit||!lv,stage=s.evolved[i],ready=canFuse(i);
@@ -8597,7 +8723,7 @@ function showBuddies(time){
  for(const cv of document.querySelectorAll('[data-buddy]')){
  let i=Number(cv.dataset.buddy),c=cv.getContext('2d'),color=petColors[i];
  c.imageSmoothingEnabled=false;
- c.save();c.translate(0,8);rect(c,0,-8,106,64,'#0a1027');
+ c.save();c.translate(0,14);rect(c,0,-14,106,70,'#0a1027');
  glow(c,53,36,53,color+'75');
  for(let j=0;j<23;j++){
  let x=(j*43+17*i)%106,y=(j*j*11+3*i)%42;
