@@ -2577,6 +2577,9 @@ function drawSymbol(c,key){
  case 'gleamYield':image('prism',0,0,32);badge('+');break;
  case 'gleamStar':image('dying');shine(c,23,12,10,gold);shine(c,23,12,6);break;
  case 'starfall':image('star',0,14,22);image('star',16,1,19);l(2,17,17,2,aqua,2);l(18,29,26,21,gold,2);break;
+ case 'anyCard':image('cards',0,0,32);badge('up');break;
+ case 'voidCards':image('cards',0,0,31);riftDisk(c,23,23,6,0);break;
+ case 'voidPetBoost':image('tool-paw',0,0,29);riftDisk(c,23,23,6,0);break;
  case 'mineralDrop':image('cards',0,0,30);image('ore',12,12,24);break;
  case 'cardBonus':image('cards',0,0,32);badge('+');break;
  case 'stoneBoost':image('pet0',-3,-4,36);badge('up');break;
@@ -7163,7 +7166,8 @@ function skinHead(){
 }
 // runNodes is cleared at prestige. counts remains the lifetime card history.
 const goals=[20,30,45,60,80,105,135,170,210,260,320,390,470];
-const zoneGoal=i=>i<goals.length?Math.max(1,Math.floor(goals[i]*(100-s.skills[9]-radPower(4)*.01)/100)):undefined;
+const zoneDiscount=()=>Math.min(1,(s.skills[9]-curveBonus(4,3))/100);
+const zoneGoal=i=>i<goals.length?Math.max(1,Math.floor(precise(goals[i]*(1-zoneDiscount())))):undefined;
 const zoneHP=i=>Math.round(10*1.58**i);
 // Mineral bonuses are fixed per rank and belong only to their own zone.
 // The two bookend evolutions add fixed per-rank effects to each album.
@@ -7173,7 +7177,7 @@ function effectFactor(stage,unlock){
  return stage<unlock?0:(stage===5?2:1)*(unlock===0&&stage>=1?2:1)
 }
 function effectRanks(g,i,unlock=0){
- return s[cardFields[g]][i]*effectFactor(s.cardStages[g][i],unlock)
+ return s[cardFields[g]][i]*rankedFactor(s.cardStages[g][i],unlock)
 }
 function albumBonus(g,unlock,i){
  const rate=(unlock===1?polishEffects:singularEffects)[g][1]/100;
@@ -7187,7 +7191,7 @@ const mineralEffects=[
  ['Respawn time',-1,'respawn'],['Quadruple ore chance',.01,'ore4']
 ];
 function mineralEffect(i,stage,state=s){
- const strength=effectFactor(state.cardStages[0][i],stage?stage+1:0);
+ const strength=rankedFactor(state.cardStages[0][i],stage?stage+1:0,state);
  return Math.max(-.95,state.cards[i]*strength*mineralEffects[stage][1]/100)
 }
 function nodeHP(i,state=s){return +(zoneHP(i)*(1-state.du[1]*.002)*(1+mineralEffect(i,1,state))).toFixed(4)}
@@ -7213,6 +7217,12 @@ function enterZone(i){
  s.hp=0;restStarted=Date.now();
  s.oreSize=timer[1];s.titanium=!!timer[2];s.gleaming=!!timer[3];s.radiated=!!timer[4];
  s.estimatedOdds=!!timer[5];s.polishedOre=!!timer[6];s.singularity=!!timer[7];s.nodeOdds=timer.slice(8)
+}
+// Pet and album changes can now change the active Singularity mineral.
+function changingCardPower(){
+ if(s.cardStages[0][s.z]!==5)return null;
+ const hp=health(),delay=respawnTime();
+ return ()=>{if(health()!==hp||respawnTime()!==delay)refreshMineral(s.z,hp,delay)}
 }
 function refreshMineral(i,oldHP,oldTime){
  if(i!==s.z)return;
@@ -7246,7 +7256,7 @@ const skills=[
  {name:'Radiated Cards',art:'tool-deck',cost:50,parents:[15],x:50,y:92.8,bonus:'Radiated IV · Evolve a rank 30 card for 500 credits. Unlock another stat and raise its cap to 60.'},
  {name:'Card Polishing',art:'tool-polish',cost:5,parents:[7],x:17,y:64.2,bonus:'Collect up to 5 copies. Polish at 5/5 for free to double base effects, add a stat and raise the cap to 10.'},
  {name:'Singularity Cards',art:'tool-singularity',cost:100,parents:[16],x:50,y:78.5,bonus:'Singularity V · Evolve a rank 60 card for 1,000 credits. Double ranked effects, unlock a final stat and raise the cap to 100.'},
- {name:'Pet Polishing',art:'tool-petPolish',cost:5,parents:[9],x:83,y:64.2,bonus:'Polish Ore Golem for free at 1/1 to reach 5. Other pets can grow past 1 and polish at their first cap. Each unlocks a gold shimmer.'},
+ {name:'Pet Polishing',art:'tool-petPolish',cost:5,parents:[9],x:83,y:64.2,bonus:'Polish Golem, Deck and Milk for free at 1/1 to reach 5. Other pets can grow past 1 and polish at their first cap. Each unlocks a gold shimmer.'},
  {name:'Singularity Pets',art:'tool-petVoid',cost:100,parents:[13],x:83,y:121.4,bonus:'Singularity V · At the Radiated cap, fuse 60 new matching cards and 1,000 Pet Points for the final form and cosmic aura. All pet stats gain ×1.5 at the final cap.'}
 ];
 for(const skill of skills)skill.y=6+(skill.y-7)*.77;
@@ -8226,10 +8236,39 @@ const upgradeQuantities=[1,10,999];
 const cardCaps=[5,10,15,30,60,100],cardCosts=[0,100,300,500,1000],cardSkills=[17,14,15,16,18],polishSkill=17;
 const cardStageNames=['Original','Polished I','Titanium II','Gleaming III','Radiated IV','Singularity V'];
 const cardColors=['#a8bcdf','#ffde79','#8bf7ff','#ffd0ff','#b7ff78','#efaeff'];
-const golemCaps=[1,5,10,20,50,200];
+const balancedCaps=[1,5,10,20,50,200],usesShortCaps=i=>i===0||i===3||i===4;
+// These curves use percentage points, except the two additive × bonuses.
+const petCurves={
+ 3:[[.1,.2,.4,.8,2,10],[.01,.05,.1,.5,1,5],[.01,.03,.05,.1,.5,1],[.01,.05,.1,.25,.5,1.5],[.1,.5,1,2,5,15]],
+ 4:[[.1,.5,1,2,5,15],[1,5,10,20,50,200],[.01,.05,.1,.5,1,2.5],[-.1,-.5,-1,-5,-15,-50],[.01,.05,.1,.2,.5,2.5]]
+};
+function curveValue(i,j,level){
+ const row=petCurves[i][j];
+ if(level<=0)return 0;
+ for(let k=1;k<balancedCaps.length;k++){
+   const lo=balancedCaps[k-1],hi=balancedCaps[k];
+   if(level<=hi)return row[k-1]+(row[k]-row[k-1])*(level-lo)/(hi-lo)
+ }
+ return row[5]
+}
+// Singularity bonuses read the original misc ranks once. This keeps them
+// independent of the card effects they amplify, including during save import.
+function singularPetFactor(i,state){
+ const misc=j=>state.miscCards[j]*effectFactor(state.cardStages[3][j],0);
+ return (1+.1*state.skills[3])*(state.evolved[i]===5&&state.pets[i]>=200?1.5:1)*(1+.001*(misc(0)+misc(1)))
+}
+function nativeSingularity(i,state){
+ if(state.evolved?.[i]!==5)return 0;
+ return curveValue(i,4,Math.min(200,state.pets[i]))*singularPetFactor(i,state)/100
+}
+function milkSingularity(state=s){return nativeSingularity(4,state)}
+function deckSingularity(state=s){return nativeSingularity(3,state)*(1+milkSingularity(state))}
+function rankedFactor(stage,unlock,state=s){
+ return effectFactor(stage,unlock)*(stage===5?1+deckSingularity(state):1)
+}
 const petCaps=[200,600,500,300,100,10],petCount=petCaps.length;
 const emptyCardStages=()=>[zones.length,petCount,3,4].map(n=>Array(n).fill(0));
-const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,wormPreview:0,voidCards:Array(petCount).fill(0),radCards:Array(petCount).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(petCount).fill(0),petPoints:0,evolved:Array(petCount).fill(0),petLook:Array(petCount).fill(0),petCards:Array(petCount).fill(0),starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,groupStars:true,showFPS:false,golemRebalanced:true,classicSingularity:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:Array(petCount).fill(0),petMail:[],petDepth:Array(petCount).fill(0),petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,wormPreview:0,voidCards:Array(petCount).fill(0),radCards:Array(petCount).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(petCount).fill(0),petPoints:0,evolved:Array(petCount).fill(0),petLook:Array(petCount).fill(0),petCards:Array(petCount).fill(0),starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,groupStars:true,showFPS:false,golemRebalanced:true,deckMilkRebalanced:true,classicSingularity:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:Array(petCount).fill(0),petMail:[],petDepth:Array(petCount).fill(0),petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -8344,19 +8383,25 @@ function migrate(a){
  }
  if(a.skills.length===19)a.skills.push(Number(!!a.skills[11]||!!a.skills[9]&&a.pets.some(n=>n>1)),0);
  // Map earned progress within each old tier. Never refund or remove Pet Points.
- if(a.golemRebalanced===undefined){
-   const old=[100,200,300,600,1200,2000];
+ function migratePetCaps(i){
+   const old=[.5,1,1.5,3,6,10].map(f=>petCaps[i]*f);
    function rescale(level){
      if(!Number.isSafeInteger(level)||level<1)return level;
      const tier=old.findIndex(cap=>level<=cap);
-     if(tier<0)return golemCaps[5];
+     if(tier<0)return balancedCaps[5];
      if(!tier)return 1;
      const fraction=(level-old[tier-1])/(old[tier]-old[tier-1]);
-     return golemCaps[tier-1]+Math.floor(fraction*(golemCaps[tier]-golemCaps[tier-1]))
+     return balancedCaps[tier-1]+Math.floor(fraction*(balancedCaps[tier]-balancedCaps[tier-1]))
    }
-   a.pets[0]=rescale(a.pets[0]);
-   a.petMail=[...new Set(a.petMail.map(code=>code%petCount?code:petCount*rescale(code/petCount)))];
-   a.golemRebalanced=true
+   a.pets[i]=rescale(a.pets[i]);
+   a.petMail=[...new Set(a.petMail.map(code=>code%petCount===i?petCount*rescale((code-i)/petCount)+i:code))];
+ }
+ if(a.golemRebalanced===undefined){migratePetCaps(0);a.golemRebalanced=true}
+ if(a.deckMilkRebalanced===undefined){
+   const oldHP=a.cardStages[0][a.z]===5?+(zoneHP(a.z)*(1-a.du[1]*.002)*(1-.002*a.cards[a.z])).toFixed(4):0;
+   migratePetCaps(3);migratePetCaps(4);
+   a.deckMilkRebalanced=true;
+   if(oldHP&&a.hp<=oldHP)a.hp=+(a.hp/oldHP*nodeHP(a.z,a)).toFixed(8)
  }
  a.voidCards??=defaults.voidCards;a.wormPreview??=0;
  a.polishedOre??=false;a.singularity??=false;
@@ -8377,7 +8422,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release98","2026-12-23","Performance monitor and Ore Golem balance","Added [Settings] FPS & Performance in General Settings. See frame rate, a 30-second frame-time graph, slow frames, active stars and pets, and the largest measured task on the worst frame. Reset samples at any time.","Changed [Pets] Ore Golem level caps to 1, 5, 10, 20, 50 and 200. Older saves retain evolution stages and Pet Points with progress scaled to the new caps.","Changed [Pets,Mining] Ore Golem to give 1% Ore Sell Price per level. Titanium replaces Pickaxe Damage with 0.1% Polished Ore Chance per level. Gleaming gives 0.1% Triple Ore Chance per level.","Changed [Pets,Planets] Radiated Ore Golem to give 1% Planet Stone Income per level.","Added [Pets,Mining] Singularity Chance to Singularity Ore Golem, reaching 4% at level 200 before boosts.","Changed [Cards,Pets] polished pet cards to multiply matching level odds by 1.5 once, including later card stages.","Added [Pets] a 1.5× multiplier to all stats of each pet that reaches its final Singularity level."],
+["release99","2026-12-23","Deck of Cards and Carton of Milk rebalance","Changed [Pets] Deck and Milk to level caps of 1, 5, 10, 20, 50 and 200. Older saves keep their evolutions and Pet Points, with progress scaled within each tier.","Changed [Pets,Cards] Deck to boost drop chance in every album. Rebalanced Card Power and its multiplier to prevent self-amplification.","Changed [Pets,Mining] Deck damage to give 0.5% per card at level 50. Discovery counts as one, maxing each of I–IV adds one and maxing V adds five, for ten per completed card.","Changed [Pets,Mining] Milk’s pet level chance, pickaxe damage and zone reduction. Critical Damage now adds directly to the critical multiplier.","Added [Pets,Cards] a Singularity Deck bonus to ranked effects on Singularity cards and a Singularity Milk bonus to other pets’ Singularity stats.","Changed [Pets,Stats,Cards] effect readouts, evolution previews, level gains and drop odds. Card details now show each card’s contribution to Deck damage once unlocked."],
+["214b8d0","2026-12-23","Performance monitor and Ore Golem balance","Added [Settings] FPS & Performance in General Settings. See frame rate, a 30-second frame-time graph, slow frames, active stars and pets, and the largest measured task on the worst frame. Reset samples at any time.","Changed [Pets] Ore Golem level caps to 1, 5, 10, 20, 50 and 200. Older saves retain evolution stages and Pet Points with progress scaled to the new caps.","Changed [Pets,Mining] Ore Golem to give 1% Ore Sell Price per level. Titanium replaces Pickaxe Damage with 0.1% Polished Ore Chance per level. Gleaming gives 0.1% Triple Ore Chance per level.","Changed [Pets,Planets] Radiated Ore Golem to give 1% Planet Stone Income per level.","Added [Pets,Mining] Singularity Chance to Singularity Ore Golem, reaching 4% at level 200 before boosts.","Changed [Cards,Pets] polished pet cards to multiply matching level odds by 1.5 once, including later card stages.","Added [Pets] a 1.5× multiplier to all stats of each pet that reaches its final Singularity level."],
 ["a4e30a9","2026-12-23","Singularity crowns and thorned worms","Changed [Pets,Cards] every Singularity crown to match its pet, from the Golem’s crystal crest to Milk’s strawberry and cream crown. Taller portraits keep the tips visible.","Changed [Pets,Cards] Worm to have a mouthless face at every stage. Its friendly eyes become a fierce stare as it grows horns, thorns and a barbed tail.","Fixed [Pets] Worm facing the wrong way. It now turns when walking, dragging or flying and holds its last direction at rest."],
 ["eec866b","2026-12-23","Pet evolutions and the cosmic worm","Added [Pets,Skills] Pet Polishing after Trailblazer. Grow past level 1, then polish for free at the first cap to double it. Toggle the gold shimmer in Appearance.","Changed [Pets] Titanium, Gleaming and Radiated to II, III and IV. Existing pets keep their progress, looks, fusion cards and bonuses.","Added [Pets,Skills] Singularity V with six final forms, higher level caps and an event horizon effect. Earlier finishes start off at V and can be layered back on in Appearance. Fuse 60 fresh matching cards and 1,000 Pet Points at the Radiated cap.","Changed [Pets] the crew panels to match each evolution with animated habitats, foil frames and max-level badges.","Added [Pets,Cards] Worm and its matching card. Each mined node has an 80% base chance to level Worm. Its rolls skip Milk.","Added [Pets,Cards] Preview finishes on Worm to try all five max looks on the field, in Pets and on its card without changing earned progress.","Changed [Stats,Alerts] progression totals and reward notices to include Worm, all five evolutions and the final fusion track."],
 ["d974947","2026-12-23","Smoother star showers","Added [Stars,Settings] Group Stars is on by default in General Settings. In crowded skies, stars of one type can share a target marked ×N. Tap once to catch the group. Toggle it anytime to split or regroup stars in flight.","Changed [Stars] Grouped stars keep their individual lifetimes, magnet timing, rewards, card rolls, pet rolls and Starfall chances. Group catches display a combined reward.","Changed [Stars] With grouping off, dense waves share a drawing layer and cached star artwork while keeping individual click targets.","Changed [Stars] Batched HUD and layout updates and limited simultaneous catch flashes to reduce lag. Spawn rates and upgrade values are unchanged."],
@@ -8478,7 +8524,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.98';
+const bundledCount=flightLog.length,logCache='stardrift.history.99';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -8618,7 +8664,7 @@ function toggleAudio(){
 }
 function save(){try{s.last=lastSave=Date.now();localStorage.setItem(key,JSON.stringify(s));$('save').textContent='● Saved locally'}catch{$('save').textContent='Saving unavailable'}}
 const levelCost=lv=>5+lv*3+Math.max(0,lv-35)**3,need=()=>Math.max(1,precise(levelCost(s.lv)*(1-xpReduction()))),health=()=>nodeHP(s.z),axeSpeed=()=>2*(1+s.up[8]/100),droneSpeed=()=>s.up[1]*.25,rate=()=>droneSpeed()+(s.auto?axeSpeed():0),crit=()=>(5+3*s.up[3]+s.pu[6])/100;
-const critDamage=()=>2+s.up[6]/1000+s.pu[7]*.05+gleamPower(4)*.0001;
+const critDamage=()=>2+s.up[6]/1000+s.pu[7]*.05+curveBonus(4,2);
 function critRoll(roll=Math.random()){
  const chance=5+3*s.up[3]+s.pu[6];
  return Math.floor(chance/100)+(roll*100<chance%100?1:0)
@@ -8626,7 +8672,7 @@ function critRoll(roll=Math.random()){
 const expectedHit=()=>power()*critDamage()**Math.floor(crit())*(1+precise(crit()%1)*(critDamage()-1));
 const oreMultiplier=(z=s.z)=>(1+s.colony.perks[2]*.1)*(1+perk('ore'))*skillBonus(1)*(1+s.pu[8]*.05)*(1+mineralEffect(z,0))*(1+evolvedBonus(3,2))*(1+petPower(5)*.0001);
 const roman=['','I','II','III','IV','V'],capFactor=[.5,1,1.5,3,6,10],fusionCost=[0,100,300,500,1000],fusionGoal=[0,10,10,30,60],petSkills=[19,11,12,13,20];
-const stageCap=(i,stage)=>i===0?golemCaps[stage]:petCaps[i]*capFactor[stage];
+const stageCap=(i,stage)=>usesShortCaps(i)?balancedCaps[stage]:petCaps[i]*capFactor[stage];
 const petCap=(i,stage=s.evolved[i])=>!stage&&!s.skills[19]&&s.pets[i]<=1?1:stageCap(i,stage);
 const fusionRank=i=>[0,Math.min(10,s.petCards[i]),s.fusionCards[i],s.radCards[i],s.voidCards[i]][s.evolved[i]];
 const canFuse=i=>s.evolved[i]<5&&s.skills[petSkills[s.evolved[i]]]&&s.pets[i]>=petCap(i)&&fusionRank(i)===fusionGoal[s.evolved[i]]&&s.petPoints>=fusionCost[s.evolved[i]];
@@ -8638,17 +8684,36 @@ function golemBase(j,level){
  return j===4&&level?Math.max(.05,.02*level):petEffects[0][j]*level
 }
 function golemBonus(j){
- return j&&s.evolved[0]<j+1?0:golemBase(j,petLevel(0))*petBoost(0,j)/100
+ return j&&s.evolved[0]<j+1?0:golemBase(j,petLevel(0))*petBoost(0,j)*(j===4?1+milkSingularity():1)/100
 }
 const stoneFactor=()=>1+golemBonus(3), doubleXP=()=>Math.min(1,(radPower(1)+radPower(5))*.00001);
-// The multiplier card boosts the Deck's factor once, without feeding it into itself.
-const deckFactor=()=>s.evolved[3]>=4?(petLevel(3)>=petCap(3,4)?2.5:2)*mastery(3)*(1+petCardRate(3,3)):1;
+function curveFactor(i,j){
+ if(j===4)return singularPetFactor(i,s)*(i===3?1+milkSingularity():1);
+ // Card power and its multiplier cannot amplify their own source cards.
+ if(i===3&&(j===1||j===3))return mastery(i)*skillBonus(3)*(1+petBoostRate(i,j));
+ return petBoost(i,j)
+}
+function curveBonus(i,j){
+ if(j&&s.evolved[i]<j+1)return 0;
+ return curveValue(i,j,petLevel(i))*curveFactor(i,j)
+}
+const deckFactor=()=>1+curveBonus(3,3);
 const doubleOreChance=()=>Math.min(1,s.up[17]/100+gleamPower(5)*.00001+albumBonus(3,5));
 const tripleOreChance=()=>Math.min(1,golemBonus(2));
 // Keep a positive XP cost curve even with maxed Singularity and Deck cards.
 const xpReduction=()=>Math.min(.9999,1-.999**gleamPower(1));
-const deckRankPercent=.0001,miningRankPercent=.005;
-const deckDamage=()=>gleamPower(3)*deckRankPercent*cardsOwned()/100;
+const miningRankPercent=.005;
+// A rank 60 card keeps its five points on evolution. The final five
+// are awarded only when it reaches 100, never for fusion duplicates.
+function deckWeight(rank){
+ return rank>=100?10:rank>=60?5:rank>=30?4:rank>=15?3:rank>=10?2:rank?1:0
+}
+function deckCount(){
+ let total=0;
+ for(const field of cardFields)for(const rank of s[field])total+=deckWeight(rank);
+ return total
+}
+const deckDamage=()=>s.evolved[3]>=3?curveBonus(3,2)*deckCount()/100:0;
 // Preserve previously earned levels for any future cap increases.
 const petLevel=i=>Math.min(s.pets[i],petCap(i));
 const petNames=['Ore Golem','Slime','Star','Deck of Cards','Carton of Milk','Worm'];
@@ -8659,38 +8724,44 @@ const levelFactor=i=>s.cardStages[1][i]>=1?polishEffects[1][1]:1;
 const mastery=i=>s.evolved[i]===5&&petLevel(i)===petCap(i)?1.5:1;
 const petParts=(i,stage=s.evolved[i])=>[
  ['Stage Base',petRates[i]*(i===5?1:[1,1,.5,.2,.02,.01][stage])],
- ['Carton of Milk',i===4?0:petPower(4)*.0005],
+ ['Carton of Milk',i===4?0:curveBonus(4,0)/100],
  ['Pet Abuser',effectRanks(3,2)*.001*cardScale()]
 ];
 const sumOdds=parts=>parts.reduce((sum,[,n])=>sum+n,0);
 const petOdds=(i,stage=s.evolved[i])=>Math.min(1,bondFactor()*levelFactor(i)*sumOdds(petParts(i,stage)));
-const petEffects=[[1,.1,.1,1,.02],[.10,.05,-.1],[.10,.01,.01],[.01,.01,deckRankPercent],[.05,.10,.01],[.01,.01,.001]];
+const petEffects=[[1,.1,.1,1,.02],[.10,.05,-.1,.001],[.10,.01,.01,.001],null,null,[.01,.01,.001,.001]];
 const gleamDescriptions=[
  '+0.1% Triple Ore Chance per level, on spawn. Stacks with Double and Quadruple Ore up to 9×.',
  '−0.1% Remaining XP Required per level, compounded up to 99.99% reduction, with a minimum of 1 XP.',
  '+0.01% Dying Star Yield per level.',
- '+'+deckRankPercent+'% Pickaxe Damage per level per collected album rank.',
- '+0.01% Critical Damage per level.', '+0.001% Double Ore Chance per level.'
+ 'Each card counts once. Maxing I–IV adds one each. Maxing V adds five, for ten total.',
+ 'Adds to the critical hit multiplier.', '+0.001% Double Ore Chance per level.'
 ];
 const petColors=['#72e3ff','#84f691','#ffcf64','#d5a0ff','#9bdcff','#ff94bc'];
 const radDescriptions=[
  '+1% Planet Stone Income per level from buildings, gathering and meteors.',
  '+0.001% Double XP Chance per level when mining.',
  '+0.001% Meteor Chance per level on each Planets spawn check.',
- '2× Card Power immediately. Becomes 2.5× at Stage IV max level.',
- '−0.01% Zone Clear Requirement per level. At least one node is required.', '+0.001% Double XP Chance per level.'
+ 'Multiplies Card Power. Does not amplify its own source cards.',
+ 'Reduces the number of nodes per zone, with a minimum of one.', '+0.001% Double XP Chance per level.'
 ];
 const petSymbols=[
  ['trade','polishedOre','ore3','stoneBoost','singularity'],['xp','prestige','xpCut','xp2'],['dust','starSpeed','dyingYield','meteorOdds'],
- ['mineralDrop','cardBonus','cardPower','cardScale'],['petUp','damage','critPower','zoneCut'],['yield','xp','ore2','xp2']
+ ['anyCard','cardBonus','cardPower','cardScale','voidCards'],['petUp','damage','critPower','zoneCut','voidPetBoost'],['yield','xp','ore2','xp2']
 ].map(group=>group.map(key=>'tool-'+key));
-const petLabels=[['Ore Sell Price','Polished Ore Chance','Triple Ore Chance','Planet Stone Income','Singularity Chance'],['Mining XP','Prestige Points','XP Needed to Level','Double XP Chance'],['Star Yield','Star Spawn Speed','Dying Star Yield','Meteor Chance'],['Mineral Card Chance','Card Power','Pickaxe DMG per Card','Card Power Multiplier'],['Pet Level Chance','Pickaxe DMG','Critical Damage','Zone Clear Requirement'],['Ore Yield','Mining XP','Double Ore Chance','Double XP Chance']];
+const petLabels=[['Ore Sell Price','Polished Ore Chance','Triple Ore Chance','Planet Stone Income','Singularity Chance'],['Mining XP','Prestige Points','XP Needed to Level','Double XP Chance'],['Star Yield','Star Spawn Speed','Dying Star Yield','Meteor Chance'],['Card Chance','Card Power','Pickaxe DMG per Card','Card Power Multiplier','Singularity Card Effects'],['Pet Level Chance','Pickaxe DMG','Critical Damage','Zone Clear Requirement','Singularity Pet Bonuses'],['Ore Yield','Mining XP','Double Ore Chance','Double XP Chance']];
+const curveSuffix=(i,j)=>i===3&&j===3||i===4&&j===2?'×':'%';
 function petStatText(i,j,unit){
- if(j===3&&i===3)return valueText(deckFactor())+'×';
+ if(petCurves[i]){
+   const lv=petLevel(i),n=unit?Math.min(200,lv+1):lv;
+   const change=unit?curveValue(i,j,n)-curveValue(i,j,n-1):curveValue(i,j,n);
+   const v=change*curveFactor(i,j);
+   return (v<0?'−':'+')+valueText(Math.abs(v))+curveSuffix(i,j)
+ }
  const level=unit?1:petLevel(i);
- let n=(i===0?(unit?petEffects[0][j]:golemBase(j,level)):(j===3?[0,.001,.001,0,-.01,.001][i]:petEffects[i][j])*level)*petBoost(i,j);
+ let n=(i===0?(unit?petEffects[0][j]:golemBase(j,level)):petEffects[i][j]*level)*petBoost(i,j);
   if(j===2&&i===1)n=-100*(unit?1-.999**petBoost(i,j):1-need()/levelCost(s.lv));
- if(j===2&&i===3&&!unit)n*=cardsOwned();
+ if(i===0&&j===4)n*=1+milkSingularity();
  if(Math.abs(n)<.1)return (n<0?'−':'+')+(+Math.abs(n).toFixed(4))+'%'
  return (n<0?'−':'+')+Math.abs(n).toFixed(2)+'%'
 }
@@ -8744,7 +8815,7 @@ function petPortrait(i,detail=false){
 function petEntry(i){
  const lv=petLevel(i),max=petCap(i),full=lv===max,unit=showUnit||!lv,stage=s.evolved[i],ready=canFuse(i);
  if(s.hideMax&&stage===5&&full&&i!==5)return '';
- const stats=petLabels[i].slice(0,Math.max(1,stage)).map((label,j)=>'<div class="petStat" title="'+(j===3?radDescriptions[i]:j===2?gleamDescriptions[i]:label)+'">'+icon(petSymbols[i][j])+'<span>'+(i===3&&j===2&&!unit?label+'<small>× '+cardsOwned()+' ranks</small>':label)+'</span><b>'+petStatText(i,j,unit)+'</b></div>').join('');
+ const stats=petLabels[i].slice(0,Math.max(1,stage)).map((label,j)=>'<div class="petStat" title="'+(j===3?radDescriptions[i]:j===2?gleamDescriptions[i]:label)+'">'+icon(petSymbols[i][j])+'<span>'+(i===3&&j===2&&!unit?label+'<small>× '+deckCount()+' cards · +'+valueText(deckDamage()*100)+'%</small>':label)+'</span><b>'+petStatText(i,j,unit)+'</b></div>').join('');
  const action=['Node Mined','Player Level','Star Caught','Card Roll Won','Pet Level Roll','Node Mined'][i];
  const odds=oddsText(petOdds(i));
  const tier=petTier(i),prompt=stage===5?'✦ Appearance':!stage?(ready?'✦ Polish · Free':'Polished I'):(ready?'✦ Evolve ':'' )+petStageNames[stage+1]+' · '+fusionRank(i)+'/'+fusionGoal[stage];
@@ -8759,7 +8830,7 @@ function roamSwitch(){
  return '<button class="roamSwitch" data-do="roam" aria-pressed="'+s.roam+'"><i></i>Free roam · '+(s.roam?'On':'Off')+'</button>'
 }
 function roster(){
- return '<div class="petTools"><span>'+icon('tool-petPoints')+s.petPoints.toLocaleString('en-US')+' Pet Points</span>'+sections('Pet effects',[['Total','tool-total'],['Per Level','telemetry']],['totals','unit'],+showUnit)+'</div><div class="buddies">' +petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">+1 point per level · Select a pet for odds or a Stage for fusion.<br>Max-level rolls still count for cards. Worm rolls skip Milk.</div>'
+ return '<div class="petTools"><span>'+icon('tool-petPoints')+s.petPoints.toLocaleString('en-US')+' Pet Points</span>'+sections('Pet effects',[['Total','tool-total'],['Per Level','telemetry']],['totals','unit'],+showUnit)+'</div><div class="buddies">' +petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">+1 point per level · Select a pet for odds or a Stage for fusion.<br>Deck and Milk show the next level’s gain in Per Level, or the last gain at max. Max rolls can drop cards. Worm rolls skip Milk.</div>'
 }
 function showBuddies(time){
  for(const cv of document.querySelectorAll('[data-buddy]')){
@@ -8806,6 +8877,11 @@ function formPicker(i,look,stage){
  const toggles=petFinishes.slice(1,stage+1).map((bit,j)=>'<button class="roamSwitch" data-do="finishPet'+i+'-'+bit+'" aria-pressed="'+!!(look&bit)+'"><i></i>'+petStageNames[j+1].split(' ')[0]+'</button>').join('');
  return '<div class="petPicker">'+forms+'<div class="forgeStyles">'+toggles+'</div></div>'
 }
+function curveDescription(i,target){
+ const j=target-1,v=petCurves[i][j][target];
+ const hint=target===5?(i===3?'Boosts ranked effects on Singularity cards.':'Boosts other pets’ Singularity stats.')+' Max level grants ×1.5 to all stats.':target===3?gleamDescriptions[i]:target===4?radDescriptions[i]:'';
+ return petLabels[i][j]+' · '+(v>0?'+':'')+v+curveSuffix(i,j)+' base at level '+balancedCaps[target]+'. '+hint
+}
 function evolutionView(i,reveal=false,preview,appearance=false){
  const stage=s.evolved[i],editing=appearance||reveal||stage===5,target=editing?stage:stage+1;
  const look=editing?s.petLook[i]:preview??newLook(i,target);
@@ -8813,7 +8889,7 @@ function evolutionView(i,reveal=false,preview,appearance=false){
  fusionStart=reveal?performance.now():null;
  const requirement=(art,label,n,goal)=>'<div class="'+(n>=goal?'met':'')+'">'+icon(art)+label+'<b>'+n+' / '+goal+'</b></div>';
  const scene='<canvas class="forgeScene" id="forgeScene" data-edit="'+Number(editing)+'" data-form="'+look+'" data-pet="'+i+'" width="212" height="92"></canvas>';
- const desc=target===1?"Gold shimmer · Original form and stats":target===5?(i===0?'Unlock Singularity Chance · +0.02% per level. ':'')+'Max level boosts all pet stats ×1.5':third?radDescriptions[i]:second?gleamDescriptions[i]:'+'+petEffects[i][1].toFixed(2)+'% '+petLabels[i][1]+' per level.';
+ const desc=target===1?"Gold shimmer · Original form and stats":petCurves[i]?curveDescription(i,target):target===5?(i===0?'Unlock Singularity Chance · +0.02% per level. ':'')+'Max level boosts all pet stats ×1.5':third?radDescriptions[i]:second?gleamDescriptions[i]:'+'+petEffects[i][1].toFixed(2)+'% '+petLabels[i][1]+' per level.';
  const picker=formPicker(i,look,target);
  const hint=editing?'Cosmetic Only · All Stats Stay Active':'Preview · '+stageCap(i,target-1)+' → '+petCap(i,target)+' Max Level · '+oddsText(petOdds(i,target))+' per roll';
  const intro='<div class="forgeInfo"><b>'+desc+'</b><br>'+hint+'</div>';
@@ -8833,8 +8909,9 @@ function evolutionView(i,reveal=false,preview,appearance=false){
 }
 function fusePet(i){
  if(!canFuse(i))return evolutionView(i);
+ const refresh=changingCardPower();
  s.petPoints-=fusionCost[s.evolved[i]];
- s.evolved[i]++;
+ s.evolved[i]++;refresh?.();
  s.petLook[i]=newLook(i,s.evolved[i]);
  if(i===5)s.wormPreview=0;
  if(i===1&&s.evolved[i]===3)applyPlayerLevels();
@@ -8889,7 +8966,8 @@ function awardPet(i,offline=false){
  // Even capped pets keep rolling for their own collectible.
  rollCard(1,i,offline);
  if(s.pets[i]>=petCap(i))return;
- s.petMail.push(petCount*(++s.pets[i])+i);s.petPoints++;
+ const refresh=(i===3||i===4)?changingCardPower():null;
+ s.petMail.push(petCount*(++s.pets[i])+i);s.petPoints++;refresh?.();
  if(!offline)playSound(7);
  mailDirty=true;dirty=true
 }
@@ -9028,6 +9106,7 @@ function evolveCard(i){
  s.credits=precise(s.credits-cardCosts[stages[i]]);
  stages[i]++;
  if(collection===0)refreshMineral(i,oldHP,oldTime);
+ if(collection===3&&i<2)refreshMineral(s.z,oldHP,oldTime);
  if($('modal').open)inspectCard(i);
  else{hideCardTip();toast(cardName(collection,i)+' · '+cardStageNames[stages[i]])}
  save();render();playSound(8)
@@ -9038,7 +9117,8 @@ function cardParts(g,i,first=s[cardFields[g]][i]===0){
  const base=g===0 ? .045:g===1 ? .10:g===2 ? .01:miscOdds[i];
  const parts=[['Base',base]];
  if(first)parts.push(['First Copy Bonus',base]);
- if(g===0)parts.push(['Prospector',.001*s.pu[10]],['Collector',s.skills[6]*.005],['Deck of Cards',petPower(3)*.0001]);
+ if(g===0)parts.push(['Prospector',.001*s.pu[10]],['Collector',s.skills[6]*.005]);
+ parts.push(['Deck of Cards',curveBonus(3,0)/100]);
  if(g===1&&s.cardStages[g][i]===5)parts.push(['Singularity Card',albumBonus(1,5,i)]);
  return parts
 }
@@ -9058,10 +9138,10 @@ function rollCard(group,i,offline=false){
    else if(!offline)notices.push(label+' '+level+'/'+limit+(level===limit?' (MAX!)':''))
  }
  // One drop can progress an album rank and the pet's separate fusion requirement.
- if(group===0&&ranks[i]<cap){
+ if((group===0||group===3&&i<2)&&ranks[i]<cap){
    const oldHP=health(),oldTime=respawnTime();
    award(ranks,cap,cap<=10?group:group+6,'Rank');
-   refreshMineral(i,oldHP,oldTime)
+   refreshMineral(group===0?i:s.z,oldHP,oldTime)
  }else award(ranks,cap,cap<=10?group:group+6,'Rank');
  if(group===1&&s.evolved[i]===2)award(s.fusionCards,10,4,'Gleaming fusion');
  if(group===1&&s.evolved[i]===3)award(s.radCards,30,5,'Radiated fusion');
@@ -9089,10 +9169,7 @@ function petBoost(i,effect=0){
 }
 function petPower(i,effect=0){return petLevel(i)*petBoost(i,effect)}
 function cardScale(){
- if(s.evolved[3]<2)return 1;
- const base=mastery(3)*skillBonus(3)*petLevel(3)*.0001,factor=deckFactor();
- // Bound the self-amplifying part of the Deck formula below its pole.
- return factor*(1+base)/(1-Math.min(.8,factor*base*petBoostRate(3,1)))
+ return (1+curveBonus(3,1)/100)*deckFactor()
 }
 // Keep fractions in the save so even the smallest per-level boosts accumulate.
 const precise=n=>Number(n.toFixed(8));
@@ -9100,7 +9177,7 @@ const valueText=n=>n>=1000?fmt(n):String(+n.toFixed(4));
 const cardsOwned=()=>cardGroups().reduce((count,group)=>count+inventoryTotal(group),0);
 const cardDamage=()=>s.up[9]*cardsOwned()*miningRankPercent/100;
 const basePickDamage=()=>1+.25*s.up[0]+.02*s.up[0]**2;
-function power(){return precise((1+deckDamage())*(1+s.up[7]/1000)*(1+cardDamage())*(1+s.colony.research[4]*.03)*skillBonus(0)*(basePickDamage()*(1+.15*s.pu[0])*(1+s.su[2]*.05)*(1+effectRanks(3,3)*.001*cardScale()))*(1+perk('damage'))*(1+.001*s.du[0])*(1+stagePower(4)*.001))}
+function power(){return precise((1+deckDamage())*(1+s.up[7]/1000)*(1+cardDamage())*(1+s.colony.research[4]*.03)*skillBonus(0)*(basePickDamage()*(1+.15*s.pu[0])*(1+s.su[2]*.05)*(1+effectRanks(3,3)*.001*cardScale()))*(1+perk('damage'))*(1+.001*s.du[0])*(1+curveBonus(4,1)/100))}
 const polishedChance=()=>Math.min(1,s.up[18]/100+albumBonus(0,1,s.z)+golemBonus(1)),singularityChance=()=>Math.min(1,s.du[6]/1000+albumBonus(0,5,s.z)+golemBonus(4));
 const titaniumChance=()=>s.up[5]/1000+perk('titanium');
 const radChance=()=>s.du[5]/1000;
@@ -10026,7 +10103,8 @@ function readySkill(i){return skills[i].parents.every(j=>s.skills[j])}
 function learnSkill(){
  const i=selectedSkill,skill=skills[i];
  if(!skill||s.skills[i]>=(skill.max||1)||!readySkill(i)||s.credits<skill.cost)return;
- s.credits=precise(s.credits-skill.cost);s.skills[i]++;
+ const refresh=changingCardPower();
+ s.credits=precise(s.credits-skill.cost);s.skills[i]++;refresh?.();
  playSound(9);render();save()
 }
 // Store the view in fractions of the tree, so a redraw or resize preserves the focus.
@@ -10204,7 +10282,7 @@ function petGuide(i){
    !lv?'The first successful roll unlocks this pet.':'Each level earns 1 Pet Point.';
  const drop=cardDropChance(1,i),card=petOdds(i)*drop;
  return '<div class="cardBand">'+petStageNames[stage]+'<strong>'+(lv?'Level '+lv+' / '+petCap(i):'Undiscovered')+'</strong></div>'+
-   oddsPanel('tool-petUp',!lv?'Unlock Chance':full?'Roll at Max':'Level Chance',petOdds(i),petTriggers[i],rows,hint+' '+triggerNotes[i])+
+   oddsPanel('tool-petUp',!lv?'Unlock Chance':full?'Roll at Max':'Level Chance',petOdds(i),petTriggers[i],rows,hint+' '+triggerNotes[i]+(i===3?' Deck count · '+deckCount()+'. '+gleamDescriptions[3]:''))+
    oddsPanel('cards','Matching Card',drop,s.petCards[i]?'Per successful level roll':'First copy · 2× base per successful roll',[['Per '+petUnits[i],oddsText(card)]],cardLimit(1,i))
 }
 function inspectBuddy(i){
@@ -10226,7 +10304,7 @@ function cardAction(g,i){
 }
 function cardGuide(i){
  const g=collection,rate=cardDropChance(g,i),first=!s[cardFields[g]][i];
- const rows=(first||g===0||(g===1&&s.cardStages[g][i]===5))?chanceRows(cardParts(g,i)):[];
+ const rows=chanceRows(cardParts(g,i));
  let note='',art=['tool-mineralDrop','tool-petAlbum','tool-starAlbum','tool-miscAlbum'][g];
  if(g===0){
    note='One roll per node, even with multiple ores.'
@@ -10238,6 +10316,7 @@ function cardGuide(i){
    if(i===2)rows.push(['Gleaming per Dying Star',oddsText(gleamStarChance())]);
    note=['All catches count, including Dying and Gleaming stars.','Gleaming stars also count.','Only Gleaming catches count.'][i]
  }else if(i===3)note='Automatic travel and card shortcuts do not count.';
+ if(s.evolved[3]>=3)rows.push(['Deck count for this card',deckWeight(s[cardFields[g]][i])+' / 10']);
  return oddsPanel(art,g===0?'Drop per Node':g===1?'Matching Drop':g===2?'Drop per Catch':'Drop Chance',rate,cardAction(g,i),rows,[note,cardLimit(g,i)].filter(Boolean).join(' '))
 }
 function refreshGuide(){
@@ -10301,22 +10380,22 @@ function cardStats(i){
  const stage=s.cardStages[collection][i],effects=cardEffects(i),base=effects.length-5;
  return effects.slice(0,base+stage).map(([label,n,art],j)=>{
    const unlock=Math.max(0,j-base+1);
-   return [label,n*effectFactor(stage,unlock),art,unlock]
+   return [label,n*rankedFactor(stage,unlock),art,unlock]
  })
 }
 function cardStatHeading(j,total,stage){
  const evo=j-(total-stage)+1;
  return j&&evo<1?'':'<h4>'+(evo>0?'EVO '+roman[evo]+(evo===1?' · 2× base':evo===5?(collection===1?' · 2× ranked effects':' · 2× all'):''):'Base')+'</h4>'
 }
-function cardPercent(n,art,unlock=0){
- const fixed=collection===0||art==='cardScale'||unlock===1||unlock===5;
+function cardPercent(n,art,unlock=0,i=-1){
+ const fixed=collection===0||art==='cardScale'||(collection===1&&i===3&&unlock===2)||unlock===1||unlock===5;
  const v=Math.max(-95,n*(fixed?1:cardScale()));
  return (v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(Math.abs(v)<.01?3:2)+'%'
 }
 function currentCardStat(i,n,art,unlock,rank){
  if(collection===1&&unlock===1)return '×1.5';
  if(collection===1&&unlock>=2&&unlock<=4&&unlock>s.evolved[i])return '<small>Pet '+roman[unlock]+' needed</small>';
- return cardPercent(n*rank,art,unlock)
+ return cardPercent(n*rank,art,unlock,i)
 }
 function cardTravel(i){
  if(collection!==0)return '';
@@ -10369,7 +10448,7 @@ window.addEventListener('resize',hideCardTip);
 window.addEventListener('blur',hideCardTip);
 window.addEventListener('keydown',e=>{if(e.key==='Escape')hideCardTip()});
 function cardEvolution(i,stage,rank){
- if(stage===5)return '<div class="cardNext" data-rank="'+rank+'" data-index="'+i+'" style="--next:'+cardColors[5]+'"><b>Singularity V · All effects doubled</b></div>';
+ if(stage===5)return '<div class="cardNext" data-rank="'+rank+'" data-index="'+i+'" style="--next:'+cardColors[5]+'"><b>Singularity V · Ranked effects doubled</b></div>';
  const next=stage+1,cost=cardCosts[stage],skill=cardSkills[stage];
  const [label,value,art]=cardEffects(i).at(next-6);
  const action=!s.skills[skill]?button('cardSkill'+i,'Unlock in Skills → '+skills[skill].name):
@@ -10377,14 +10456,14 @@ function cardEvolution(i,stage,rank){
    '<button class="price" data-do="evolveCard'+i+'" '+(canEvolveCard(collection,i)?'':'disabled')+'>'+
    (rank<cardCaps[stage]?'Requires rank '+cardCaps[stage]:s.credits<cost?'Need credits':'Evolve')+' · '+icon('coin')+cost+'</button>';
  return '<div class="cardNext" data-rank="'+rank+'" data-index="'+i+'" style="--next:'+cardColors[next]+'">'+
-   '<b>EVO '+roman[next]+' · '+cardStageNames[next].split(' ')[0]+' · Cap '+cardCaps[next]+'</b>'+(next===1?'<div>Polish at 5/5 to double base effects.</div>':next===5?'<div>Double all ranked effects, including the new stat.</div>':'')+'<div class="nextEffect">'+icon('tool-'+art)+label+' '+(collection===1&&next===1?'×1.5':cardPercent(value*(next===5?2:1),art,next)+' per rank')+'</div>'+
+   '<b>EVO '+roman[next]+' · '+cardStageNames[next].split(' ')[0]+' · Cap '+cardCaps[next]+'</b>'+(next===1?'<div>Polish at 5/5 to double base effects.</div>':next===5?'<div>Double all ranked effects, including the new stat.</div>':'')+'<div class="nextEffect">'+icon('tool-'+art)+label+' '+(collection===1&&next===1?'×1.5':cardPercent(value*rankedFactor(next,next),art,next,i)+' per rank')+'</div>'+
    (!s.skills[skill]&&stage?'<small>Requires rank '+cardCaps[stage]+' and '+cost+' credits</small>':'')+action+'</div>'
 }
 function inspectCard(i){
  const travel=cardTravel(i);
  const {rank,stage,cap,tone,finish,label,sparks,rift}=cardDisplay(i);
  const detail=cardStats(i).map(([label,v,art,unlock],j,rows)=>
-   cardStatHeading(j,rows.length,stage)+'<div><span>'+icon('tool-'+art)+label+'</span><b>'+(collection===1&&unlock===1?'Fixed':cardPercent(v,art,unlock))+'</b><b>'+currentCardStat(i,v,art,unlock,rank)+'</b></div>'
+   cardStatHeading(j,rows.length,stage)+'<div><span>'+icon('tool-'+art)+label+'</span><b>'+(collection===1&&unlock===1?'Fixed':cardPercent(v,art,unlock,i))+'</b><b>'+currentCardStat(i,v,art,unlock,rank)+'</b></div>'
  ).join('');
  const art=rift?riftCard(i,true):collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
  const info=collection===0?'Only applies to '+zones[i][2]+' · '+valueText(nodeHP(i))+' HP · '+valueText(respawnTime(s,i))+'s respawn · Card respawn reduction caps at 95%.':
@@ -10432,11 +10511,11 @@ const miningReadouts={
 };
 const extraReadouts={
  'Triple Ore Chance':'ore3','Quadruple Ore Chance':'ore4','Radiated Ore Chance':'radiated','Singularity Chance':'singularity','Double XP Chance':'xp2','Zone Requirement Reduction':'zoneCut',
- 'XP Reduction':'xpCut','Deck Damage':'deck','Node Health':'hp','Respawn':'respawn','Gleaming Ore':'gleam','Ore Multiplier':'yield',
+ 'XP Reduction':'xpCut','Deck Count':'cardPower','Deck Damage':'deck','Node Health':'hp','Respawn':'respawn','Gleaming Ore':'gleam','Ore Multiplier':'yield',
  'Sale per Ore':'oreValue','Sale per Bar':'barValue','Prestige Multiplier':'coreBoost',
  'Wave interval':'wave','Spawn speed':'starSpeed','Stars / min (no Starfall)':'starRate','Stardust gain':'dust',
  'Triple flare':'flare','Dying star chance':'dyingChance','Dying star yield':'dyingYield','5× chance':'fiveStars',
- 'Gleaming star yield':'gleamYield','Gleaming dying star':'gleamStar','Starfall':'starfall','Mineral Card · First Copy':'mineralDrop','Mineral Card · Repeat':'mineralDrop','Card effects':'cardBonus',
+ 'Gleaming star yield':'gleamYield','Gleaming dying star':'gleamStar','Starfall':'starfall','Mineral Card · First Copy':'mineralDrop','Mineral Card · Repeat':'mineralDrop','Card effects':'cardBonus','Deck Card Chance':'anyCard','Singularity Card Effects':'voidCards','Singularity Pet Bonuses':'voidPetBoost',
  'Stone multiplier from Golem':'stoneBoost','Meteor chance per check':'meteorOdds','Meteor check interval':'meteorTime',
  'Meteor yield':'meteorGain','Meteor Shards':'shards',...Object.fromEntries(planetNames.map((name,i)=>[name+' meteors','meteor'+i]))
 };
@@ -10466,10 +10545,10 @@ function statsPanel(){
  }
  if(statsTab===2)return block('Expeditions',[['Highest level',s.highest],['Prestiges',s.runs],['Nodes mined',inventoryTotal(s.counts)],['Stars caught',s.caught],['Cards collected',cardsOwned()],['Card evolutions',inventoryTotal(s.cardStages.flat())],['Pet levels',inventoryTotal(s.pets)],['Pet Points',s.petPoints],['Evolved Pets',s.evolved.filter(Boolean).length],['Titanium Pets',s.evolved.filter(n=>n>=2).length],['Gleaming Pets',s.evolved.filter(n=>n>=3).length],['Radiated Pets',s.evolved.filter(n=>n>=4).length],['Singularity Pets',s.evolved.filter(n=>n===5).length]])+block('Nodes mined by zone',zones.map(([place],i)=>[place,s.counts[i]]));
  return block('Mining · '+zones[s.z][0],[
- ['Pickaxe Base Damage',valueText(basePickDamage())],['Pickaxe Damage',valueText(power())],['Critical Chance',pct(crit())],['Critical Damage',mul(critDamage())],['Pickaxe Swings / Second',valueText(axeSpeed())],['Drone Hits / Second',droneSpeed()],['Damage from Cards',pct(cardDamage())],['Double Ore Chance',pct(doubleOreChance())],['Triple Ore Chance',pct(tripleOreChance())],['Quadruple Ore Chance',pct(quadrupleOreChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(s.skills[9]/100+radPower(4)*.0001)],['XP Reduction',pct(xpReduction())],['Deck Damage',pct(deckDamage())],['Triple Refinery Craft',pct(s.up[12]/100)],['Double Sale',pct(s.up[13]/100)],['Node Health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Polished Ore Chance',pct(polishedChance())],['Titanium Chance',pct(titaniumChance())],['Gleaming Ore',pct(gleamOreChance())],['Radiated Ore Chance',pct(radChance())],['Singularity Chance',pct(singularityChance())],['Ore Multiplier',mul(oreMultiplier())],['Ore and Bar Sell Price',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per Ore',valueText(sellPrice(s.z))+' cr'],['Sale per Bar',valueText(saleUnit(s.z,true))+' cr'],['XP / Node',valueText(experience())],['Zone Requirement',pct(1-s.skills[9]/100)]])+
+ ['Pickaxe Base Damage',valueText(basePickDamage())],['Pickaxe Damage',valueText(power())],['Critical Chance',pct(crit())],['Critical Damage',mul(critDamage())],['Pickaxe Swings / Second',valueText(axeSpeed())],['Drone Hits / Second',droneSpeed()],['Damage from Cards',pct(cardDamage())],['Double Ore Chance',pct(doubleOreChance())],['Triple Ore Chance',pct(tripleOreChance())],['Quadruple Ore Chance',pct(quadrupleOreChance())],['Double XP Chance',pct(doubleXP())],['Zone Requirement Reduction',pct(zoneDiscount())],['XP Reduction',pct(xpReduction())],['Deck Count',deckCount()],['Deck Damage',pct(deckDamage())],['Triple Refinery Craft',pct(s.up[12]/100)],['Double Sale',pct(s.up[13]/100)],['Node Health',valueText(health())],['Respawn',valueText(respawnTime())+' s'],['Polished Ore Chance',pct(polishedChance())],['Titanium Chance',pct(titaniumChance())],['Gleaming Ore',pct(gleamOreChance())],['Radiated Ore Chance',pct(radChance())],['Singularity Chance',pct(singularityChance())],['Ore Multiplier',mul(oreMultiplier())],['Ore and Bar Sell Price',mul(sellPrice(s.z)*oreYield(s.z)/(4*1.45**s.z))],['Sale per Ore',valueText(sellPrice(s.z))+' cr'],['Sale per Bar',valueText(saleUnit(s.z,true))+' cr'],['XP / Node',valueText(experience())],['Zone Requirement',pct(1-zoneDiscount())]])+
  block('Mining Upgrades',[['Mining Upgrade Caps','+'+s.up[14]],['Auto Pickaxe',s.up[15]?(s.auto?'On':'Off'):'Locked'],['Auto Travel',s.up[4]?(s.travel?'On':'Off'):'Locked'],['Unlock Stars',s.up[16]?'Unlocked':'Locked']])+
  block('Stars',[['Wave interval',valueText(starTime())+' s'],['Spawn speed',mul(33/starTime())],['Stars / min (no Starfall)',valueText(60/starTime()*(1+2*triple()/100))],['Stardust gain',mul(starYield())],['Triple flare',triple()+'%'],['Dying star chance',pct(dyingStarChance())],['Dying star yield',mul(dyingYield())],['5× chance',pct(quintChance())],['Gleaming dying star',pct(gleamStarChance())],['Gleaming star yield',mul(gleamingYield())],['Starfall',pct(starfallChance())]])+
- block('Prestige & cards',[['Prestige Points Now',gain()],['Prestige Multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005)*(1+evolvedBonus(3,3)))],['Mineral Card · First Copy',oddsText(cardChance(true))],['Mineral Card · Repeat',oddsText(cardChance())],['Card effects',mul(cardScale())]])+
+ block('Prestige & cards',[['Prestige Points Now',gain()],['Prestige Multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005)*(1+evolvedBonus(3,3)))],['Mineral Card · First Copy',oddsText(cardChance(true))],['Mineral Card · Repeat',oddsText(cardChance())],['Deck Card Chance',pct(curveBonus(3,0)/100)],['Card effects',mul(cardScale())],['Singularity Card Effects',pct(deckSingularity())],['Singularity Pet Bonuses',pct(milkSingularity())]])+
  block('Planets',[['Stone multiplier from Golem',mul(stoneFactor())],['Meteor chance per check',pct(meteorOdds())],['Meteor check interval',valueText(meteorInterval(base()))+' s'],['Meteor yield',mul(meteorYield(base()))],...planetNames.flatMap((name,p)=>planetOpen(base(),p)?[[name+' meteors',meteorCount(base(),p)+' / '+meteorCap(base())]]:[]),['Meteor Shards',fmt(base().shards)]])+
  block('Pet unlock or level roll per trigger',petNames.map((name,i)=>[name,oddsText(petOdds(i))]))
 }
@@ -10579,7 +10658,7 @@ function generalSettings(){
  paint($('modal'));
  if(s.showFPS)refreshMeter();
  $('file').onchange=async e=>{try{let a=migrate(JSON.parse(await e.target.files[0].text()));let valid=(v,d)=>Array.isArray(d)?Array.isArray(v)&&v.length===d.length&&v.every((n,i)=>valid(n,d[i])):typeof d==='boolean'?typeof v==='boolean':Number.isFinite(v)&&v>=0&&v<1e100;
-if(!Array.isArray(a.nodeOdds)||a.nodeOdds.some(v=>v>1)||!validOreSize(a.oreSize)||!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=maxCardNotices&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=petCount&&Math.floor(code/petCount)<=a.pets[code%petCount]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||!Number.isInteger(a.wormPreview)||a.wormPreview>5||a.evolved.some((n,i)=>!Number.isInteger(n)||n>5||!validPetLook(a.petLook[i],n)||(n&&a.pets[i]<stageCap(i,n-1))||(n>=2&&(!a.skills[11]||a.petCards[i]<10)))||[a.fusionCards,a.radCards,a.voidCards].some((track,j)=>track.some((v,i)=>!Number.isInteger(v)||v>fusionGoal[j+2]||(a.evolved[i]<j+2&&v)||(a.evolved[i]>j+2&&(v!==fusionGoal[j+2]||!a.skills[petSkills[j+2]]))))||a.pets[0]>golemCaps[a.evolved[0]]||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||!validTimers(a)||!validCardProgress(a)||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
+if(!Array.isArray(a.nodeOdds)||a.nodeOdds.some(v=>v>1)||!validOreSize(a.oreSize)||!Object.entries(start()).every(([k,d])=>k==='colony'?validColony(a.colony):k==='cardMail'?Array.isArray(a.cardMail)&&a.cardMail.length<=maxCardNotices&&a.cardMail.every(code=>validCardMail(a,code)):k==='petMail'?Array.isArray(a.petMail)&&a.petMail.every(code=>Number.isSafeInteger(code)&&code>=petCount&&Math.floor(code/petCount)<=a.pets[code%petCount]):valid(a[k],d))||[...a.ores,...a.bars].some(n=>!Number.isSafeInteger(n))||a.rest>respawnTime(a)||a.runNodes.some(n=>!Number.isSafeInteger(n))||a.petDepth.some(d=>d>1)||a.petX.some(x=>x<22||x>W-22)||a.skills.some((n,i)=>!Number.isInteger(n)||n>(skills[i].max||1)||(n&&!skills[i].parents.every(j=>a.skills[j])))||a.styles.some((n,i)=>!Number.isInteger(n)||n>=(suitStyles[i]?.length||1))||!validLooks(a)||!zones[a.z]||!Number.isInteger(a.z)||a.lv<1||a.xp>=levelCost(a.lv)||a.lv>100000||a.pp>1e16||a.pu.some((n,i)=>!Number.isInteger(n)||n>prestigeShop[i][4])||a.petPoints<0||!Number.isSafeInteger(a.petPoints)||!Number.isInteger(a.wormPreview)||a.wormPreview>5||a.evolved.some((n,i)=>!Number.isInteger(n)||n>5||!validPetLook(a.petLook[i],n)||(n&&a.pets[i]<stageCap(i,n-1))||(n>=2&&(!a.skills[11]||a.petCards[i]<10)))||[a.fusionCards,a.radCards,a.voidCards].some((track,j)=>track.some((v,i)=>!Number.isInteger(v)||v>fusionGoal[j+2]||(a.evolved[i]<j+2&&v)||(a.evolved[i]>j+2&&(v!==fusionGoal[j+2]||!a.skills[petSkills[j+2]]))))||a.pets.some((n,i)=>usesShortCaps(i)&&n>balancedCaps[a.evolved[i]])||a.pets.some(n=>!Number.isSafeInteger(n)||n>1e7)||!validTimers(a)||!validCardProgress(a)||a.hp>nodeHP(a.z,a)||a.du.some((n,i)=>!Number.isInteger(n)||n>dyingShop[i][4])||a.oreCarry.some(n=>n>=1)||!Number.isInteger(a.fallQueue)||a.fallQueue>200||!Number.isInteger(a.fallChain)||a.fallChain>10||a.up.some((n,i)=>!Number.isInteger(n)||n>miningCap(i,a))||(a.auto&&!a.up[15])||(a.travel&&!a.up[4])||a.su.some((n,i)=>!Number.isInteger(n)||n>stellar[i][4]))throw Error();
 if(confirm('Replace the current game with this save?')){s=a;save();location.reload()}}catch{toast('Invalid save');alert('Could not read this Idle Star Slopper save.')}}}
 function switchTab(i){tab=i;render();$('list').scrollTop=0;if(i===3||i===4)showInbox(i);if(innerWidth<=910)$('dock').scrollIntoView({block:'nearest'})}
 document.addEventListener('click',e=>{
