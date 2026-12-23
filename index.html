@@ -2072,7 +2072,7 @@ function toolSymbol(canvas,key){
  canvas.getContext('2d').drawImage(art,0,0)
 }
 function drawSymbol(c,key){
- const ink='#0a102b',steel='#8498ce',snow='#f5ffff',aqua='#54f6fa',mint='#68ffb9',gold='#ffcf54',fire='#ff6047',pink='#ff95eb';
+ const ink='#0a102b',steel='#8498ce',snow='#f5ffff',aqua='#54f6fa',mint='#68ffb9',coral='#ff917d',gold='#ffcf54',fire='#ff6047',pink='#ff95eb';
  function shape(d,fill,stroke,w=1.5){
    const path=new Path2D(d);
    if(fill){c.fillStyle=fill;c.fill(path)}
@@ -2135,7 +2135,7 @@ function drawSymbol(c,key){
    }else if(sign==='up'){
      shape('M-5 4.5L0 1L5 4.5M-5 -1L0 -4.5L5 -1',null,aqua,2.65)
    }else{
-     const t=sign==='+'?mint:'#ff917d';
+     const t=sign==='+'?mint:coral;
      b(-6,-2,12,4,t);if(sign==='+')b(-2,-6,4,12,t)
    }
    c.restore()
@@ -2260,10 +2260,14 @@ function drawSymbol(c,key){
  }
  case 'sellOre':case 'sellBar':case 'buyOre':{
    image(key==='sellBar'?'metal':'ore',-2,-2,32);
-   const buy=key==='buyOre';
-   c.save();c.translate(25,24);if(buy)c.rotate(Math.PI);
-   shape('M-10 0L0 -10L10 0H5V10H-5V0Z',buy?aqua:mint,ink,2);
-   b(-2,-3,3,10,snow);c.restore();break
+   // Show the change in credits, with the sign stamped into the coin.
+   const buy=key==='buyOre',face=buy?coral:mint;
+   c.save();c.translate(24,24);
+   o(0,0,12,12,ink);o(0,0,11,11,buy?'#973850':'#14745f');
+   o(0,-1,11,10,face);o(0,0,9,9,buy?'#be4650':'#198566');
+   o(0,0,8,8,face);b(-4,-10,8,1,snow);
+   b(-6,-2,12,4,ink);if(!buy)b(-2,-6,4,12,ink);
+   c.restore();break
  }
  case 'starUp':case 'dyingUp':
    image(key==='starUp'?'star':'dying',0,0,31);badge('up');break;
@@ -7464,7 +7468,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release83","2026-12-22","Illustrated subcategories","Changed [Mining,Auction,Stars,Prestige] Pixel icons sit beside subcategory names. The underline still marks the active choice.","Changed [Pets] Total and Per Level have distinct symbols. Each appearance tab shows a miniature of that pet at the corresponding stage."],
+["release84","2026-12-22","Credit signs in the Auction House","Changed [Auction] Sell Ore and Sell Bars show mint-green coins with a plus sign. Buy Ore shows a coral coin with a minus sign. The signs show how each trade affects your credits."],
+["9724558","2026-12-22","Illustrated subcategories","Changed [Mining,Auction,Stars,Prestige] Pixel icons sit beside subcategory names. The underline still marks the active choice.","Changed [Pets] Total and Per Level have distinct symbols. Each appearance tab shows a miniature of that pet at the corresponding stage."],
 ["3d95fe9","2026-12-22","Pixel steel and centered stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Menu icons use stepped highlights and shadows. The pickaxe has a faceted steel head and wrapped handle.","Fixed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Centered menu artwork within its frames and aligned stat symbols with their backgrounds, including the critical strike exclamation mark and lightning bolt."],
 ["1f9806f","2026-12-22","Clearer icons and stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Higher resolution icons have clearer shapes, shading and outlines at small sizes.","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Matching corner badges distinguish increases, reductions, percentages and multipliers. XP and critical strikes have clearer symbols.","Changed [Skills] Skill markers sit above the artwork to keep bonuses visible. Zoom controls use matching plus and minus signs."],
 ["f2f6157","2026-12-22","Illustrated menus across the ship","Changed [Stars,Prestige,Cards,Cosmetics,Stats,Zones,Settings] Large illustrated buttons have clickable labels above them. Locked destinations stay grey.","Changed [Stars,Prestige,Pets] Secondary choices use a slim row with an underline marking the active option.","Changed [Mining,Skills,Stars,Pets,Cards,Prestige,Cosmetics,Stats] The main navigation puts names above the icons where space allows. On phones, switching menus keeps the labels clear of the navigation. Planets keeps its original layout.","Changed [Stars,Prestige] Larger upgrade icons identify each effect and match the related stats.","Changed [Skills] The skill tree uses larger icons for damage, income, evolution and other bonuses.","Changed [Pets,Cards] Pet effects, card previews and card details share stat symbols. Pet Points have their own icon.","Changed [Cosmetics] Gear bonuses use matching stat icons and the illustrated categories keep their collection counts.","Changed [Stats] Completion and Records have larger, more specific symbols.","Changed [Zones] Each zone shows its ore icon beside the name and HP. The pinned selector leaves the current zone visible.","Changed [Settings] Larger General Settings icons and a new zone symbol in the changelog.","Changed [Sound] Larger mixer icons include a music note and a crescent moon for ambience."],
@@ -7550,7 +7555,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.83';
+const bundledCount=flightLog.length,logCache='stardrift.history.84';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
