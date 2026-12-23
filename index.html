@@ -1809,7 +1809,7 @@ body[data-ui=explorer] .stationLabels{color:#1a2042;text-shadow:0 1px white}
 [data-ui=explorer] .mineSections{--signal:#74f7ff}
 [data-ui=moonfang] .mineSections{--signal:#d9baff}
 [data-ui=clockwork] .mineSections{--signal:#ffcb7d}
-:is(#head,#list,#modal) .mineSections button{position:relative;margin:0;padding:8px 1px 10px;min-width:0;background:none;border:0;box-shadow:none;border-radius:0;color:#bac6e5;line-height:1.1;font-size:12px;font-weight:650;text-shadow:none;letter-spacing:.01em}
+:is(#head,#list,#modal) .mineSections button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:5px 2px 7px;min-width:0;background:none;border:0;box-shadow:none;border-radius:0;color:#bac6e5;line-height:1.1;font-size:12px;font-weight:650;text-shadow:none;letter-spacing:.01em}
 :is(#head,#list,#modal) .mineSections button+button:before{content:"";position:absolute;left:0;top:24%;height:50%;width:1px;background:#515b7c}
 :is(#head,#list,#modal) .mineSections button[aria-pressed=true]{color:var(--signal);background:linear-gradient(transparent,color-mix(in srgb,var(--signal) 14%,transparent));font-weight:800}
 :is(#head,#list,#modal) .mineSections button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;height:3px;left:12%;right:12%;background:var(--signal);box-shadow:0 -1px 7px color-mix(in srgb,var(--signal) 55%,transparent);border-radius:3px 3px 0 0}
@@ -1852,7 +1852,16 @@ body[data-ui]:not(.onPlanet) :is(#head,#modal,#list) .destinations{
  & .stationTabs button small{position:absolute;bottom:2px;right:2px;border-radius:4px;background:#10132a;color:#fff;padding:1px 3px;font:bold 11px/1.2 monospace}
 }
 .mineSections{grid-template-columns:repeat(var(--choices,3),minmax(0,1fr))}
-.petTools .mineSections{margin:0;flex:0 0 48%}
+.petTools .mineSections{margin:0;flex:0 0 52%}
+:is(#head,#list,#modal) .mineSections button .icon{width:24px;height:24px;flex:none;margin:0;filter:drop-shadow(0 1px 1px #080d32)}
+:is(#head,#list,#modal) .mineSections button span{text-align:center;text-wrap:balance}
+#modal .petPicker .mineSections button{flex-direction:column;gap:1px;padding-top:2px}
+#modal .petPicker .mineSections button .icon{width:35px;height:35px}
+@media(max-width:440px){
+ :is(#head,#list) .mineSections button{gap:4px}
+ :is(#head,#list) .mineSections button .icon{width:21px;height:21px}
+ #list .petTools .mineSections button{flex-direction:column;gap:1px}
+}
 .petTools>span{display:flex;align-items:center;gap:4px}
 #list :is(.petTools,.petStat,.progressRow,.readings) .icon{width:26px;height:26px;flex:none}
 #list :is(.worldInfo,.skin p,.perks p) .icon,#cardTip div .icon,.detailStats .icon{width:22px;height:22px;vertical-align:middle;margin-right:3px}
@@ -2244,6 +2253,25 @@ function drawSymbol(c,key){
      const r=y===19?7:5;
      o(x,y,r,r,ink);o(x,y,r-1.1,r-1.1,shade(snow,y===19?'#12dcd5':'#a45aff',y-r,y+r));o(x-1,y-1,1.6,1.6,snow)
    }break;
+ case 'permanent':{
+   const loop='M18 18L11 10H6L2.8 14V22L6 26H11L25 10H30L33.2 14V22L30 26H25Z';
+   shape(loop,null,ink,6.5);shape(loop,null,shade('#fff7b0','#ffad44',10,26),4);
+   shine(c,28,9,3);break
+ }
+ case 'sellOre':case 'sellBar':case 'buyOre':{
+   image(key==='sellBar'?'metal':'ore',-2,-2,32);
+   const buy=key==='buyOre';
+   c.save();c.translate(25,24);if(buy)c.rotate(Math.PI);
+   shape('M-10 0L0 -10L10 0H5V10H-5V0Z',buy?aqua:mint,ink,2);
+   b(-2,-3,3,10,snow);c.restore();break
+ }
+ case 'starUp':case 'dyingUp':
+   image(key==='starUp'?'star':'dying',0,0,31);badge('up');break;
+ case 'starShop':case 'dyingStore':
+   image(key==='starShop'?'star':'dying',0,0,29);image('coin',14,14,22);break;
+ case 'total':
+   shape('M31 12V4H5L17 18L5 32H31V24',null,ink,8);
+   shape('M31 12V4H5L17 18L5 32H31V24',null,shade(snow,aqua),4.5);break;
  case 'upgrades':image('gear',10,12,25);image('pick',0,0,33);break;
  case 'auction':
    image('coin',0,14,22);
@@ -2405,6 +2433,12 @@ function drawSymbol(c,key){
  }
 }
 function sprite(c,type,color='#64eaff'){
+ if(type.startsWith('form-')){
+   const [,pet,look]=type.split('-');
+   c.width=c.height=68;
+   petArt(c.getContext('2d'),+pet,34,58,360,+look);
+   return
+ }
  if(faceted.has(type)&&c.matches('.icon')&&!c.closest('#planetary,[data-do=land]')&&!document.body.classList.contains('onPlanet'))return toolSymbol(c,type);
  if(type.startsWith('tool-'))return toolSymbol(c,type.slice(5));
  if(type==='mineral'||type==='ingot')return materialIcon(c,+c.dataset.i,type==='ingot');
@@ -7430,7 +7464,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release82","2026-12-22","Pixel steel and centered stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Menu icons use stepped highlights and shadows. The pickaxe has a faceted steel head and wrapped handle.","Fixed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Centered menu artwork within its frames and aligned stat symbols with their backgrounds, including the critical strike exclamation mark and lightning bolt."],
+["release83","2026-12-22","Illustrated subcategories","Changed [Mining,Auction,Stars,Prestige] Pixel icons sit beside subcategory names. The underline still marks the active choice.","Changed [Pets] Total and Per Level have distinct symbols. Each appearance tab shows a miniature of that pet at the corresponding stage."],
+["3d95fe9","2026-12-22","Pixel steel and centered stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Menu icons use stepped highlights and shadows. The pickaxe has a faceted steel head and wrapped handle.","Fixed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Centered menu artwork within its frames and aligned stat symbols with their backgrounds, including the critical strike exclamation mark and lightning bolt."],
 ["1f9806f","2026-12-22","Clearer icons and stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Higher resolution icons have clearer shapes, shading and outlines at small sizes.","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Matching corner badges distinguish increases, reductions, percentages and multipliers. XP and critical strikes have clearer symbols.","Changed [Skills] Skill markers sit above the artwork to keep bonuses visible. Zoom controls use matching plus and minus signs."],
 ["f2f6157","2026-12-22","Illustrated menus across the ship","Changed [Stars,Prestige,Cards,Cosmetics,Stats,Zones,Settings] Large illustrated buttons have clickable labels above them. Locked destinations stay grey.","Changed [Stars,Prestige,Pets] Secondary choices use a slim row with an underline marking the active option.","Changed [Mining,Skills,Stars,Pets,Cards,Prestige,Cosmetics,Stats] The main navigation puts names above the icons where space allows. On phones, switching menus keeps the labels clear of the navigation. Planets keeps its original layout.","Changed [Stars,Prestige] Larger upgrade icons identify each effect and match the related stats.","Changed [Skills] The skill tree uses larger icons for damage, income, evolution and other bonuses.","Changed [Pets,Cards] Pet effects, card previews and card details share stat symbols. Pet Points have their own icon.","Changed [Cosmetics] Gear bonuses use matching stat icons and the illustrated categories keep their collection counts.","Changed [Stats] Completion and Records have larger, more specific symbols.","Changed [Zones] Each zone shows its ore icon beside the name and HP. The pinned selector leaves the current zone visible.","Changed [Settings] Larger General Settings icons and a new zone symbol in the changelog.","Changed [Sound] Larger mixer icons include a music note and a crescent moon for ambience."],
 ["a515573","2026-12-22","Larger mining icons and the Prestige crystal","Changed [Mining] Larger upgrade symbols sit beside the description and costs. On phones the purchase button shares the cost row.","Changed [Stats] Enlarged the upgrade symbols in Basic stats.","Changed [Mining,Auction,Refinery] Mining Upgrades, Auction House and Refinery now have larger icon buttons with clickable labels above them.","Changed [Prestige,Mining,Stats,Skills,Stars,Pets] Prestige Points use the faceted crystal from the Prestige screen without the orbiting stars."],
@@ -7515,7 +7550,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.82';
+const bundledCount=flightLog.length,logCache='stardrift.history.83';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7731,7 +7766,7 @@ function roamSwitch(){
  return '<button class="roamSwitch" data-do="roam" aria-pressed="'+s.roam+'"><i></i>Free roam · '+(s.roam?'On':'Off')+'</button>'
 }
 function roster(){
- return '<div class="petTools"><span>'+icon('tool-petPoints')+s.petPoints.toLocaleString('en-US')+' Pet Points</span>'+sections('Pet effects',['Total','Per Level'],['totals','unit'],+showUnit)+'</div><div class="buddies">' +petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">+1 point per level · Select a Stage to see fusion requirements.<br>Max-level rolls still count for cards and Milk.</div>'
+ return '<div class="petTools"><span>'+icon('tool-petPoints')+s.petPoints.toLocaleString('en-US')+' Pet Points</span>'+sections('Pet effects',[['Total','tool-total'],['Per Level','telemetry']],['totals','unit'],+showUnit)+'</div><div class="buddies">' +petNames.map((_,i)=>petEntry(i)).join('')+'</div><div class="petTips">+1 point per level · Select a Stage to see fusion requirements.<br>Max-level rolls still count for cards and Milk.</div>'
 }
 function showBuddies(time){
  for(const cv of document.querySelectorAll('[data-buddy]')){
@@ -7764,9 +7799,11 @@ const newLook=(i,target)=>target===3?APEX|RAD|(s.petLook[i]&(FINISH|AURA)):targe
 const validPetLook=(look,stage)=>Number.isInteger(look)&&look>=0&&look<=[0,3,15,63][stage]&&[0,FORM,ASCENDED,APEX].includes(look&SHAPES);
 const petStageNames=['Original','Stage I','Stage II','Stage III'];
 function formPicker(i,look,stage){
- const forms=[0,FORM,ASCENDED,APEX].slice(0,stage+1).map((v,j)=>'<button data-do="petSkin'+i+'-'+v+'" class="'+((look&SHAPES)===v?'selected':'')+'" aria-pressed="'+((look&SHAPES)===v)+'">'+petStageNames[j]+'</button>').join('');
+ const stages=[0,FORM,ASCENDED,APEX].slice(0,stage+1);
+ const forms=sections('Pet appearance',stages.map((v,j)=>[petStageNames[j],'form-'+i+'-'+v]),
+   stages.map(v=>'petSkin'+i+'-'+v),stages.indexOf(look&SHAPES));
  const toggle=(key,label,bit)=>'<button class="roamSwitch" data-do="'+key+i+'" aria-pressed="'+!!(look&bit)+'"><i></i>'+label+' '+(look&bit?'On':'Off')+'</button>';
- return '<div class="petPicker"><div class="mineSections" style="--choices:'+(stage+1)+'">'+forms+'</div><div class="forgeStyles">'+toggle('metalPet','Titanium',FINISH)+(stage>=2?toggle('auraPet','Gleaming',AURA):'')+(stage===3?toggle('radPet','Radiated',RAD):'')+'</div></div>'
+ return '<div class="petPicker">'+forms+'<div class="forgeStyles">'+toggle('metalPet','Titanium',FINISH)+(stage>=2?toggle('auraPet','Gleaming',AURA):'')+(stage===3?toggle('radPet','Radiated',RAD):'')+'</div></div>'
 }
 function evolutionView(i,reveal=false,preview,appearance=false){
  const stage=s.evolved[i],editing=appearance||reveal||stage===3,target=editing?stage:stage+1;
@@ -8281,7 +8318,9 @@ let skyTab=0;
 const skyPage=[0,0],skyGroups=[[[0,1,3,4,5,6],[2,7,8,9]],[[3,4],[0,1,2,5]]];
 function starHead(right){
  const tabs=destinations('Stars',[['skyTab0','tool-starfall','Shooting Stars'],['skyTab1','dying','Dying Stars'],['skyTab2','tool-hole','Blackhole',true]],skyTab);
- const sub=sections('Star pages',skyTab?['Dying Star Upgrades','Dying Star Shop']:['Star Upgrades','Star Shop'],'skyPage',skyPage[skyTab]);
+ const sub=sections('Star pages',skyTab?
+   [['Dying Star Upgrades','tool-dyingUp'],['Dying Star Shop','tool-dyingStore']]:
+   [['Star Upgrades','tool-starUp'],['Star Shop','tool-starShop']],'skyPage',skyPage[skyTab]);
  return tabs+sub+'<div class="title"><b class="skyCash">'+icon('star')+'<span id="starWallet"></span>'+icon('dying')+'<span id="dyingWallet"></span></b>'+right+'</div>'
 }
 function starPanel(locked){
@@ -8308,7 +8347,7 @@ const prestigeShop=[
 let prestigeTab=0,discipline=0;
 function prestigeHead(right){
  const tabs=destinations('Prestige',[['ppTab0','core','Prestige'],['ppTab1','tool-upgrades','Mining'],['ppTab2','tool-special','Specialties']],prestigeTab);
- return tabs+(prestigeTab===2?sections('Specialties',['Stars','Pets','Cards'],'discipline',discipline):'')+'<div class="title"><b class="skyCash">'+icon('core')+points(s.pp)+' PP</b>'+(prestigeTab?right:'<b>'+s.runs+' prestiges</b>')+'</div>'
+ return tabs+(prestigeTab===2?sections('Specialties',[['Stars','star'],['Pets','tool-paw'],['Cards','cards']],'discipline',discipline):'')+'<div class="title"><b class="skyCash">'+icon('core')+points(s.pp)+' PP</b>'+(prestigeTab?right:'<b>'+s.runs+' prestiges</b>')+'</div>'
 }
 function runSummary(){
  const column=(title,items)=>'<section><h3>'+title+'</h3><ul>'+items.map(([art,label])=>'<li>'+icon(art)+label+'</li>').join('')+'</ul></section>';
@@ -8366,10 +8405,10 @@ function destinations(title,items,selected,style=''){
    '<button id="'+buttonId(action)+'" aria-label="'+name+(count?' '+count:'')+'" data-do="'+action+'" aria-pressed="'+(selected===i)+'" class="'+(selected===i?'selected':'')+'"'+(locked?' disabled':'')+'>'+icon(art)+(count?'<small>'+count+'</small>':'')+'</button>').join('');
  return '<div class="destinations '+style+'"><div class="stationLabels">'+labels+'</div><div class="tabs workTabs stationTabs" role="group" aria-label="'+title+'">'+buttons+'</div></div>'
 }
-function sections(title,labels,actions,active){
- return '<div class="mineSections" role="group" aria-label="'+title+'" style="--choices:'+labels.length+'">'+labels.map((label,i)=>{
+function sections(title,choices,actions,active){
+ return '<div class="mineSections" role="group" aria-label="'+title+'" style="--choices:'+choices.length+'">'+choices.map(([label,art],i)=>{
    const action=Array.isArray(actions)?actions[i]:actions+i;
-   return '<button data-do="'+action+'" aria-pressed="'+(active===i)+'">'+label+'</button>'
+   return '<button data-do="'+action+'" aria-pressed="'+(active===i)+'">'+icon(art)+'<span>'+label+'</span></button>'
  }).join('')+'</div>'
 }
 function workshopHead(right){
@@ -8378,8 +8417,8 @@ function workshopHead(right){
  const caption=workshop===1?'5 ore → 1 bar':fmt(inventoryTotal(s.ores))+' ore · '+fmt(inventoryTotal(s.bars))+' bars';
  const actions=['sellOre','sellBar','buyOre'];
  const pages=workshop===1?'':workshop===2?
-   sections('Auction mode',['Sell Ore','Sell Bars','Buy Ore'],actions.map(a=>'market-'+a),actions.indexOf(marketMode)):
-   sections('Upgrade category',['Pickaxe','Other','Permanent'],'minePage',miningPage);
+   sections('Auction mode',[['Sell Ore','tool-sellOre'],['Sell Bars','tool-sellBar'],['Buy Ore','tool-buyOre']],actions.map(a=>'market-'+a),actions.indexOf(marketMode)):
+   sections('Upgrade category',[['Pickaxe','pick'],['Other','gear'],['Permanent','tool-permanent']],'minePage',miningPage);
  return tabs+pages+'<div class="title"><b>'+caption+'</b>'+(workshop?qty:right)+'</div>'
 }
 // Keep purchased ore above the expected return of refining and reselling it.
