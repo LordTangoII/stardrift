@@ -7650,7 +7650,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release89","2026-12-23","Live pet and card chances","Added [Pets] Select a pet to see how to unlock it, what earns levels, which bonuses affect the roll and how often its matching card drops.","Added [Cards] Open any card for its source and current drop odds. See mineral bonuses and first-copy progress, pet rolls, star types and the actions that earn misc cards.","Changed [Pets,Cards] Odds refresh while details are open. Capped pets and cards explain what can still drop and how to continue.","Changed [Stats] Pet odds show guaranteed first unlocks and the current roll chance for each pet."],
+["release90","2026-12-23","Chance-based first drops","Changed [Cards] Removed the guaranteed first mineral card by node 25. Every node now uses the current mineral drop chance, including all bonuses.","Changed [Pets,Stats] Pets now use their current level odds from the first unlock attempt. Pet details, matching card odds and Stats reflect this from the start."],
+["a3f3fca","2026-12-23","Live pet and card chances","Added [Pets] Select a pet to see how to unlock it, what earns levels, which bonuses affect the roll and how often its matching card drops.","Added [Cards] Open any card for its source and current drop odds. See mineral bonuses and first-copy progress, pet rolls, star types and the actions that earn misc cards.","Changed [Pets,Cards] Odds refresh while details are open. Capped pets and cards explain what can still drop and how to continue.","Changed [Stats] Pet odds show guaranteed first unlocks and the current roll chance for each pet."],
 ["20f82a9","2026-12-23","Card polishing and evolution finishes","Added [Cards,Skills] New cards start at 1/1 on discovery. Learn Card Polishing after Supernova for 5 credits to collect duplicates up to rank 10 across all four albums.","Added [Cards] Polish a 10/10 card for free from the album or its details to give it a gold finish and prepare it for Titanium.","Changed [Cards] Titanium has brushed silver and cyan edges, Gleaming has rainbow foil and Radiated has green rays. Each finish appears immediately on evolution and shines brighter at max rank.","Changed [Cards,Pets] Card details point to the new skill and pet fusion explains how to reach rank 10.","Changed [Cards,Skills] Older saves keep partial ranks, existing gold finishes and evolutions. Players with Card Evolution already learned receive Card Polishing automatically."],
 ["7f89782","2026-12-23","Mineral cards and independent respawns","Changed [Cards] Maxed Titanium cards have a silver and cyan finish. Evolve eligible cards directly in the album for the displayed credit cost.","Changed [Cards,Zones] Mineral cards show a centered travel button, matching node health and respawn time. Card effects are labeled by evolution stage.","Changed [Cards,Mining] Each mineral rank adds 0.01% matching ore. Titanium removes 0.1% node HP per rank, Gleaming removes 1% respawn time per rank and Radiated adds 0.01% quadruple ore chance per rank. These rates are fixed.","Changed [Mining,Zones,Prestige,Stars,Cosmetics] Each zone counts down independently during travel and offline. Global respawn upgrades still affect every zone.","Added [Mining,Stats,Settings] Quadruple stacks with double and triple up to 9×. New formations, node stats and income estimates reflect the combined rolls.","Added [Cards,Stars] Gleaming catches have a 1% chance to drop a Gleaming Star card. Improve gleaming yield, then gleaming chance, 5× chance and Starfall chance.","Changed [Cards,Pets] Pet card ranks boost the matching pet’s base effect, then one more matching effect per evolution. Removed the generic speed, XP and prestige bonuses."],
 ["770ace5","2026-12-22","Card evolution","Added [Cards,Skills] Learn Card Evolution after Supernova, then Gleaming Cards and Radiated Cards. Each skill unlocks its stage for all four albums.","Added [Cards] Open a capped card to evolve it for credits. Titanium I costs 100 at rank 10, Gleaming II costs 300 at rank 15 and Radiated III costs 500 at rank 30. Ranks carry over to a final cap of 60.","Added [Cards,Mining,Stars,Prestige] Each evolution adds a stat based on every rank already earned. Mineral cards improve ore and critical hits, pet cards improve speed, XP and prestige, star cards improve star chances and misc cards improve XP, ore and prestige.","Changed [Cards,Pets] Pet cards can gain album ranks while matching drops also count toward pet fusion. Evolving cards spends no Pet Points and consumes no copies.","Changed [Cards,Settings] Max ranks have distinct stage colors. Hide Maxed keeps cards visible until rank 60.","Changed [Cards,Stats,Alerts] Card details, progress, records and recaps track each new stage and rank cap."],
@@ -7742,7 +7743,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.89';
+const bundledCount=flightLog.length,logCache='stardrift.history.90';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -7953,7 +7954,7 @@ function petEntry(i){
  if(s.hideMax&&stage===3&&full)return '';
  const stats=petLabels[i].slice(0,1+stage).map((label,j)=>'<div class="petStat" title="'+(j===3?radDescriptions[i]:j===2?gleamDescriptions[i]:label)+'">'+icon(petSymbols[i][j])+'<span>'+(i===3&&j===2&&!unit?label+'<small>× '+cardsOwned()+' ranks</small>':label)+'</span><b>'+petStatText(i,j,unit)+'</b></div>').join('');
  const action=['Node Mined','Player Level','Star Caught','Card Roll Won','Pet Level Roll'][i];
- const odds=oddsText(petTriggerOdds(i));
+ const odds=oddsText(petOdds(i));
  const prompt=stage===3?'✦ Appearance':(ready?'✦ Evolve ':'Stage ')+roman[stage+1]+' · '+fusionRank(i)+'/'+fusionGoal[stage];
  return '<article class="buddy '+(stage===3?'alloy radiant nuclear ':stage===2?'alloy radiant ':stage?'alloy ':'')+(full?'master':lv?'':'dormant')+'" style="--tint:'+petColors[i]+'">'+
  '<div class="habitat"><canvas data-buddy="'+i+'" width="106" height="56"></canvas></div>'+
@@ -8092,7 +8093,7 @@ function awardPet(i,offline=false){
 }
 function petEvent(i,offline=false){
  // A successful roll still feeds Milk at the cap. Milk never triggers itself.
- if(s.pets[i]&&Math.random()>=petOdds(i))return;
+ if(Math.random()>=petOdds(i))return;
  awardPet(i,offline);
  if(Math.random()<petOdds(4))awardPet(4,offline);
  reactions[4]=performance.now()
@@ -8237,11 +8238,10 @@ function evolveCard(i){
 const cardName=(group,i)=>[zones[i]?.[2],petNames[i],['Shooting Star','Dying Star','Gleaming Star'][i],miscNames[i]][group];
 const petCardChance=.10;
 const cardDropChance=(g,i)=>g===0?cardChance():g===1?petCardChance:g===2 ? .01:miscOdds[i];
-const firstCopyDue=(i,n)=>!s.cards[i]&&n>=25;
 function rollCard(group,i,offline=false){
  const ranks=cardGroups()[group],cap=cardCap(group,i);
  const odds=cardDropChance(group,i);
- if(Math.random()>=odds&&!(group===0&&firstCopyDue(i,s.counts[i])))return;
+ if(Math.random()>=odds)return;
  const notices=[];
  let awarded=false;
  function award(track,limit,bucket,label){
@@ -9227,7 +9227,6 @@ const cardTone=(i,album=collection)=>[hues[i],petColors[i],['#ffd465','#ff6279',
 const oddsText=n=>+(100*n).toFixed(6)+'%';
 const petTriggers=['Mine any ore node','Gain a player level','Catch any shooting star','Win a card drop','Win another pet’s level roll'];
 const petUnits=['node','player level','catch','card drop','successful roll'];
-const petTriggerOdds=i=>!s.pets[i]&&i!==4?1:petOdds(i);
 const triggerNotes=[
  'Each broken node counts once, even with multiple ores.',
  'Each level counts separately, including levels gained together.',
@@ -9244,15 +9243,14 @@ function chanceRows(parts){
  return parts.filter(([,n])=>n>0).map(([label,n],j)=>[label,(j?'+':'')+oddsText(n)])
 }
 function petGuide(i){
- const lv=petLevel(i),full=lv===petCap(i),first=!lv&&i!==4,stage=s.evolved[i];
+ const lv=petLevel(i),full=lv===petCap(i),stage=s.evolved[i];
  const rows=chanceRows(petParts(i));
  if(s.pu[9])rows.push(['Bonding','×'+valueText(bondFactor())]);
- if(first)rows.push(['After Unlock',oddsText(petOdds(i))]);
  const hint=full?(stage===3?'Final level reached. ':'Evolve to gain more levels. ')+'Rolls still count for card drops'+(i===4?'.':' and Milk.'):
-   first?'First unlock guaranteed. Later levels use the listed bonuses.':!lv?'The same chance applies after unlock.':'Each level earns 1 Pet Point.';
- const card=petTriggerOdds(i)*petCardChance;
+   !lv?'The first successful roll unlocks this pet.':'Each level earns 1 Pet Point.';
+ const card=petOdds(i)*petCardChance;
  return '<div class="cardBand">'+petStageNames[stage]+'<strong>'+(lv?'Level '+lv+' / '+petCap(i):'Undiscovered')+'</strong></div>'+
-   oddsPanel('tool-petUp',!lv?'Unlock Chance':full?'Roll at Max':'Level Chance',petTriggerOdds(i),petTriggers[i],rows,hint+' '+triggerNotes[i])+
+   oddsPanel('tool-petUp',!lv?'Unlock Chance':full?'Roll at Max':'Level Chance',petOdds(i),petTriggers[i],rows,hint+' '+triggerNotes[i])+
    oddsPanel('cards','Matching Card',petCardChance,'Per successful level roll',[['Per '+petUnits[i],oddsText(card)]],cardLimit(1,i))
 }
 function inspectBuddy(i){
@@ -9273,23 +9271,20 @@ function cardAction(g,i){
  return g===0?'Mine '+zones[i][2]+' in '+zones[i][0]:g===1?petNames[i]+' · Successful level roll':g===2?'Catch a '+starTypes[i]+' star':miscTriggers[i]
 }
 function cardGuide(i){
- const g=collection,base=cardDropChance(g,i),guaranteed=g===0&&firstCopyDue(i,s.counts[i]+1);
+ const g=collection,base=cardDropChance(g,i);
  let rows=[],note='',art=['tool-mineralDrop','tool-petAlbum','tool-starAlbum','tool-miscAlbum'][g];
  if(g===0){
    rows=chanceRows(mineralParts());
-   if(!s.cards[i]){
-     rows.push(['Nodes Mined',Math.min(25,s.counts[i])+' / 25']);
-     note=guaranteed?'Your next node guarantees the first copy.':'Guaranteed by node 25. Each node counts once.'
-   }
+   note='One roll per node, even with multiple ores.'
  }else if(g===1){
-   rows=[[petTriggers[i],oddsText(petTriggerOdds(i))],['Card per '+petUnits[i],oddsText(base*petTriggerOdds(i))]];
+   rows=[[petTriggers[i],oddsText(petOdds(i))],['Card per '+petUnits[i],oddsText(base*petOdds(i))]];
    note='Unlocks and successful rolls at max level count.'
  }else if(g===2){
    if(i)rows.push(['Dying per Spawn',oddsText(dyingStarChance())]);
    if(i===2)rows.push(['Gleaming per Dying Star',oddsText(gleamStarChance())]);
    note=['All catches count, including Dying and Gleaming stars.','Gleaming stars also count.','Only Gleaming catches count.'][i]
  }else if(i===3)note='Automatic travel and card shortcuts do not count.';
- return oddsPanel(art,guaranteed?'Next Node':g===0?'Drop per Node':g===1?'Matching Drop':g===2?'Drop per Catch':'Drop Chance',guaranteed?1:base,cardAction(g,i),rows,[note,cardLimit(g,i)].filter(Boolean).join(' '))
+ return oddsPanel(art,g===0?'Drop per Node':g===1?'Matching Drop':g===2?'Drop per Catch':'Drop Chance',base,cardAction(g,i),rows,[note,cardLimit(g,i)].filter(Boolean).join(' '))
 }
 function refreshGuide(){
  const guide=$('dropGuide');
@@ -9516,7 +9511,7 @@ function statsPanel(){
  block('Stars',[['Wave interval',valueText(starTime())+' s'],['Spawn speed',mul(33/starTime())],['Stars / min (no Starfall)',valueText(60/starTime()*(1+2*triple()/100))],['Stardust gain',mul(starYield())],['Triple flare',triple()+'%'],['Dying star chance',pct(s.su[5]*.001)],['Dying star yield',mul(dyingYield())],['5× chance',pct(quintChance())],['Gleaming dying star',pct(gleamStarChance())],['Gleaming star yield',mul(gleamingYield())],['Starfall',pct(starfallChance())]])+
  block('Prestige & cards',[['Prestige Points Now',gain()],['Prestige Multiplier',mul((1+s.up[11]/100)*skillBonus(7)*skillBonus(10)*(1+.05*s.su[8])*(1+stagePower(1)*.0005)*(1+evolvedBonus(3,3)))],['Mineral drop chance',pct(cardChance())],['Card effects',mul(cardScale())]])+
  block('Planets',[['Stone multiplier from Golem',mul(stoneFactor())],['Meteor chance per check',pct(meteorOdds())],['Meteor check interval',valueText(meteorInterval(base()))+' s'],['Meteor yield',mul(meteorYield(base()))],...planetNames.flatMap((name,p)=>planetOpen(base(),p)?[[name+' meteors',meteorCount(base(),p)+' / '+meteorCap(base())]]:[]),['Meteor Shards',fmt(base().shards)]])+
- block('Pet unlock or level roll per trigger',petNames.map((name,i)=>[name,oddsText(petTriggerOdds(i))]))
+ block('Pet unlock or level roll per trigger',petNames.map((name,i)=>[name,oddsText(petOdds(i))]))
 }
 function displaySky(index){
  const body=document.body,name=['orbit','classic','moon','mill'][index]??realms[index-4][0];
