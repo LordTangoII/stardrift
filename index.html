@@ -2029,6 +2029,26 @@ body:not(.onPlanet) :is(#head,#list,#modal,#nav [data-tab],#cardTip) canvas.icon
 @keyframes golden{to{box-shadow:inset 0 0 18px #ffba14}}
 #list .collectible.foil5 .rank{white-space:nowrap}
 @container(max-width:330px){#list .collectible.foil5 .rank{padding-inline:2px;font-size:9px;letter-spacing:-.25px}}
+@property --disk-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+#list .collectible.foil5.rift{
+ background:conic-gradient(from var(--disk-angle),#401087,#7775ff,#ffbcff,#ff5358,#ff9f30,#fff8b6,#ff73c1,#5a119f,#160637,#6752ef,#cdbfff,#ffb5fb,#ff7839,#fff59b,#ff88c5,#401087);
+ border-color:#f599ff;box-shadow:0 0 8px #963afd,inset 0 0 0 1px #ffd3aa
+}
+#list .collectible.foil5.rift.gilded{border-color:#fff6d4;box-shadow:0 0 0 1px #ffac62,0 0 12px #ff46ba,inset 0 0 4px #fff9c4}
+#list .collectible.foil5.rift:before{background:radial-gradient(ellipse at 50% 0,#ff9327 0,#9e2468 36%,#140b34 74%,#05041a 91%,#491396);border-color:#ffa8fb}
+#list .collectible.foil5.rift .illustration canvas{transform:none;border-radius:0}
+#modal.cardFace .cardWindow.rift{background:#060117;border-color:#fff1bf;box-shadow:0 0 10px #ff61c9,0 0 0 2px #a359fe}
+#modal.cardFace .riftArt{width:100%;height:auto;display:block}
+.foil5.rift .illustration:before,#modal .cardWindow.foil5.rift:before{background:none;box-shadow:inset 0 0 8px #b441ffad}
+.foil5.rift .illustration:after,#modal .cardWindow.foil5.rift:after{display:none}
+#list .collectible.foil5.rift .stageTag{color:#ffe690}
+#list .collectible.foil5.rift .pips i.lit{background:#ffba56}
+#list .collectible.foil5.rift .pips i.lit:nth-child(3n+1){background:#ff72dd;box-shadow:0 0 6px #d248ff}
+#list .collectible.foil5.rift .pips i.lit:nth-child(3n){background:#fffed5}
+@media(prefers-reduced-motion:no-preference){
+ #list .collectible.foil5.rift{animation:orbitEdge 5s linear infinite}
+}
+@keyframes orbitEdge{to{--disk-angle:360deg}}
 #modal.cardFace .cardTravel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0;border-radius:7px;background:linear-gradient(#284571,#111e40);border:1px solid var(--tone);color:white;box-shadow:inset 0 -3px #06112b;padding:8px 4px;font:750 14px system-ui}
 #modal.cardFace .cardTravel .icon{width:25px;height:25px}
 #modal.cardFace .cardTravel b{font-size:21px;line-height:1;color:var(--tone)}
@@ -2621,7 +2641,7 @@ function sprite(c,type,color='#64eaff'){
  return gameIcon(c,type,color)
 }
 const icon=(t,i=0)=>'<canvas width="18" height="18" class="icon" data-art="'+t+'" data-i="'+i+'"></canvas>';
-function paint(root=document){root.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='vortex')singularityArt(c.getContext('2d'),48,24,17);else if(c.dataset.art==='portrait')portrait(c,+c.dataset.i,Number(c.dataset.album??collection));else if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
+function paint(root=document){root.querySelectorAll('[data-art]').forEach(c=>{if(!c.done){if(c.dataset.art==='rift')paintRiftCard(c,performance.now());else if(c.dataset.art==='vortex')singularityArt(c.getContext('2d'),48,24,17);else if(c.dataset.art==='portrait')portrait(c,+c.dataset.i,Number(c.dataset.album??collection));else if(c.dataset.art==='world')planetArt(c,+c.dataset.i);else if(c.dataset.art==='specimen')drawSpecimen(c,+c.dataset.i);else sprite(c,c.dataset.art,hues[c.dataset.i]);c.done=true}})}
 
 let font={L:[16,16,16,16,16,16,31],E:[31,16,16,30,16,16,31],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],S:[31,16,16,31,1,1,31],T:[31,4,4,4,4,4,4],A:[14,17,17,31,17,17,17],R:[30,17,17,30,20,18,17],D:[30,17,17,17,17,17,30],I:[31,4,4,4,4,4,31],F:[31,16,16,30,16,16,16]};
 let pen=$('word').getContext('2d'),xx=0;[...'IDLE STAR SLOPPER'].forEach((k,i)=>{if(k===' '){xx+=7;return}pen.fillStyle=i<4?'#ffc561':i<9?'#fafaff':'#60efda';font[k].forEach((line,j)=>{for(let l=0;l<5;l++)if(line&(16>>l))pen.fillRect(xx+l*2+Math.floor((7-j)/3),j+1,2,1)});xx+=12});
@@ -3756,7 +3776,9 @@ function miner(x,y,time,k){
 const gravity=[.68,.46,.75,1.1,.88,.8,1.15,.38,1.24,1,1.08,1.38,.52,1.58];
 const silver=['#ffffff','#cce4ff','#798cb0','#465476','#172242'];
 let debris=[];
+let collapsingRift=null;
 function shatter(now){
+ if(s.singularity&&!s.classicSingularity&&!stillCat.matches)collapsingRift={now,zone:s.z,source:formation};
  const palette=s.titanium?silver:fragments;
  const accel=1500*gravity[s.z]**1.3;
  debris=Array.from({length:19},(_,i)=>{
@@ -4964,7 +4986,198 @@ function singularityArt(c,x,y,r,time=0){
  }
  shine(c,-1.35*r,.52*r,round(r*.21));c.restore()
 }
+// The disk is shared by the field and all five-stage cards. Bake its curved
+// bands, shadow and corona once, then advect the hot streaks along the orbits.
+let riftTexture;
+function buildRift(){
+ const cv=document.createElement('canvas');
+ cv.width=360;cv.height=256;
+ const c=cv.getContext('2d'),pixels=c.createImageData(360,256);
+ const ramp=[[5,2,19],[25,9,68],[70,27,163],[148,46,255],[232,49,191],[255,95,62],[255,170,63],[255,227,138],[255,255,238]];
+ for(let y=-128;y<128;y++)for(let x=-180;x<180;x++){
+   const u=(x-.27*y)/41,v=(y+.27*x)/41,d=Math.hypot(u,v),theta=Math.atan2(v,u);
+   const orbit=Math.hypot(u,v*4.7);
+   const arc=Math.hypot(u,v*(v<0?1:1.28));
+   const grain=Math.sin(x*217.3+y*337.7)*1234.5%1;
+   const plume=.5+.26*Math.sin(5*theta+d*9)+.24*Math.sin(8*theta-d*14);
+   let light=(.8+plume*.65)*Math.max(0,3.35-d)+grain*.19;
+   // Photon ring and the far side of the disk bent above the shadow.
+   if(d<1)light=0;
+   else{
+     light+=2.4*Math.exp(-Math.abs(d-1)*6);
+     const a=arc-1;
+     if(a>0&&a<.86){
+       const ridges=Math.sin(81*a+theta*3)+.53*Math.sin(186*a-4*theta);
+       light+=Math.max(0,4.8-a*6+ridges*.82+grain*.43)*(v<0?1:.55)
+     }
+     if(d<1.035)light=8;
+   }
+   // Narrow front edge crosses the lower portion of the dark core.
+   if((v>0||d>1)&&orbit>1.06&&orbit<4.5){
+     const lane=orbit+.024*Math.sin(12*theta+orbit*6)+.009*grain;
+     const bands=Math.cos(lane*36+theta*3)+.63*Math.sin(77*lane-theta*5);
+     let heat=10.7-2.43*orbit+bands*.81+grain*.4-.48*u;
+     if(orbit<1.3)heat*=Math.min(1,(orbit-1.06)*5);
+     // Keep the inner crescent dark on the near side.
+     if(d<1)heat-=Math.max(0,orbit-2.1)*3.6;
+     light=Math.max(light,heat);
+   }
+   const k=bound(light,0,7.999),j=Math.floor(k),idx=((y+128)*360+x+180)*4;
+   for(let h=0;h<3;h++)pixels.data[idx+h]=ramp[j][h]+(ramp[j+1][h]-ramp[j][h])*(k-j);
+   pixels.data[idx+3]=255*Math.max(bound((3.55-d)*.72,0,1),Math.min(1,k*.48))*bound((128-Math.abs(y))/24,0,1)*bound((180-Math.abs(x))/28,0,1)
+ }
+ c.putImageData(pixels,0,0);
+ return cv
+}
+function riftDisk(c,x,y,r,t){
+ const unit=r/40;
+ c.save();c.translate(round(x),round(y));c.imageSmoothingEnabled=false;
+ c.drawImage(riftTexture??=buildRift(),-round(180*unit),-round(128*unit),round(360*unit),round(256*unit));
+ c.globalCompositeOperation='lighter';
+ // Twisting polar outflow. Two strands cross as they leave the disk.
+ for(let arm=-1;arm<=1;arm+=2){
+   for(let j=0;j<49;j++){
+     const q=j/16+.99,side=arm*Math.sin(t*3-6*q)*(.018+.024*q);
+     const dx=r*(-q*.27+side),dy=-r*q;
+     c.globalAlpha=.44*(1-j/49);
+     rect(c,dx-r*.04,dy,Math.max(1,r*.09),Math.ceil(r*.07),arm<0?'#885dff':'#42cfff');
+     if(j%4===0)glow(c,dx,dy,r*(.28+.05*q),'#793aec95')
+   }
+ }
+ for(let i=0;i<118;i++){
+   const a=i*2.4+t*(.28+i%5*.12),d=1.22+((i*.618-t*.09)%1+1)%1*2.83;
+   const dx=Math.cos(a)*d,dy=Math.sin(a)*d*.214;
+   if(dy<0&&Math.hypot(dx,dy)<1.07)continue;
+   const col=i%4===0?'#6defff':d<2.15?'#fff8ae':'#ff8b69';
+   c.globalAlpha=.27+.21*Math.cos(i+t*2);
+   for(let j=0;j<9;j++){
+     const b=a-j*.014,X=Math.cos(b)*d,Y=Math.sin(b)*d*.214;
+     if(Y>=0||Math.hypot(X,Y)>1.07)rect(c,r*(X+.27*Y),r*(Y-.27*X),1,1,col)
+   }
+ }
+ c.restore()
+}
+// Fragments shed mass and accelerate as they approach the center.
+function riftDebris(c,x,y,r,t,count){
+ c.save();
+ for(let i=0;i<count;i++){
+   const q=1-(i*.618034+t*(.09+.018*(i%4)))%1;
+   const d=1.14+q*2.96,a=i*2.4+t*.32+3*(1-q)**2;
+   const col=['#ff9160','#e972ff','#8fccff','#ffd785'][i%4];
+   const X=x+r*d*Math.cos(a),Y=y+r*d*Math.sin(a)*.72;
+   if(Math.hypot(X-x,Y-y)<r*1.05)continue;
+   const weight=Math.min(1,q*6,(1-q)*6);
+   c.globalAlpha=weight;
+   const n=Math.max(1,round(r*(i%7===0 ? .105:.043)*weight));
+   if(i%7===0){
+     poly(c,'#170e3c',X-n,Y-n,X+1,Y-n*1.5,X+n*1.4,Y,X,Y+n,X-n,Y+1);
+     line(c,X-n,Y-n,X,Y-n*1.5,col);line(c,X,Y-n*1.5,X+n,Y,'#9247c8')
+   }else{
+     for(let j=0;j<8;j++){
+       const angle=a-j*.018;
+       c.globalAlpha=weight*(1-j/8);
+       rect(c,x+r*(d+j*.012)*Math.cos(angle),y+r*(d+j*.012)*Math.sin(angle)*.72,1,1,col)
+     }
+     c.globalAlpha=weight;
+     if(i%5===1)shine(c,X,Y,n,col);else rect(c,X,Y,n,n,col)
+   }
+ }
+ c.restore()
+}
+function drawRiftField(time,collapse=0,source=formation){
+ const {x,h,r,tips}=source,t=stillCat.matches?0:time*.001;
+ const size=Math.min(55,33+r*.24,D*.225),y=Math.max(size+9,D-h*1.43-size*1.17);
+ const radius=size*(1+.027*Math.sin(t*3))*(1-collapse)**1.45;
+ g.save();g.globalAlpha=1-collapse;
+ glow(g,x,y,size*4,'#240744f7');
+ if(radius>1){
+   riftDisk(g,x,y,radius,t);riftDebris(g,x,y,radius,t,84)
+ }
+ if(collapse){
+   for(let j=0;j<36;j++){
+     const a=j*2.4+collapse*3,d=size*(1-collapse)*(1.3+j%7*.37);
+     const X=x+Math.cos(a)*d,Y=y+Math.sin(a)*d*.75;
+     line(g,X,Y,X+Math.cos(a)*size*.23,Y+Math.sin(a)*size*.17,j%2?'#ffbd68':'#d78eff')
+   }
+   g.globalAlpha=1-collapse;
+   g.strokeStyle='#ffc99a';g.lineWidth=2;g.beginPath();
+   g.ellipse(x,y,size*(1+collapse*3),size*(1+collapse),-.27,0,Math.PI*2);g.stroke()
+ }else{
+   // Two streams from each prominent crystal curve into the near disk.
+   g.globalCompositeOperation='lighter';
+   for(let i=0;i<tips.length;i+=Math.ceil(tips.length/5)){
+     const [tx,ty]=tips[i],side=tx<x?-1:1;
+     for(let j=0;j<54;j++){
+       const q=(j/54+t*.48+i*.31)%1,w=1-q;
+       const X=tx*w+x*q+side*Math.sin(q*Math.PI)*(r*.69+Math.sin(i+t*3+q*9)*9);
+       const Y=(D-ty)*w+(y+radius*.71)*q-Math.sin(q*Math.PI)*14;
+       g.globalAlpha=.34+.6*Math.sin(q*Math.PI);
+       rect(g,X,Y,2,2,j%7?'#9c52ff':'#ffb768');
+       if(j%7===0){glow(g,X,Y,8,'#22c4ffb5');shine(g,X,Y,j%3?1:2,'#bcffff')}
+     }
+   }
+ }
+ g.restore()
+}
+function riftOrbit(c,x,y,r,t){
+ c.save();c.translate(round(x),round(y));c.rotate(-.13);
+ for(let i=0;i<4;i++){
+   const a=t*(.88+i*.23)+i*1.57;
+   for(let j=0;j<64;j++){
+     const b=a-j*.025,d=r*(1+i*.055),X=d*Math.cos(b),Y=d*.22*Math.sin(b);
+     if(Y<0&&Math.abs(X)<r*.85)continue;
+     c.globalAlpha=(1-j/64)*.95;
+     rect(c,X,Y,2,1,i%2?'#ffaf54':'#fb6fff');
+     if(!j){glow(c,X,Y,8,i%2?'#ff8c2cae':'#a049ffad');shine(c,X,Y,2)}
+   }
+ }
+ c.restore()
+}
+function riftCard(i,detail){
+ return '<canvas class="riftArt" data-art="rift" data-album="'+collection+'" data-i="'+i+'" width="'+(detail?216:120)+'" height="'+(detail?108:112)+'"></canvas>'
+}
+const riftFrames=new Map();
+function paintRiftCard(cv,time){
+ const frame=stillCat.matches?0:Math.floor(time/50);
+ if(cv.riftFrame===frame)return;
+ cv.riftFrame=frame;
+ const i=+cv.dataset.i,album=+cv.dataset.album,w=cv.width,h=cv.height,large=w>120;
+ const t=frame/20,ctx=cv.getContext('2d'),x=w/2,r=large?28:22,y=large?35:33;
+ if(!cv.subject){
+   if(!album)cv.subject=mineralSample(i);
+   else{
+     cv.subject=document.createElement('canvas');cv.subject.width=cv.subject.height=90;
+     portrait(cv.subject,i,album,true)
+   }
+ }
+ // All visible thumbnails share the same animated sky.
+ let sky=riftFrames.get(w);
+ if(!sky){
+   sky=document.createElement('canvas');sky.width=w;sky.height=h;riftFrames.set(w,sky)
+ }
+ if(sky.frame!==frame){
+   const c=sky.getContext('2d');sky.frame=frame;
+   rect(c,0,0,w,h,'#08031e');riftDisk(c,x,y,r,t);riftDebris(c,x,y,r,t,45);
+   glow(c,x,h,r*2,'#9033ffbc')
+ }
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(sky,0,0);
+ const n=album===0?76:album===3&&i<3?70:74,top=round(h-n-1+Math.sin(t*2+i)*2);
+ glow(ctx,x,top+n*.5,n*.55,cardTone(i,album)+'72');
+ ctx.drawImage(cv.subject,round(x-n/2),top,n,n);
+ riftOrbit(ctx,x,h-14,large?66:49,t+i)
+}
+let riftTick=-1;
+function animateRiftCards(time){
+ if(s.classicSingularity||stillCat.matches||tab!==4||riftTick===Math.floor(time/50))return;
+ riftTick=Math.floor(time/50);
+ const root=$('modal').open?$('modal'):$('list');
+ for(const cv of root.querySelectorAll('.riftArt')){
+   const box=cv.getBoundingClientRect();
+   if(box.bottom>0&&box.top<innerHeight)paintRiftCard(cv,time)
+ }
+}
 function draw(time){
+ animateRiftCards(time);
  drawBuddy(time);
  if(colonyMode){drawSettlement(time);requestAnimationFrame(draw);return}
  if(tab===5&&!prestigeTab)drawCore(time);
@@ -4975,13 +5188,22 @@ function draw(time){
  let k=s.rest?0:Math.max(0,1-(time-bump)/180),hit=s.rest?0:Math.sin(Math.max(0,1-(time-axeHit)/180)*1.57);
  ensureDeposit();
  const {x:cx,h:rise,r}=formation;
+ const dramatic=s.singularity&&!s.classicSingularity;
+ // A fast respawn can last less than one tenth of a second. Keep the old
+ // disk behind the replacement deposit without extending its cooldown.
+ if(collapsingRift){
+   const phase=bound((time-collapsingRift.now)/540,0,1);
+   if(phase>=1||s.classicSingularity||stillCat.matches||collapsingRift.zone!==s.z||(!s.rest&&s.singularity))collapsingRift=null;
+   else drawRiftField(time,Math.max(.001,phase),collapsingRift.source)
+ }
  if(s.rest)rubble(time);
  else{
- if(s.singularity)singularityArt(g,cx,D-rise*1.45-23,Math.max(16,r*.33),time);
+ if(!dramatic&&s.singularity)singularityArt(g,cx,D-rise*1.45-23,Math.max(16,r*.33),time);
  if(s.polishedOre)glow(g,cx,D-rise,1.65*r,'#ffb51ebf');
  if(s.radiated)glow(g,cx,D-rise,1.6*r,'#8cff42ad');
  if(s.gleaming)glow(g,cx,D-rise,1.5*r,'#f9b440c7');
- if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';glow(g,cx,D-rise,1.4*r,'#cdefffad')}
+ if(dramatic)drawRiftField(time);
+ if(s.titanium){g.save();g.filter='grayscale(90%) brightness(1.35) contrast(1.25)';if(!dramatic)glow(g,cx,D-rise,1.4*r,'#cdefffad')}
  g.drawImage(oreArt,formation.left+round(3*k),D-158+round(2*k));
  if(s.titanium)g.restore();
  if(s.polishedOre){
@@ -5008,6 +5230,7 @@ function draw(time){
      prismArt(g,cx+r*Math.cos(t),D-rise+rise*.5*Math.sin(t)-rise*.25*Math.cos(t),5+Math.sin(t*3))
    }
  }
+ if(dramatic)riftOrbit(g,cx,D-16,r+12,stillCat.matches?0:time*.001);
  if(s.radiated){radiation(g,cx,D-rise,r,time);radIcon(g,cx,D-rise,round(r*.16))}
  }
  flyDebris(time);
@@ -7629,7 +7852,7 @@ const cardCaps=[5,10,15,30,60,100],cardCosts=[0,100,300,500,1000],cardSkills=[17
 const cardStageNames=['Original','Polished I','Titanium II','Gleaming III','Radiated IV','Singularity V'];
 const cardColors=['#a8bcdf','#ffde79','#8bf7ff','#ffd0ff','#b7ff78','#efaeff'];
 const emptyCardStages=()=>[zones.length,5,3,4].map(n=>Array(n).fill(0));
-const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,classicSingularity:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -7709,7 +7932,7 @@ function migrate(a){
  if(a.petX.length===4)a.petX.push(petStart[4]);
  if(a.petDepth.length===4)a.petDepth.push(0);
  a.oreSize??=1;
- a.showNodeStats??=false;
+ a.showNodeStats??=false;a.classicSingularity??=false;
  a.estimatedOdds??=!a.nodeOdds;
  a.nodeOdds??=defaults.nodeOdds;
  if(a.up.length===17)a.up.push(0);
@@ -7753,7 +7976,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release92","2026-12-23","Polished and Singularity evolutions","Changed [Cards,Skills] Learn Card Polishing to move from 1/1 to 5/5. Polish for free at 5/5 to unlock Polished I, double base effects and raise the cap to 10. Titanium II, Gleaming III and Radiated IV follow at the existing costs.","Added [Cards,Skills] Learn Singularity Cards after Radiated Cards for 100 credits. Evolve a rank 60 card for 1,000 credits to reach Singularity V, double all effects and unlock ranks up to 100.","Added [Cards] New Polished and Singularity stats boost matching ore finishes, pet level and matching card chances, Dying Star chance and star rewards, or sell prices and Double Ore chance, depending on the album.","Changed [Cards,Pets] Polished cards have gold rays and Singularity cards have a black hole and bright orbiting light. Pet portraits share the card finishes for their current forms.","Added [Mining] Polished Ore starts at 8 credits in Other. Each rank adds 1% chance of +25% ore. Titanium now follows it and starts at 50 credits.","Added [Stars,Mining,Stats] Singularity Ore starts at 4 Dying Stars. Each rank adds 0.1% chance of +1,000% ore. Both new rolls stack with every ore effect and appear in Node Stats, income estimates and offline rewards.","Changed [Stats,Cards] Existing ranks and evolutions carry over. Unpolished cards above rank 5 become Polished. Recaps and completion totals now track five card stages.","Changed [Cards,Pets] Card respawn reduction caps at 95%, Slime XP cost reduction at 99.99% and the self-boosting part of Deck card power at 80% to keep max-rank progression running. Triple Flare and Double XP stop at 100%."],
+["release93","2026-12-23","Singularity in motion","Changed [Mining] Singularity nodes draw crystal light and fragments into a blazing disk. A polar jet rises above the shadow, sparks orbit the ore and the disk collapses when the node breaks.","Changed [Cards] Singularity V artwork now floats in front of a moving disk, with orbiting sparks and a shifting frame in all four albums. Reduced motion keeps the new effects still.","Added [Settings] Turn on Classic Singularity in General Settings to restore the previous ore and card effects. The choice is saved and has no effect on rewards."],
+["13eb4e4","2026-12-23","Polished and Singularity evolutions","Changed [Cards,Skills] Learn Card Polishing to move from 1/1 to 5/5. Polish for free at 5/5 to unlock Polished I, double base effects and raise the cap to 10. Titanium II, Gleaming III and Radiated IV follow at the existing costs.","Added [Cards,Skills] Learn Singularity Cards after Radiated Cards for 100 credits. Evolve a rank 60 card for 1,000 credits to reach Singularity V, double all effects and unlock ranks up to 100.","Added [Cards] New Polished and Singularity stats boost matching ore finishes, pet level and matching card chances, Dying Star chance and star rewards, or sell prices and Double Ore chance, depending on the album.","Changed [Cards,Pets] Polished cards have gold rays and Singularity cards have a black hole and bright orbiting light. Pet portraits share the card finishes for their current forms.","Added [Mining] Polished Ore starts at 8 credits in Other. Each rank adds 1% chance of +25% ore. Titanium now follows it and starts at 50 credits.","Added [Stars,Mining,Stats] Singularity Ore starts at 4 Dying Stars. Each rank adds 0.1% chance of +1,000% ore. Both new rolls stack with every ore effect and appear in Node Stats, income estimates and offline rewards.","Changed [Stats,Cards] Existing ranks and evolutions carry over. Unpolished cards above rank 5 become Polished. Recaps and completion totals now track five card stages.","Changed [Cards,Pets] Card respawn reduction caps at 95%, Slime XP cost reduction at 99.99% and the self-boosting part of Deck card power at 80% to keep max-rank progression running. Triple Flare and Double XP stop at 100%."],
 ["9f27398","2026-12-23","First copy bonus","Added [Cards] Every undiscovered card gets +100% of its base drop chance. Other bonuses apply once. Each card returns to its normal rate after the first copy.","Changed [Cards,Pets] Card details highlight the first copy bonus. Matching card chances in pet details and fusion update when the card drops.","Changed [Stats,Prestige] Stats and Prospector show separate mineral card chances for first and repeat copies."],
 ["07bc47d","2026-12-23","Chance-based first drops","Changed [Cards] Removed the guaranteed first mineral card by node 25. Every node now uses the current mineral drop chance, including all bonuses.","Changed [Pets,Stats] Pets now use their current level odds from the first unlock attempt. Pet details, matching card odds and Stats reflect this from the start."],
 ["a3f3fca","2026-12-23","Live pet and card chances","Added [Pets] Select a pet to see how to unlock it, what earns levels, which bonuses affect the roll and how often its matching card drops.","Added [Cards] Open any card for its source and current drop odds. See mineral bonuses and first-copy progress, pet rolls, star types and the actions that earn misc cards.","Changed [Pets,Cards] Odds refresh while details are open. Capped pets and cards explain what can still drop and how to continue.","Changed [Stats] Pet odds show guaranteed first unlocks and the current roll chance for each pet."],
@@ -7848,7 +8072,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.92';
+const bundledCount=flightLog.length,logCache='stardrift.history.93';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -9297,12 +9521,14 @@ function drawSpecimen(el,i){
  glow(c,90,51,68,minerals[i].palette[1]+'ab');
  c.drawImage(mineralSample(i),45,-4)
 }
-function portrait(el,i,album=collection){
+function portrait(el,i,album=collection,isolated=false){
  const c=el.getContext('2d'),[b,o,p,l]=brush(c);
  const tint=cardTone(i,album);
+ if(!isolated){
  b(0,0,90,90,'#0b1131');glow(c,45,49,55,tint+'96');
  for(let j=0;j<40;j++)b((j*41+i*17)%90,(j*j*13+i*3)%90,1,1,j%2?tint:'white');
  for(let j=0;j<4;j++)shine(c,11+j*22,18+(i*13+j*j*7)%52,2,tint);
+ }
  if(album===1){
    o(45,77,29,5,'#050e27');o(45,75,24,3,tint);
    enlargedPet(c,i,45,73,440)
@@ -9413,9 +9639,10 @@ function refreshGuide(){
 function cardDisplay(i){
  const stage=s.cardStages[collection][i],rank=cardGroups()[collection][i],cap=cardCap(collection,i);
  const max=rank===cap,tone=stage?cardColors[stage]:cardTone(i);
- const finish=stage?foilClass(stage,max):rank?'':'unfound',label=cardStageNames[stage];
- const sparks=(stage===5?'<canvas data-art="vortex" width="96" height="48" aria-hidden="true"></canvas>':'')+foilSparks(stage,max);
- return {stage,rank,cap,max,tone,finish,label,sparks}
+ const rift=stage===5&&!s.classicSingularity;
+ const finish=stage?foilClass(stage,max)+(rift?' rift':''):rank?'':'unfound',label=cardStageNames[stage];
+ const sparks=(stage===5&&!rift?'<canvas data-art="vortex" width="96" height="48" aria-hidden="true"></canvas>':'')+foilSparks(stage,max);
+ return {stage,rank,cap,max,tone,finish,label,sparks,rift}
 }
 function rankPips(rank,cap){
  return Array.from({length:10},(_,j)=>{
@@ -9424,9 +9651,9 @@ function rankPips(rank,cap){
  }).join('')
 }
 function card(i){
- const {rank,stage,cap,max,tone,finish,label,sparks}=cardDisplay(i);
+ const {rank,stage,cap,max,tone,finish,label,sparks,rift}=cardDisplay(i);
  if(s.hideMax&&max&&stage===5)return '';
- const art=collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
+ const art=rift?riftCard(i,false):collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
  const name=cardName(collection,i),source=cardAction(collection,i);
  const tag=stage?roman[stage]:'';
  const quick=!canEvolveCard(collection,i)?'':!stage?'<button class="quickEvolve polish" data-do="quickEvolve'+i+'" aria-label="Polish '+name+'">Polish · I</button>':
@@ -9543,11 +9770,11 @@ function cardEvolution(i,stage,rank){
 }
 function inspectCard(i){
  const travel=cardTravel(i);
- const {rank,stage,cap,tone,finish,label,sparks}=cardDisplay(i);
+ const {rank,stage,cap,tone,finish,label,sparks,rift}=cardDisplay(i);
  const detail=cardStats(i).map(([label,v,art,unlock],j,rows)=>
    cardStatHeading(j,rows.length,stage)+'<div><span>'+icon('tool-'+art)+label+'</span><b>'+cardPercent(v,art,unlock)+'</b><b>'+currentCardStat(i,v,art,unlock,rank)+'</b></div>'
  ).join('');
- const art=collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
+ const art=rift?riftCard(i,true):collection===0?specimen(i):'<canvas width="90" height="90" data-art="portrait" data-i="'+i+'"></canvas>';
  const info=collection===0?'Only applies to '+zones[i][2]+' · '+valueText(nodeHP(i))+' HP · '+valueText(respawnTime(s,i))+'s respawn · Card respawn reduction caps at 95%.':
    collection===1?'Each rank boosts the corresponding pet effect. Evolve the pet to activate its later effects.':
    collection===2&&i===2?'Gleaming catches currently grant '+valueText(gleamingYield())+'× dying star yield.':
@@ -9734,7 +9961,7 @@ function prestige(){
  $('modal').close();tab=5;prestigeTab=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
- const options=[['classic','bell','Classic Notifications'],['hideMax','tool-check','Hide Maxed Upgrades'],['roam','tool-paw','Pet Free Roam'],['showNodeStats','tool-mined','Node Stats']];
+ const options=[['classic','bell','Classic Notifications'],['hideMax','tool-check','Hide Maxed Upgrades'],['roam','tool-paw','Pet Free Roam'],['showNodeStats','tool-mined','Node Stats'],['classicSingularity','tool-singularity','Classic Singularity']];
  const controls=options.map(([key,art,label])=>'<button class="roamSwitch" data-do="'+key+'" aria-pressed="'+s[key]+'">'+icon(art)+label+'<i></i></button>').join('');
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
  paint($('modal'));
@@ -9836,7 +10063,7 @@ if(a.startsWith('cardSkill')){
 }
 if(a.startsWith('visit')){$('modal').close();go(i);return}
 if(a==='system1')return $('list').querySelector('.current')?.scrollIntoView({block:'nearest'});
-if(a==='showNodeStats'){s.showNodeStats=!s.showNodeStats;save();render();generalSettings();return}
+if(a==='showNodeStats'||a==='classicSingularity'){s[a]=!s[a];save();render();generalSettings();return}
 if(a==='classic'){s.classic=!s.classic;save();render();generalSettings();return}
 if(a==='hideMax'){
  s.hideMax=!s.hideMax;save();render();if($('modal').open)generalSettings()
