@@ -2048,6 +2048,15 @@ body:not(.onPlanet) :is(#head,#list,#modal,#nav [data-tab],#cardTip) canvas.icon
 @media(prefers-reduced-motion:no-preference){
  #list .collectible.foil5.rift{animation:orbitEdge 5s linear infinite}
 }
+/* Only the transparent foreground can cross the foil. Keep the visible
+   edge and its moving gradient intact, and let clicks reach the card. */
+#list .collectible.foil5.rift,#list .collectible.foil5.rift .illustration,#modal.cardFace .cardWindow.rift{overflow:visible}
+#list .collectible.foil5.rift .illustration .riftArt,#modal.cardFace .cardWindow.rift .riftArt{border-radius:inherit}
+#list .collectible.foil5.rift .illustration .riftFront,#modal.cardFace .cardWindow.rift .riftFront{
+ position:absolute;pointer-events:none;z-index:2;top:0;left:-13.3333%;width:126.6667%;height:107.143%;image-rendering:pixelated;object-fit:fill
+}
+#modal.cardFace .cardWindow.rift .riftFront{left:-7.4074%;width:114.8148%;height:107.407%}
+#list .collectible.foil5.rift :is(.serial,.stageTag){z-index:3}
 @keyframes orbitEdge{to{--disk-angle:360deg}}
 #modal.cardFace .cardTravel{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0;border-radius:7px;background:linear-gradient(#284571,#111e40);border:1px solid var(--tone);color:white;box-shadow:inset 0 -3px #06112b;padding:8px 4px;font:750 14px system-ui}
 #modal.cardFace .cardTravel .icon{width:25px;height:25px}
@@ -5133,8 +5142,59 @@ function riftOrbit(c,x,y,r,t){
  }
  c.restore()
 }
+// Trace the opaque sprite once. Ignore the translucent glow and the faintest
+// sparks so the keyline follows the subject rather than the surrounding light.
+function riftSilhouette(sprite,album){
+ const cv=document.createElement('canvas');cv.width=cv.height=96;
+ const c=cv.getContext('2d');
+ c.drawImage(sprite,3,3);
+ const mask=c.getImageData(0,0,96,96);
+ for(let p=0;p<mask.data.length;p+=4){
+   mask.data[p]=mask.data[p+1]=mask.data[p+2]=255;
+   mask.data[p+3]=mask.data[p+3]>242?255:0
+ }
+ c.putImageData(mask,0,0);
+ const art=document.createElement('canvas');art.width=art.height=96;
+ const a=art.getContext('2d');
+ for(let j=0;j<12;j++){
+   const angle=j*Math.PI/6;
+   a.drawImage(cv,round(2*Math.cos(angle)),round(2*Math.sin(angle))+1)
+ }
+ a.globalCompositeOperation='source-in';a.fillStyle='#09051df5';a.fillRect(0,0,96,96);
+ a.globalCompositeOperation='source-over';
+ c.globalCompositeOperation='source-in';c.fillStyle=album===2?'#fff1b6':'#baeaff';c.fillRect(0,0,96,96);
+ a.drawImage(cv,-1,-1);a.drawImage(cv,0,-1);
+ a.drawImage(sprite,3,3);
+ return art
+}
+// The far arc passes behind the subject. The near arc and its two fragments
+// occupy the transparent margin outside the illustration, above the frame.
+function cardOrbit(c,x,y,r,t,front){
+ const tilt=-.15+.035*Math.sin(t*.6),steps=Math.ceil(r*1.45);
+ for(let j=0;j<2;j++){
+   const head=t*1.28+j*Math.PI;
+   const tint=j?'#ffa548':'#e473ff';
+   for(let tail=steps;tail>=0;tail--){
+     const angle=head-tail*1.65/steps,sine=Math.sin(angle);
+     if((sine>0)!==front)continue;
+     const dx=r*Math.cos(angle),X=x+dx,Y=y+Math.min(16,r*.225)*sine+tilt*dx;
+     const intensity=1-tail/(steps+1);
+     c.globalAlpha=intensity*(front ? .94:.6);
+     rect(c,X,Y,2,1,tint);
+     if(tail<steps*.36)rect(c,X,Y+1,2,1,'#fff2cb');
+     if(tail)continue;
+     c.globalAlpha=1;
+     glow(c,X,Y,8,tint+'df');
+     poly(c,'#240b42',X-4,Y,X,Y-4,X+4,Y,X,Y+4);
+     poly(c,tint,X-3,Y,X,Y-3,X+3,Y,X,Y+3);
+     poly(c,'#fff7cf',X-3,Y,X,Y-3,X+1,Y);
+     rect(c,X,Y,1,2,'#fffcff')
+   }
+ }
+ c.globalAlpha=1
+}
 function riftCard(i,detail){
- return '<canvas class="riftArt" data-art="rift" data-album="'+collection+'" data-i="'+i+'" width="'+(detail?216:120)+'" height="'+(detail?108:112)+'"></canvas>'
+ return '<canvas class="riftArt" data-art="rift" data-album="'+collection+'" data-i="'+i+'" width="'+(detail?216:120)+'" height="'+(detail?108:112)+'"></canvas><canvas class="riftFront" width="'+(detail?248:152)+'" height="'+(detail?116:120)+'" aria-hidden="true"></canvas>'
 }
 const riftFrames=new Map();
 function paintRiftCard(cv,time){
@@ -5149,6 +5209,7 @@ function paintRiftCard(cv,time){
      cv.subject=document.createElement('canvas');cv.subject.width=cv.subject.height=90;
      portrait(cv.subject,i,album,true)
    }
+   cv.subject=riftSilhouette(cv.subject,album)
  }
  // All visible thumbnails share the same animated sky.
  let sky=riftFrames.get(w);
@@ -5161,10 +5222,16 @@ function paintRiftCard(cv,time){
    glow(c,x,h,r*2,'#9033ffbc')
  }
  ctx.imageSmoothingEnabled=false;ctx.drawImage(sky,0,0);
- const n=album===0?76:album===3&&i<3?70:74,top=round(h-n-1+Math.sin(t*2+i)*2);
- glow(ctx,x,top+n*.5,n*.55,cardTone(i,album)+'72');
- ctx.drawImage(cv.subject,round(x-n/2),top,n,n);
- riftOrbit(ctx,x,h-14,large?66:49,t+i)
+ const front=cv.nextElementSibling.getContext('2d'),cx=x+16;
+ front.clearRect(0,0,w+32,h+8);front.imageSmoothingEnabled=false;
+ const size=[78,84,80,78][album],n=round(size*96/90);
+ const top=round(h-n+(album===2?7:6)+Math.sin(t*2+i)*2);
+ const mid=top+n*.5,phase=t+i*1.38,radius=x+(large?5:10);
+ glow(ctx,x,mid+6,size*.59,'#05031cf5');
+ glow(ctx,x,mid+6,size*.45,cardTone(i,album)+'44');
+ cardOrbit(front,cx,h-(large?29:25),radius,phase,false);
+ front.drawImage(cv.subject,round(cx-n/2),top,n,n);
+ cardOrbit(front,cx,h-(large?29:25),radius,phase,true)
 }
 let riftTick=-1;
 function animateRiftCards(time){
@@ -7976,7 +8043,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release93","2026-12-23","Singularity in motion","Changed [Mining] Singularity nodes draw crystal light and fragments into a blazing disk. A polar jet rises above the shadow, sparks orbit the ore and the disk collapses when the node breaks.","Changed [Cards] Singularity V artwork now floats in front of a moving disk, with orbiting sparks and a shifting frame in all four albums. Reduced motion keeps the new effects still.","Added [Settings] Turn on Classic Singularity in General Settings to restore the previous ore and card effects. The choice is saved and has no effect on rewards."],
+["release94","2026-12-23","Singularity card depth","Changed [Cards] Singularity V cards have clearer silhouettes and slightly larger artwork. The Dying Star has sharper rays and less glare.","Added [Cards] Two small fragments orbit the artwork, passing behind it and just beyond the animated frame. Reduced motion keeps them still."],
+["4034e43","2026-12-23","Singularity in motion","Changed [Mining] Singularity nodes draw crystal light and fragments into a blazing disk. A polar jet rises above the shadow, sparks orbit the ore and the disk collapses when the node breaks.","Changed [Cards] Singularity V artwork now floats in front of a moving disk, with orbiting sparks and a shifting frame in all four albums. Reduced motion keeps the new effects still.","Added [Settings] Turn on Classic Singularity in General Settings to restore the previous ore and card effects. The choice is saved and has no effect on rewards."],
 ["13eb4e4","2026-12-23","Polished and Singularity evolutions","Changed [Cards,Skills] Learn Card Polishing to move from 1/1 to 5/5. Polish for free at 5/5 to unlock Polished I, double base effects and raise the cap to 10. Titanium II, Gleaming III and Radiated IV follow at the existing costs.","Added [Cards,Skills] Learn Singularity Cards after Radiated Cards for 100 credits. Evolve a rank 60 card for 1,000 credits to reach Singularity V, double all effects and unlock ranks up to 100.","Added [Cards] New Polished and Singularity stats boost matching ore finishes, pet level and matching card chances, Dying Star chance and star rewards, or sell prices and Double Ore chance, depending on the album.","Changed [Cards,Pets] Polished cards have gold rays and Singularity cards have a black hole and bright orbiting light. Pet portraits share the card finishes for their current forms.","Added [Mining] Polished Ore starts at 8 credits in Other. Each rank adds 1% chance of +25% ore. Titanium now follows it and starts at 50 credits.","Added [Stars,Mining,Stats] Singularity Ore starts at 4 Dying Stars. Each rank adds 0.1% chance of +1,000% ore. Both new rolls stack with every ore effect and appear in Node Stats, income estimates and offline rewards.","Changed [Stats,Cards] Existing ranks and evolutions carry over. Unpolished cards above rank 5 become Polished. Recaps and completion totals now track five card stages.","Changed [Cards,Pets] Card respawn reduction caps at 95%, Slime XP cost reduction at 99.99% and the self-boosting part of Deck card power at 80% to keep max-rank progression running. Triple Flare and Double XP stop at 100%."],
 ["9f27398","2026-12-23","First copy bonus","Added [Cards] Every undiscovered card gets +100% of its base drop chance. Other bonuses apply once. Each card returns to its normal rate after the first copy.","Changed [Cards,Pets] Card details highlight the first copy bonus. Matching card chances in pet details and fusion update when the card drops.","Changed [Stats,Prestige] Stats and Prospector show separate mineral card chances for first and repeat copies."],
 ["07bc47d","2026-12-23","Chance-based first drops","Changed [Cards] Removed the guaranteed first mineral card by node 25. Every node now uses the current mineral drop chance, including all bonuses.","Changed [Pets,Stats] Pets now use their current level odds from the first unlock attempt. Pet details, matching card odds and Stats reflect this from the start."],
@@ -8072,7 +8140,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.93';
+const bundledCount=flightLog.length,logCache='stardrift.history.94';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -9534,21 +9602,25 @@ function portrait(el,i,album=collection,isolated=false){
    enlargedPet(c,i,45,73,440)
  }else if(album===2&&i===2){
    glow(c,45,45,44,'#a069ffcc');
+   c.save();if(isolated)c.globalAlpha=.85;
    for(let j=0;j<16;j++){
      const a=j*Math.PI/8,r=j%2?32:37;
      shine(c,45+r*Math.cos(a),45+r*Math.sin(a),j%2?2:4,['#ff95eb','#fff7a2','#79fff2'][j%3])
    }
-   prismArt(c,45,45,27)
+   c.restore();prismArt(c,45,45,27)
  }else if(album===2&&i===1){
-   glow(c,45,45,43,'#ff315aee');
-   for(let j=0;j<34;j++){
+   glow(c,45,45,43,isolated?'#ff315a52':'#ff315aee');
+   c.save();
+   if(isolated)c.globalAlpha=.72;
+   for(let j=0;j<34;j+=isolated?2:1){
      const a=j*2.4,r=32+j%8;
      line(c,45+r*Math.cos(a),45+r*Math.sin(a),45+(r+4)*Math.cos(a+.1),45+(r+4)*Math.sin(a+.1),j%2?'#ff5066':'#ffb26a',1)
    }
-   dyingArt(c,45,45,26);shine(c,67,22,5,'#fff4c0')
+   c.restore();
+   dyingArt(c,45,45,isolated?29:26);shine(c,67,22,5,'#fff4c0')
  }else if(album===2){
    for(let j=0;j<36;j++){const x=5+j,y=15+j*.84;line(c,x,y,x+7,y+1,'#ff974e',j*.5);line(c,x,y,x+6,y,'#fff38c',j*.23)}
-   glow(c,51,50,39,'#ffb535cc');starArt(c,51,50,28)
+   glow(c,51,50,39,isolated?'#ffb53566':'#ffb535cc');starArt(c,51,50,28)
  }else if(i===3){
    o(46,46,24,24,'#5971ea');o(43,44,21,21,'#8adcf7');o(50,50,19,19,'#5450bb');
    for(let j=0;j<80;j++){const x=j-40;l(46+x,45-x*.43+Math.sqrt(1600-x*x)*.23,46+x,48-x*.43+Math.sqrt(1600-x*x)*.23,'#ffe898',2)}
