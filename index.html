@@ -148,6 +148,11 @@ footer{height:38px;margin:0;padding:3px 6px 0;color:#a4afd1}#save{color:#78dbbe}
 .comet{z-index:3}.comet canvas{transform-origin:50% 50%}
 #field .comet canvas{translate:-50% -50%}
 #field #map,#field #auto,#field #petBox{z-index:5}
+.starShower{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated}
+#field .comet span:not(:empty){position:absolute;z-index:6;top:68%;left:64%;padding:2px 4px;color:#ffefab;background:#0b1037ed;border:1px solid #ffbc5b;border-radius:5px;font:bold 12px/1.05 Consolas,monospace;box-shadow:0 1px 3px #090428;pointer-events:none}
+#field .comet.dying span:not(:empty){border-color:#ff657b;color:#ffbcc5}
+#field .comet.prism span:not(:empty){border-color:#85faff;color:#cbfcff}
+@media(max-width:600px){#field .comet span:not(:empty){font-size:10px;padding:1px 3px}}
 .comet{width:54px;height:54px;padding:0;background:none;position:absolute;translate:-50% -50%;filter:none}
 .comet:before{display:none}.comet canvas,.burst{position:absolute;pointer-events:none;width:clamp(155px,16vw,260px);height:auto;max-width:none;left:50%;top:50%;translate:-80% -62%;z-index:4}.burst{translate:-50% -50%;z-index:5}
 @media(max-width:1220px){
@@ -7919,7 +7924,7 @@ const cardCaps=[5,10,15,30,60,100],cardCosts=[0,100,300,500,1000],cardSkills=[17
 const cardStageNames=['Original','Polished I','Titanium II','Gleaming III','Radiated IV','Singularity V'];
 const cardColors=['#a8bcdf','#ffde79','#8bf7ff','#ffd0ff','#b7ff78','#efaeff'];
 const emptyCardStages=()=>[zones.length,5,3,4].map(n=>Array(n).fill(0));
-const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,classicSingularity:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
+const key='stardrift.v1',start=()=>({cooldowns:emptyTimers(),cardStages:emptyCardStages(),bulk:1,uiTheme:0,pageSky:0,buddy:3,colony:colonySeed(),economy:2,skills:skills.map(()=>0),styles:outfits[0].map(()=>0),oreCarry:zones.map(()=>0),dying:0,du:[0,0,0,0,0,0,0],polishedOre:false,singularity:false,radiated:false,radCards:Array(5).fill(0),gleaming:false,cardMail:[],classic:false,fallUntil:0,fallQueue:0,fallChain:0,ores:zones.map(()=>0),bars:zones.map(()=>0),travel:false,fusionCards:Array(5).fill(0),petPoints:0,evolved:Array(5).fill(0),petLook:Array(5).fill(0),petCards:[0,0,0,0,0],starCards:[0,0,0],supply:false,miscCards:[0,0,0,0],hideMax:false,titanium:false,wardrobe:[0,0,0],look:[0,0,0],credits:0,stars:0,pp:0,pu:Array(12).fill(0),z:0,lv:1,xp:0,hp:10,showNodeStats:false,groupStars:true,classicSingularity:false,estimatedOdds:false,nodeOdds:Array(8).fill(0),oreSize:1,up:Array(19).fill(0),su:Array(10).fill(0),pets:[0,0,0,0,0],petMail:[],petDepth:[0,0,0,0,0],petX:petStart.slice(),roam:false,cards:zones.map(()=>0),counts:zones.map(()=>0),runNodes:zones.map(()=>0),rest:0,auto:false,highest:1,caught:0,clock:0,runs:0,sound:false,mix:defaultMix(),last:Date.now()});
 function migrate(a){
  if(!a)return start();
  const defaults=start();
@@ -7999,7 +8004,7 @@ function migrate(a){
  if(a.petX.length===4)a.petX.push(petStart[4]);
  if(a.petDepth.length===4)a.petDepth.push(0);
  a.oreSize??=1;
- a.showNodeStats??=false;a.classicSingularity??=false;
+ a.showNodeStats??=false;a.groupStars??=true;a.classicSingularity??=false;
  a.estimatedOdds??=!a.nodeOdds;
  a.nodeOdds??=defaults.nodeOdds;
  if(a.up.length===17)a.up.push(0);
@@ -8043,7 +8048,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release94","2026-12-23","Singularity card depth","Changed [Cards] Singularity V cards have clearer silhouettes and slightly larger artwork. The Dying Star has sharper rays and less glare.","Added [Cards] Two small fragments orbit the artwork, passing behind it and just beyond the animated frame. Reduced motion keeps them still."],
+["release95","2026-12-23","Smoother star showers","Added [Stars,Settings] Group Stars is on by default in General Settings. In crowded skies, stars of one type can share a target marked ×N. Tap once to catch the group. Toggle it anytime to split or regroup stars in flight.","Changed [Stars] Grouped stars keep their individual lifetimes, magnet timing, rewards, card rolls, pet rolls and Starfall chances. Group catches display a combined reward.","Changed [Stars] With grouping off, dense waves share a drawing layer and cached star artwork while keeping individual click targets.","Changed [Stars] Batched HUD and layout updates and limited simultaneous catch flashes to reduce lag. Spawn rates and upgrade values are unchanged."],
+["f2f10ad","2026-12-23","Singularity card depth","Changed [Cards] Singularity V cards have clearer silhouettes and slightly larger artwork. The Dying Star has sharper rays and less glare.","Added [Cards] Two small fragments orbit the artwork, passing behind it and just beyond the animated frame. Reduced motion keeps them still."],
 ["4034e43","2026-12-23","Singularity in motion","Changed [Mining] Singularity nodes draw crystal light and fragments into a blazing disk. A polar jet rises above the shadow, sparks orbit the ore and the disk collapses when the node breaks.","Changed [Cards] Singularity V artwork now floats in front of a moving disk, with orbiting sparks and a shifting frame in all four albums. Reduced motion keeps the new effects still.","Added [Settings] Turn on Classic Singularity in General Settings to restore the previous ore and card effects. The choice is saved and has no effect on rewards."],
 ["13eb4e4","2026-12-23","Polished and Singularity evolutions","Changed [Cards,Skills] Learn Card Polishing to move from 1/1 to 5/5. Polish for free at 5/5 to unlock Polished I, double base effects and raise the cap to 10. Titanium II, Gleaming III and Radiated IV follow at the existing costs.","Added [Cards,Skills] Learn Singularity Cards after Radiated Cards for 100 credits. Evolve a rank 60 card for 1,000 credits to reach Singularity V, double all effects and unlock ranks up to 100.","Added [Cards] New Polished and Singularity stats boost matching ore finishes, pet level and matching card chances, Dying Star chance and star rewards, or sell prices and Double Ore chance, depending on the album.","Changed [Cards,Pets] Polished cards have gold rays and Singularity cards have a black hole and bright orbiting light. Pet portraits share the card finishes for their current forms.","Added [Mining] Polished Ore starts at 8 credits in Other. Each rank adds 1% chance of +25% ore. Titanium now follows it and starts at 50 credits.","Added [Stars,Mining,Stats] Singularity Ore starts at 4 Dying Stars. Each rank adds 0.1% chance of +1,000% ore. Both new rolls stack with every ore effect and appear in Node Stats, income estimates and offline rewards.","Changed [Stats,Cards] Existing ranks and evolutions carry over. Unpolished cards above rank 5 become Polished. Recaps and completion totals now track five card stages.","Changed [Cards,Pets] Card respawn reduction caps at 95%, Slime XP cost reduction at 99.99% and the self-boosting part of Deck card power at 80% to keep max-rank progression running. Triple Flare and Double XP stop at 100%."],
 ["9f27398","2026-12-23","First copy bonus","Added [Cards] Every undiscovered card gets +100% of its base drop chance. Other bonuses apply once. Each card returns to its normal rate after the first copy.","Changed [Cards,Pets] Card details highlight the first copy bonus. Matching card chances in pet details and fusion update when the card drops.","Changed [Stats,Prestige] Stats and Prospector show separate mineral card chances for first and repeat copies."],
@@ -8140,7 +8146,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.94';
+const bundledCount=flightLog.length,logCache='stardrift.history.95';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
@@ -8795,8 +8801,143 @@ function impact(hit,lucky,potion,bot){
  if(s.hp<=0||!potion)scatter(s.hp<=0,bump);
  if(s.hp<=0){s.hp=0;s.rest=respawnTime();restStarted=Date.now();clearAttacks();destroy()}else float((lucky>1?'✦'+lucky+' ':lucky?'✦ ':'')+'−'+valueText(hit),lucky?'#ffbf66':'#fff');hud()
 }
-// Each star has its own hit target. Waves can overlap at high spawn rates.
-const flights=[];
+// Keep the simulation in spawn order. Only the artwork and click targets
+// are shared when the sky is crowded. Each member retains its own deadline.
+const flights=[],comets=[];
+// In an ungrouped shower keep independent hit targets, but draw from a
+// bounded cache of the same animated pixel artwork on one transparent layer.
+const shower=document.createElement('canvas'),showerFrames=new Map();
+shower.className='starShower';shower.setAttribute('aria-hidden','true');
+function showerFrame(star){
+ const frame=Math.floor(star.age*20)%32,key=(star.kind*2+(star.direction>0))*32+frame;
+ let cv=showerFrames.get(key);
+ if(!cv){
+   cv=document.createElement('canvas');cv.width=240;cv.height=104;
+   streak({firstChild:cv,age:frame/20,direction:star.direction,dying:star.dying,gleaming:star.gleaming},0,0,0,true);
+   if(star.dying){
+     const c=cv.getContext('2d');
+     c.globalCompositeOperation='destination-over';
+     glow(c,120,52,star.gleaming?48:29,star.gleaming?'#bd6affaf':'#ff1548ad')
+   }
+   showerFrames.set(key,cv);
+ }
+ return cv
+}
+function drawShowerStar(c,el,t,x,y,scale){
+ const dir=el.direction,[tx,ty]=skyPath(el,t-68/(W*.88));
+ const slope=(y-ty)*H/(dir*6800);
+ // Keep the head upright. Shear the cached tail along the current flight path.
+ c.setTransform(scale,0,0,scale,round(x*W/100),round(y*H/100));
+ const cv=showerFrame(el);
+ const head=dir>0?101:139;
+ const start=dir>0?head:65;
+ c.drawImage(cv,start,0,74,104,start-120,-52,74,104);
+ c.transform(1,slope,0,1,0,(120-head)*slope);
+ const tail=dir>0?24:head;
+ c.drawImage(cv,tail,0,77,104,tail-120,-52,77,104)
+}
+function rebuildComets(){
+ for(const el of comets)el.remove();
+ comets.length=0;
+ for(const star of flights)placeStar(star);
+ moveStars(0)
+}
+function placeStar(star){
+ let target;
+ if(s.groupStars&&comets.length>=8){
+   const windowSeconds=s.su[4] ? .48:3;
+   target=comets.findLast(el=>el.kind===star.kind&&el.age-star.age<windowSeconds)
+ }
+ if(!target){
+   target=document.createElement('button');
+   const {age,lane,delay,direction,base,bend,ripple,slope,kind,dying,gleaming}=star;
+   Object.assign(target,{age,lane,delay,direction,base,bend,ripple,slope,kind,dying,gleaming,count:0,span:0,total:0});
+   target.style.left=target.style.top='0px';
+   target.className='comet'+(star.dying?' dying':'')+(star.gleaming?' prism':'');
+   target.label=star.gleaming?'Catch gleaming dying star · ×'+valueText(gleamingYield()):star.dying?'Catch dying star':'Catch shooting star';
+   target.innerHTML='<span aria-hidden="true"></span>';
+   target.onclick=()=>catchStar(target);
+   comets.push(target);$('field').append(target)
+ }
+ target.count++;
+ target.span=target.age-star.age;
+ target.delay=Math.max(target.delay,target.span+star.delay);
+ star.target=target
+}
+function retireComet(el){
+ if(el.total){
+   if(el.lastX!==undefined){
+     el.style.transform='';
+     el.style.left=el.lastX+'%';el.style.top=el.lastY+'%'
+   }
+   burst(el,el.total)
+ }
+ el.remove();comets.splice(comets.indexOf(el),1)
+}
+function catchStar(el){
+ if(!el.count||!el.isConnected)return;
+ let kept=0;
+ for(const star of flights){
+   if(star.target===el)awardStar(star);
+   else flights[kept++]=star
+ }
+ flights.length=kept;
+ retireComet(el);
+ hud()
+}
+function moveStars(dt){
+ const magnet=s.su[4],step=Math.min(dt,.25);
+ let kept=0;
+ for(const star of flights){
+   star.age+=step;
+   if(magnet&&star.age>=star.delay)awardStar(star);
+   else if(!magnet&&star.age>=9)star.target.count--;
+   else flights[kept++]=star
+ }
+ flights.length=kept;
+ // Read the field once, before writing positions. Interleaving this read
+ // with every comet's style changes forced a layout per star.
+ const dense=!s.groupStars&&comets.length>16;
+ if(dense!==shower.isConnected){
+   if(!dense)shower.remove();
+   for(const el of comets){el.style.left=el.style.top='0px';el.style.transform=''}
+ }
+ if(!comets.length)return;
+ const field=$('field'),width=field.clientWidth,height=field.clientHeight,scale=Math.max(205/240,width/W);
+ let layer;
+ if(dense){
+   if(!shower.isConnected)field.append(shower);
+   if(shower.width!==W||shower.height!==H){shower.width=W;shower.height=H}
+   layer=shower.getContext('2d');layer.resetTransform();layer.imageSmoothingEnabled=false;
+   layer.clearRect(0,0,W,H)
+ }
+ for(let j=comets.length-1;j>=0;j--){
+   const el=comets[j];
+   el.age+=step;
+   if(!el.count){retireComet(el);continue}
+   if(el.shown!==el.count){
+     el.shown=el.count;
+     el.lastChild.textContent=el.count>1?'×'+el.count:'';
+     el.setAttribute('aria-label',el.label+(el.count>1?' · '+el.count+' stars':''))
+   }
+   const t=magnet?Math.min(1,el.age/el.delay)*(.54+.1*el.lane):el.age/(9+el.span);
+   const [x,y]=skyPath(el,t);
+   if(dense){
+     el.lastX=x;el.lastY=y;
+     if(el.firstChild!==el.lastChild)el.firstChild.remove();
+     el.style.transform='translate('+round(width*x/100)+'px,'+round(height*y/100)+'px)';
+     drawShowerStar(layer,el,t,x,y,scale*W/Math.max(1,width))
+   }else{
+     if(el.firstChild===el.lastChild){
+       const cv=document.createElement('canvas');cv.width=240;cv.height=104;el.prepend(cv)
+     }
+     el.lastX=undefined;el.style.left=x+'%';el.style.top=y+'%';
+     const size=240*scale+'px';
+     if(el.firstChild.style.width!==size)el.firstChild.style.width=size;
+     streak(el,t,x,y)
+   }
+ }
+}
 function starArt(c,x,y,r){
  let points=[];
  for(let j=0;j<10;j++){
@@ -8842,11 +8983,12 @@ function skyPath(star,t){
  const ease=edge*edge*(3-2*edge);
  return [x,bound(y+(28+4*(star.lane-1)-y)*ease*.82,10,33)]
 }
-function streak(star,t,x,y){
+function streak(star,t,x,y,flat=false){
  const cv=star.firstChild,c=cv.getContext('2d'),age=star.age;
  c.clearRect(0,0,240,104);
  const reach=86;
  const point=u=>{
+   if(flat)return [120-star.direction*u*reach,52];
    const [tx,ty]=skyPath(star,t-u*reach/(W*.88));
    return [120+(tx-x)*W/100,52+(ty-y)*H/100]
  };
@@ -8875,34 +9017,41 @@ function streak(star,t,x,y){
    prismArt(c,120,52,13+Math.sin(age*6)*1.5)
  }else{ glow(c,120,52,20,star.dying?'#ff2356ef':'#ffac1acf');(star.dying?dyingArt:starArt)(c,120,52,10+Math.sin(age*10));shine(c,128,43,2+Math.sin(age*9))}
 }
+// Bound simultaneous catch flashes. The reward has already been paid.
+const flashes=[];
 function burst(star,n){
+ if(flashes.length>=10){const oldest=flashes.shift();cancelAnimationFrame(oldest.animation);oldest.remove()}
+ const label='+'+valueText(n)+(star.gleaming?' ✦':star.dying?' ✸':' ★');
  const el=document.createElement('canvas');el.className='burst';el.width=144;el.height=144;el.style.left=star.style.left;el.style.top=star.style.top;
- $('field').append(el);let c=el.getContext('2d'),start=performance.now();
+ flashes.push(el);$('field').append(el);let c=el.getContext('2d'),start=performance.now();
  function animate(now){
- let u=(now-start)/820;if(u>=1){el.remove();return}
+ if(!el.isConnected)return;
+ let u=(now-start)/820;if(u>=1){flashes.splice(flashes.indexOf(el),1);el.remove();return}
  c.clearRect(0,0,144,144);c.globalAlpha=Math.min(1,(1-u)*3);
  glow(c,72,72,52*(1-u),star.gleaming?'#88fbfffa':star.dying?'#ff4265e8':'#ffce3fd9');
  for(let j=0;j<18;j++){let a=j*Math.PI/9,d=(1-(1-u)**3)*(j%2?56:38);shine(c,72+d*Math.cos(a),72+d*Math.sin(a),4*(1-u),star.gleaming?['#ff87ed','#86ffff','#fff174'][j%3]:j%3?'#fff08c':'#fffefa')}
  if(u<.55)(star.gleaming?prismArt:star.dying?dyingArt:starArt)(c,72,72,15*Math.sin((u+.1)*4.83)+3);
- c.font='bold 15px Consolas';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#4e2559';c.fillStyle='#fffaa4';c.strokeText('+'+valueText(n)+(star.gleaming?' ✦':star.dying?' ✸':' ★'),72,51-30*u);c.fillText('+'+valueText(n)+(star.gleaming?' ✦':star.dying?' ✸':' ★'),72,51-30*u);requestAnimationFrame(animate)
+ c.font='bold 15px Consolas';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#4e2559';c.fillStyle='#fffaa4';c.strokeText(label,72,51-30*u);c.fillText(label,72,51-30*u);el.animation=requestAnimationFrame(animate)
  }
- requestAnimationFrame(animate)
+ el.animation=requestAnimationFrame(animate)
 }
 const dyingYield=()=>precise((1+albumBonus(2,5))*(1+gleamPower(2)*.0001)*(1+.1*s.du[3])*(1+s.pu[11]*.05)*(1+perk('stars'))*skillBonus(2)*(1+.01*effectRanks(2,1)*cardScale()));
 const quintChance=()=>Math.min(1,.001*effectRanks(2,1)*cardScale()+gleamingBonus(2));
 const gleamingYield=()=>50*(1+gleamingBonus(0));
-function catchStar(star){
- const i=flights.indexOf(star);if(i<0)return;
- flights.splice(i,1);
+function awardStar(star){
+ star.target.count--;
  const quint=star.dying&&Math.random()<quintChance();
  const n=star.dying?precise(dyingYield()*(star.gleaming?gleamingYield():1)*(quint?5:1)):starYield();
  if(star.gleaming||quint)toast((star.gleaming?'Gleaming star ×'+valueText(gleamingYield()*(quint?5:1)):'Dying star ×5')+' • +'+valueText(n));
- burst(star,n);star.remove();
+ star.target.total+=n;
  if(star.dying){
    s.dying=precise(s.dying+n);
    if(Date.now()>=s.fallUntil&&starfallChance()>0&&Math.random()<starfallChance())beginFall()
  }else s.stars=precise(s.stars+n);
- s.caught++;petEvent(2);rollCard(2,0);if(star.dying)rollCard(2,1);if(star.gleaming)rollCard(2,2);playSound(6,star.gleaming?2:star.dying?1:0);dirty=true;hud()
+ s.caught++;petEvent(2);rollCard(2,0);if(star.dying)rollCard(2,1);if(star.gleaming)rollCard(2,2);playSound(6,star.kind);
+ // Pet/card progression already marks the UI dirty. Currency-only catches
+ // need a shop refresh only in menus that show prices or statistics.
+ if(tab===2||tab===6||tab===9)dirty=true
 }
 let fallTimer=0;
 function beginFall(){
@@ -8916,24 +9065,25 @@ function beginFall(){
 }
 const dyingStarChance=()=>Math.min(1,s.su[5]*.001+albumBonus(2,1));
 function spawnStar(count,j,fall=false){
- const star=document.createElement('button');star.className='comet';star.setAttribute('aria-label','Catch shooting star');
+ const star={};
  star.age=0;star.lane=count===1?1:j;star.delay=count===1?1.25:1.08+.18*j;
-  star.fall=fall;star.dying=dyingStarChance()>0&&Math.random()<dyingStarChance();
-  if(star.dying){star.classList.add('dying');star.setAttribute('aria-label','Catch dying star')}
-  star.gleaming=star.dying&&gleamStarChance()>0&&Math.random()<gleamStarChance();
-  if(star.gleaming){star.classList.add('prism');star.setAttribute('aria-label','Catch gleaming dying star · ×'+valueText(gleamingYield()))}
+  const dying=dyingStarChance();
+  star.fall=fall;star.dying=dying>0&&Math.random()<dying;
+  const gleaming=star.dying?gleamStarChance():0;
+  star.gleaming=gleaming>0&&Math.random()<gleaming;
+  star.kind=star.gleaming?2:star.dying?1:0;
   star.direction=Math.random()<.5?-1:1;
   star.bend=(Math.random()<.5?-1:1)*(2+Math.random()*2);
   star.ripple=Math.random()*2.4-1.2;
   star.slope=Math.random()*5-2.5;
   star.base=count===1?20+Math.random()*8:16+6*j;
-  star.innerHTML='<canvas width="240" height="104"></canvas>';star.onclick=()=>catchStar(star);
- flights.push(star);$('field').append(star)
+ flights.push(star);placeStar(star)
 }
 function advanceStars(dt){
  s.clock+=dt;
- if(s.clock>=starTime()){
-   s.clock=(s.clock-starTime())%starTime();
+ const interval=starTime();
+ if(s.clock>=interval){
+   s.clock=(s.clock-interval)%interval;
    const count=Math.random()*100<triple()?3:1;
    for(let j=0;j<count;j++)spawnStar(count,j)
  }
@@ -8947,17 +9097,7 @@ function advanceStars(dt){
    fallTimer=0;
    if(!flights.some(star=>star.fall))s.fallChain=0
  }
- for(let star of [...flights]){
- star.age+=Math.min(dt,.25);
- if(star.age>=9&&!s.su[4]){flights.splice(flights.indexOf(star),1);star.remove();continue}
- let t=s.su[4]?Math.min(1,star.age/star.delay)*(.54+.1*star.lane):star.age/9;
-  const [x,y]=skyPath(star,t);
-  star.style.left=x+'%';star.style.top=y+'%';
-  star.firstChild.style.width=Math.max(205,240*$('field').clientWidth/W)+'px';
-  streak(star,t,x,y);
- if(s.su[4]&&star.age>=star.delay)catchStar(star)
- }
- hud()
+ moveStars(dt)
 }
 const basic=[
 ['Pickaxe Base Damage','tool-base',10,1.68,120,()=>s.up[0]>=miningCap(0)?'Fully upgraded':'+'+valueText(.27+.04*s.up[0])+' base damage next level'],
@@ -9012,7 +9152,7 @@ function starHead(right){
 function starPanel(locked){
  const rows=skyGroups[skyTab][skyPage[skyTab]].map(upgrade).join('');
  const detail=locked?'Unlock Stars for 10,000 credits in Mining → Permanent.':skyPage[skyTab]?'Spend this currency on permanent mining and progression upgrades.':skyTab?'Catch red dying stars to power permanent upgrades. Raise Dying Star Chance in Shooting Stars.':
-   (s.su[4]?'Star Magnet active':'Tap stars to collect them')+' · '+starTime().toFixed(2)+'s per wave · '+triple()+'% triple';
+   (s.su[4]?'Star Magnet active':s.groupStars?'Tap to catch · ×N collects the group':'Tap stars to collect them')+' · '+starTime().toFixed(2)+'s per wave · '+triple()+'% triple';
  return '<div class="starBanner '+(skyTab?'ember':'')+'">'+icon(skyTab?'dying':'star')+'<div><b><span id="starBalance"></span> '+(skyTab?'dying stars':'stardust')+'</b><p>'+detail+'</p><small id="fallStatus"></small></div></div>'+
    (skyTab&&!skyPage[skyTab]?'<div class="starReadout"><div>Dying star chance<b>'+(s.su[5]/10).toFixed(2)+'%</b></div><div>Base catch · '+(100*quintChance()).toFixed(2)+'% for ×5<b>+'+valueText(dyingYield())+'</b></div></div>':'')+(rows||'<button data-do="hideMax">All maxed · Show completed items</button>')
 }
@@ -9375,25 +9515,26 @@ function showNodeRolls(){
    return '<span class="'+(on?'applied':'')+'"><i aria-label="'+(on?'Applied':'Inactive')+'">'+(on?'✓':'–')+'</i>'+name+'<em>'+odds+'</em></span>'
  }).join('')
 }
+function hudText(el,text){if(el.textContent!==text)el.textContent=text}
 function hud(){
  showNodeRolls();
  const last=furthest();
  $('nextZone').disabled=s.z>=last;$('prevZone').disabled=!s.z;
  $('nextZone').title=s.z<last?'Next · '+zones[s.z+1][0]:s.z===zones.length-1?'Final zone':'Mine '+zoneGoal(s.z)+' nodes to advance';
  $('prevZone').title=s.z?'Previous · '+zones[s.z-1][0]:'First zone';
-for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';el.lastChild.textContent=id==='pp'?points(s.pp):s[id]>=1000?fmt(s[id]):String(+s[id].toFixed(2));el.title=el.querySelector('small').textContent+' · '+(id==='pp'?points(s.pp):valueText(s[id]))}
- $('oreSize').textContent=!s.rest&&s.oreSize>1?s.oreSize+'×':'';
+for(let [id,t] of [['credits','coin'],['stars','star'],['pp','core']]){let el=$(id);if(!el.firstChild)el.innerHTML=icon(t)+'<small>'+({credits:"Credits",stars:"Stardust",pp:"Prestige pts"})[id]+'</small><span></span>';hudText(el.lastChild,id==='pp'?points(s.pp):s[id]>=1000?fmt(s[id]):String(+s[id].toFixed(2)));el.title=el.querySelector('small').textContent+' · '+(id==='pp'?points(s.pp):valueText(s[id]))}
+ hudText($('oreSize'),!s.rest&&s.oreSize>1?s.oreSize+'×':'');
  $('ore').classList.toggle('titanium',s.titanium&&!s.rest);
  $('ore').classList.toggle('radOre',s.radiated&&!s.rest);
  $('ore').classList.toggle('gleamOre',s.gleaming&&!s.rest);
 const maxHP=health(),waiting=s.rest>0;
-$('health').textContent=valueText(s.hp)+' / '+valueText(maxHP)+' HP';
+hudText($('health'),valueText(s.hp)+' / '+valueText(maxHP)+' HP');
 $('hp').style.width=100*Math.max(0,Math.min(1,waiting?1-s.rest/respawnTime():s.hp/maxHP))+'%';
 $('health').closest('.hp').classList.toggle('recover',waiting);
 $('respawn').hidden=!waiting;
-if(waiting)$('respawn').textContent='↻ Respawn '+(Math.ceil(s.rest*10)/10).toFixed(1)+'s';
+if(waiting)hudText($('respawn'),'↻ Respawn '+(Math.ceil(s.rest*10)/10).toFixed(1)+'s');
 put('target',routeText());$('goal').max=zoneGoal(s.z)||1;$('goal').value=zoneGoal(s.z)?s.runNodes[s.z]:1;
-$('lv').textContent='Level '+s.lv;$('xp').textContent=fmt(s.xp)+' / '+valueText(need())+' XP';$('bar').style.width=100*s.xp/need()+'%';
+hudText($('lv'),'Level '+s.lv);hudText($('xp'),fmt(s.xp)+' / '+valueText(need())+' XP');$('bar').style.width=100*s.xp/need()+'%';
 const cycle=Math.ceil(health()/expectedHit())/rate()+respawnTime();
 const statText=v=>v>=1000?fmt(v):String(+v.toFixed(3));
 put('dmg',statText(power()));put('income',rate()?statText(oreYield(s.z)*(1+polishedChance()*.25)*(1+singularityChance()*10)*(1+titaniumChance()/2)*(1+1.5*gleamOreChance())*(1+4*radChance())*oreMultiplier()*(expectedOreSize())/cycle):'0');
@@ -10033,7 +10174,7 @@ function prestige(){
  $('modal').close();tab=5;prestigeTab=1;scene();render();$('list').scrollTop=0;save();playSound(10);toast('+'+points(n)+' prestige points • Choose your upgrades')
 }
 function generalSettings(){
- const options=[['classic','bell','Classic Notifications'],['hideMax','tool-check','Hide Maxed Upgrades'],['roam','tool-paw','Pet Free Roam'],['showNodeStats','tool-mined','Node Stats'],['classicSingularity','tool-singularity','Classic Singularity']];
+ const options=[['classic','bell','Classic Notifications'],['hideMax','tool-check','Hide Maxed Upgrades'],['roam','tool-paw','Pet Free Roam'],['showNodeStats','tool-mined','Node Stats'],['classicSingularity','tool-singularity','Classic Singularity'],['groupStars','tool-flare','Group Stars']];
  const controls=options.map(([key,art,label])=>'<button class="roamSwitch" data-do="'+key+'" aria-pressed="'+s[key]+'">'+icon(art)+label+'<i></i></button>').join('');
  dialog('Settings',settingsTabs(0)+'<div class="generalOptions">'+controls+'</div><div class="saveActions"><button data-do="export">Export Save</button><button data-do="import">Load Save</button></div><input hidden type="file" id="file" accept=".json">');
  paint($('modal'));
@@ -10135,6 +10276,7 @@ if(a.startsWith('cardSkill')){
 }
 if(a.startsWith('visit')){$('modal').close();go(i);return}
 if(a==='system1')return $('list').querySelector('.current')?.scrollIntoView({block:'nearest'});
+if(a==='groupStars'){s.groupStars=!s.groupStars;rebuildComets();save();render();generalSettings();return}
 if(a==='showNodeStats'||a==='classicSingularity'){s[a]=!s[a];save();render();generalSettings();return}
 if(a==='classic'){s.classic=!s.classic;save();render();generalSettings();return}
 if(a==='hideMax'){
@@ -10208,7 +10350,7 @@ function tick(){
  const spent=Math.min(s.rest,active,Math.max(0,(now-restStarted)/1000));
  s.rest-=spent;active=s.rest?0:active-spent;
  if(!s.rest)wakeNode();
- hud()
+ if(!s.up[16]&&!dirty)hud()
  }
  autoMove();
  if(!s.rest){
@@ -10218,7 +10360,7 @@ function tick(){
   }
   if(droneSpeed()&&!s.rest){elapsed+=active*droneSpeed();while(elapsed>=1&&!s.rest){elapsed--;strike(true)}}
  }
- if(s.up[16])advanceStars(dt)
+ if(s.up[16]){advanceStars(dt);if(!dirty)hud()}
  }
  if(colonyMode&&now-colonyRefresh>400){colonyRefresh=now;baseView();hud()}
  if(dirty)render();if(now-lastSave>=5000)save()
