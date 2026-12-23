@@ -1852,6 +1852,9 @@ body[data-ui]:not(.onPlanet) :is(#head,#modal,#list) .destinations{
  & .stationTabs button small{position:absolute;bottom:2px;right:2px;border-radius:4px;background:#10132a;color:#fff;padding:1px 3px;font:bold 11px/1.2 monospace}
 }
 .mineSections{grid-template-columns:repeat(var(--choices,3),minmax(0,1fr))}
+#head .mineSections button[data-do^="market-sell"]{--signal:#68ffb9}
+#head .mineSections button[data-do="market-buyOre"]{--signal:#ff917d}
+#head .mineSections button[data-do^="market-"] span{color:var(--signal)}
 .petTools .mineSections{margin:0;flex:0 0 52%}
 :is(#head,#list,#modal) .mineSections button .icon{width:24px;height:24px;flex:none;margin:0;filter:drop-shadow(0 1px 1px #080d32)}
 :is(#head,#list,#modal) .mineSections button span{text-align:center;text-wrap:balance}
@@ -2258,16 +2261,29 @@ function drawSymbol(c,key){
    shape(loop,null,ink,6.5);shape(loop,null,shade('#fff7b0','#ffad44',10,26),4);
    shine(c,28,9,3);break
  }
- case 'sellOre':case 'sellBar':case 'buyOre':{
-   image(key==='sellBar'?'metal':'ore',-2,-2,32);
-   // Show the change in credits, with the sign stamped into the coin.
-   const buy=key==='buyOre',face=buy?coral:mint;
-   c.save();c.translate(24,24);
-   o(0,0,12,12,ink);o(0,0,11,11,buy?'#973850':'#14745f');
-   o(0,-1,11,10,face);o(0,0,9,9,buy?'#be4650':'#198566');
-   o(0,0,8,8,face);b(-4,-10,8,1,snow);
-   b(-6,-2,12,4,ink);if(!buy)b(-2,-6,4,12,ink);
-   c.restore();break
+ case 'sellOre':image('ore');break;
+ case 'sellBar':{
+   const [block,,facet]=brush(c);
+   for(const [x,y] of [[0,18],[16,18],[8,6]]){
+     c.save();c.translate(x,y);
+     facet(ink,0,8,3,1,16,1,19,8,19,13,0,13);
+     facet('#bd5b25',1,9,18,9,18,12,1,12);
+     facet('#ffac32',1,8,4,2,15,2,18,8);
+     facet('#ffe878',1,8,4,2,15,2,12,8);
+     block(4,2,10,2,'#fffbd4');block(2,9,11,1,gold);
+     c.restore()
+   }break
+ }
+ case 'buyOre':{
+   const [block,dot,facet,stroke]=brush(c);
+   stroke(2,3,7,3,ink,5);stroke(7,3,11,23,ink,5);stroke(11,23,28,23,ink,5);
+   facet(ink,7,8,35,8,31,22,10,22);
+   facet(coral,9,10,33,10,30,20,11,20);
+   block(10,10,23,2,'#ffddd2');
+   for(const x of [15,21,27])block(x,13,3,5,'#762f50');
+   stroke(2,4,7,4,snow,3);stroke(8,4,12,24,snow,3);block(13,24,18,3,steel);
+   for(const x of [14,28]){dot(x,31,4,4,ink);dot(x,31,3,3,snow);dot(x,31,1,1,steel)}
+   break
  }
  case 'starUp':case 'dyingUp':
    image(key==='starUp'?'star':'dying',0,0,31);badge('up');break;
@@ -7468,7 +7484,8 @@ function settingsTabs(page){
  ],+page,'settingsTabs')
 }
 const flightLog=[
-["release84","2026-12-22","Credit signs in the Auction House","Changed [Auction] Sell Ore and Sell Bars show mint-green coins with a plus sign. Buy Ore shows a coral coin with a minus sign. The signs show how each trade affects your credits."],
+["release85","2026-12-22","Simpler Auction House tabs","Changed [Auction] Sell Ore and Sell Bars use mint-green labels with a crystal cluster and stacked bars. Buy Ore uses a coral label and a shopping cart. The underline marks the active tab."],
+["689410c","2026-12-22","Credit signs in the Auction House","Changed [Auction] Sell Ore and Sell Bars show mint-green coins with a plus sign. Buy Ore shows a coral coin with a minus sign. The signs show how each trade affects your credits."],
 ["9724558","2026-12-22","Illustrated subcategories","Changed [Mining,Auction,Stars,Prestige] Pixel icons sit beside subcategory names. The underline still marks the active choice.","Changed [Pets] Total and Per Level have distinct symbols. Each appearance tab shows a miniature of that pet at the corresponding stage."],
 ["3d95fe9","2026-12-22","Pixel steel and centered stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Menu icons use stepped highlights and shadows. The pickaxe has a faceted steel head and wrapped handle.","Fixed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Centered menu artwork within its frames and aligned stat symbols with their backgrounds, including the critical strike exclamation mark and lightning bolt."],
 ["1f9806f","2026-12-22","Clearer icons and stat symbols","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats,Zones,Settings,Sound] Higher resolution icons have clearer shapes, shading and outlines at small sizes.","Changed [Mining,Stars,Skills,Pets,Cards,Prestige,Cosmetics,Stats] Matching corner badges distinguish increases, reductions, percentages and multipliers. XP and critical strikes have clearer symbols.","Changed [Skills] Skill markers sit above the artwork to keep bonuses visible. Zoom controls use matching plus and minus signs."],
@@ -7555,7 +7572,7 @@ const flightLog=[
 ];
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.84';
+const bundledCount=flightLog.length,logCache='stardrift.history.85';
 const noteKinds={Added:'added',Changed:'changed',Fixed:'fixed',Removed:'removed'};
 const logIcons={Mining:'pick',Cards:'cards',Pets:'slimeIcon',Stars:'star',Skills:'skills',Prestige:'core',Cosmetics:'cosmetics',Planets:'planet',Zones:'tool-system',Stats:'telemetry',Refinery:'bar',Auction:'coin',Settings:'gear',Sound:'sound',Alerts:'bell',General:'bolt'};
 const logMenus=Object.keys(logIcons),logTypes=Object.keys(noteKinds);
