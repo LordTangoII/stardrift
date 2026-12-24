@@ -14,14 +14,19 @@ for (let i = 0; i + 2 < history.length; i += 3) {
   records.push({sha,commit:{author:{date},message}});
 }
 const context = vm.createContext({
-  document:{querySelector:()=>null},
+  document:{title:'',querySelector:()=>null},
+  $:id=>{
+    if(id==='buildNumber')return {};
+    assert.equal(id,'conceptHistory');
+    return {textContent:html.match(/<script id="conceptHistory" type="application\/json">([\s\S]*?)<\/script>/)[1]};
+  },
   fetch:async url=>{
     const offset = (Number(new URL(url).searchParams.get('page'))-1)*100;
     return {ok:true,json:async()=>records.slice(offset,offset+100)};
   }
 });
 async function check(){
-  const {log,menus} = await vm.runInContext(source+'\nsyncLog().then(()=>({log:flightLog,menus:logMenus}))',context);
+  const {log,menus} = await vm.runInContext(source+'\nsyncLog().then(()=>({log:[...flightLog,...archiveRows()],menus:logMenus}))',context);
   assert.equal(log.length,records.length);
   log.forEach(([id,date,title,...notes],i)=>{
     const record = records[i];
@@ -33,7 +38,7 @@ async function check(){
       const tags=/^(Added|Changed|Fixed|Removed) \[([^\]]+)\] \S/.exec(note);
       assert(tags && tags[2].split(',').every(tag=>menus.includes(tag.trim())),title+' — missing or invalid menu tag in '+note);
     }
-    if(id.length===40){
+    if(id.length===40||id.startsWith('release')){
       const bullets=record.commit.message.split(/\r?\n/).filter(line=>line.startsWith('- '));
       assert(bullets.length===notes.length && bullets.every((line,j)=>line==='- '+notes[j]),
         title+' — write one change per bullet starting with Added, Changed, Fixed or Removed.');
