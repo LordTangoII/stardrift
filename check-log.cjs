@@ -27,10 +27,22 @@ const context = vm.createContext({
 });
 async function check(){
   const {log,menus} = await vm.runInContext(source+'\nsyncLog().then(()=>({log:[...flightLog,...archiveRows()],menus:logMenus}))',context);
-  assert.equal(log.length,records.length);
+  // Feed the full history to syncLog above. Independently verify that a
+  // wording correction replaces the immediately preceding, same-title entry.
+  const revised = new Set();
+  for (const [i,record] of records.entries()) {
+    const revision = record.commit.message.match(/^Revises-Release: ([a-f0-9]{40})$/m);
+    if (!revision) continue;
+    const original = records[i+1];
+    assert.equal(original?.sha,revision[1]);
+    assert.equal(original.commit.message.split('\n')[0],record.commit.message.split('\n')[0]);
+    revised.add(original.sha);
+  }
+  const releases = records.filter(r=>!revised.has(r.sha));
+  assert.equal(log.length,releases.length);
   log.forEach(([id,date,title,...notes],i)=>{
-    const record = records[i];
-    if(id==='release'+(records.length-i))assert.equal(record.commit.message.split('\n')[0],title);
+    const record = releases[i];
+    if(id==='release'+(releases.length-i))assert.equal(record.commit.message.split('\n')[0],title);
     else assert(record.sha.startsWith(id));
     assert.equal(date,record.commit.author.date);
     assert(title && notes.length);

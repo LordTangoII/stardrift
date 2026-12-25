@@ -690,6 +690,12 @@ dialog:has(.events) .title h2{font-size:19px;margin:0}
 .logBook details[open]>summary::after{transform:rotate(45deg)}
 .logBook summary:hover h3{color:#a4efff}
 .logBook summary:focus-visible{outline:2px solid #96dfef;outline-offset:4px}
+.logBook .devSignal{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:14px;margin:14px 0 18px;padding:15px 18px 16px 12px;border:1px solid #ffcf74;border-left:4px solid #ffb74f;border-radius:10px;background:radial-gradient(ellipse at 0% 100%,#164764,transparent 52%),linear-gradient(115deg,#11132f,#251940 72%,#41253e);box-shadow:inset 0 1px #fff2b82b,0 0 16px #ffa4431f;text-align:left}
+.logBook .devSignal canvas{width:76px;height:76px;image-rendering:pixelated;filter:drop-shadow(0 0 7px #61dfff60)}
+.logBook .devSignal .signalTitle{position:static;display:flex;align-items:center;gap:9px;height:auto;background:none;border:0;padding:0;color:#ffd779;font:bold 15px/1.2 Consolas,monospace;letter-spacing:1.7px;text-transform:uppercase}
+.logBook .devSignal .signalTitle:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffd7798c,transparent)}
+.logBook .devSignal span{display:block;font:14px/1.4 system-ui;color:#d0def9;margin:6px 0}
+.logBook .devSignal strong{display:block;font:750 18px/1.3 system-ui;color:#fff5d7}
 .logBook summary h3{margin-bottom:0}
 .logBook small{color:#a2c1ee;font:12px Consolas,monospace}
 .wordmark{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
@@ -15952,7 +15958,7 @@ const flightLog=[
  ['release105',
   '2026-12-25',
   'Living Worlds • The Explorer Update',
-  'Changed [General] Development note · This update is unfinished. We paused here to try something bigger. What if you could zoom out and see more than one part of your adventure at once?',
+  'Changed [General] Development note · Development is changing direction, so this update is unfinished. This universe is expanding fast, and we need a more powerful ship to explore it.',
   'Added [Mining,Cosmetics] Default Explorer · Your visor reflects the landscape of each of the 14 zones.',
   'Changed [Mining,Cosmetics] Default Explorer · Rebuilt the suit, gloves and tool grips. The Explorer shifts weight, breathes and swings with a moving shadow.',
   'Added [Zones] Red Horizon · Dragonflies hunt in packs above the valley. Watch the far swarms pass behind the steam vents.',
@@ -16034,7 +16040,7 @@ function archiveRows(){
 }
 let logRequest,logPage=0;
 const logPageSize=8;
-const bundledCount=flightLog.length,logCache='stardrift.history.105';
+const bundledCount=flightLog.length,logCache='stardrift.history.105r1';
 function logSymbol(label){
  const paths={Added:'M12 4v16M4 12h16',Removed:'M4 12h16',
  Fixed:'M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8l-7 7a2.1 2.1 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z',
@@ -16084,6 +16090,27 @@ function filterLog(action,i){
  }
  drawLog();$('modal').querySelector('.logBook').scrollTop=0
 }
+// Pixel rocket for the developer note.
+function signalEmblem(canvas){
+ canvas.width=canvas.height=38;
+ const c=canvas.getContext('2d');
+ for(const [x,y,r] of [[6,9,2],[30,28,2],[35,15,1],[15,3,1],[4,22,1]])shine(c,x,y,r,'#ffe495');
+ c.translate(19,19);c.rotate(Math.PI/4);
+ const [b,o,p,l]=brush(c);
+ p('#028ac9',-4,7,0,23,4,7);p('#50ffff',-3,8,0,19,3,8);p('#fffbc3',-2,8,0,15,2,8);
+ for(const dir of [-1,1]){
+  c.save();c.scale(dir,1);
+  p('#0b0d34',3,-1,10,6,10,13,3,9);p('#fd6529',4,0,9,6,9,11,4,8);l(5,2,8,6,'#ffcd4a');
+  c.restore()
+ }
+ b(-4,7,9,4,'#7a82bf');b(-3,10,7,1,'#b6fdff');
+ p('#101537',0,-18,6,-8,7,5,5,9,-5,9,-7,5,-6,-8);
+ p('#96aff4',0,-16,5,-7,6,4,4,8,-4,8,-6,4,-5,-7);
+ p('#fff9ed',0,-16,3,-7,3,5,-3,7,-5,3,-5,-6);
+ p('#ff892b',0,-16,4,-9,-4,-9);l(-3,-8,4,-8,'#ffe187');
+ o(0,-2,4,4,'#161d45');o(0,-2,3,3,'#058fca');o(-1,-3,2,2,'#5cfafa');b(-2,-4,2,1,'#ffffff');
+ b(-4,5,9,2,'#ff873a')
+}
 function drawLog(){
  const book=document.querySelector('.logBook');
  if(!book)return;
@@ -16114,6 +16141,15 @@ function drawLog(){
    for(const {label,menus,words} of entries){
      const split=archiveOpen?-1:words.indexOf(' · ');
      const group=split<0?'':words.slice(0,split);
+     if(group==='Development note'){
+       const panel=add('aside','');panel.className='devSignal';
+       const badge=add('canvas','',panel);badge.setAttribute('aria-hidden','true');signalEmblem(badge);
+       const body=add('div','',panel),line=words.slice(split+3),end=line.indexOf('. ')+1;
+       add('div','Developer note',body).className='signalTitle';
+       if(end)add('span',line.slice(0,end),body);
+       add('strong',line.slice(end).trim(),body);
+       continue
+     }
      if(group!==section){
        section=group;
        if(group)add('h4',group);
@@ -16155,7 +16191,7 @@ function drawLog(){
 // Built-in notes work offline. On Pages, include every subsequent main commit,
 // even if its author omitted hand-written notes. Never interpret commit text as HTML.
 async function syncLog(){
- const newer=[];
+ const newer=[],revised=new Set();
  for(let page=1;;page++){
    const response=await fetch('https://api.github.com/repos/LordTangoII/stardrift/commits?sha=main&per_page=100&page='+page,{credentials:'omit',referrerPolicy:'no-referrer'});
    if(!response.ok)throw Error('History unavailable');
@@ -16169,6 +16205,10 @@ async function syncLog(){
        if(bundledCount)try{localStorage.setItem(logCache,JSON.stringify(newer))}catch{}
        drawLog();return
      }
+     // A wording revision republishes the complete entry under the same version.
+     const replaces=commit.message.match(/^Revises-Release: ([a-f0-9]{40})$/m);
+     if(replaces)revised.add(replaces[1]);
+     if(revised.has(sha))continue;
      const [title,...body]=commit.message.split(/\r?\n/);
      newer.push([sha,commit.author.date.slice(0,10),title,...releaseNotes(title,body)])
    }
